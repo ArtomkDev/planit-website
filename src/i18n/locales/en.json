@@ -435,60 +435,112 @@
     }
   },
   "DecorativeCards": {
-    "subjects": [
-      "Higher mathematics",
-      "Computer science",
-      "Graphic design",
-      "Physics",
-      "Chemistry",
-      "World history",
-      "English language",
-      "Economics",
-      "Architecture",
-      "Music theory",
-      "Biology",
-      "Algorithms and data structures"
-    ],
-    "types": [
-      "Lecture",
-      "Practice",
-      "Laboratory",
-      "Seminar",
-      "Workshop",
-      "Consultation"
-    ],
-    "rooms": [
-      "204",
-      "Lab 3",
-      "Studio 2",
-      "Room 118",
-      "Media library",
-      "Hall 4",
-      "Room 312",
-      "Online"
-    ],
-    "buildings": [
-      "Main building",
-      "Building B",
-      "Science center",
-      "Creative hub",
-      "Library",
-      "North campus"
-    ],
-    "teachers": [
-      "O. Koval",
-      "I. Bondar",
-      "M. Levchenko",
-      "A. Melnyk",
-      "N. Shevchenko",
-      "V. Tkachenko",
-      "S. Moroz",
-      "D. Kravchenko",
-      "L. Boyko",
-      "Y. Savchuk",
-      "K. Oliinyk",
-      "R. Marchenko"
-    ]
+    "hero": {
+      "writing": {
+        "subject": "Academic Writing",
+        "teacher": "Dr. Hughes",
+        "sessions": [{ "type": "Seminar", "room": "Room 214" }]
+      },
+      "language": {
+        "subject": "Spanish",
+        "teacher": "Prof. García",
+        "sessions": [{ "type": "Tutorial", "room": "Room 305" }]
+      },
+      "philosophy": {
+        "subject": "Philosophy",
+        "teacher": "Dr. Whitaker",
+        "sessions": [
+          { "type": "Lecture", "room": "Lecture Hall A" },
+          { "type": "Seminar", "room": "Room 226" }
+        ]
+      },
+      "statistics": {
+        "subject": "Statistics",
+        "teacher": "Dr. Chen",
+        "sessions": [
+          { "type": "Lecture", "room": "Hale Hall 118" },
+          { "type": "Lab", "room": "Computer Lab 4" }
+        ]
+      },
+      "psychology": {
+        "subject": "Intro to Psychology",
+        "teacher": "Dr. Okafor",
+        "sessions": [
+          { "type": "Lecture", "room": "Lecture Hall B" },
+          { "type": "Seminar", "room": "Room 312" }
+        ]
+      },
+      "history": {
+        "subject": "World History",
+        "teacher": "Prof. Bennett",
+        "sessions": [
+          { "type": "Lecture", "room": "Hale Hall 402" },
+          { "type": "Seminar", "room": "Room 408" }
+        ]
+      }
+    },
+    "accents": {
+      "cellBiology": {
+        "subject": "Cell Biology",
+        "teacher": "Dr. Nguyen",
+        "type": "Lecture",
+        "room": "Life Sci 230"
+      },
+      "contractLaw": {
+        "subject": "Contract Law",
+        "teacher": "Dr. Shah",
+        "type": "Seminar",
+        "room": "Law 317"
+      },
+      "literature": {
+        "subject": "English Literature",
+        "teacher": "Dr. Clarke",
+        "type": "Seminar",
+        "room": "Library"
+      },
+      "microeconomics": {
+        "subject": "Microeconomics",
+        "teacher": "Prof. Miller",
+        "type": "Tutorial",
+        "room": "Room 220"
+      },
+      "anatomy": {
+        "subject": "Human Anatomy",
+        "teacher": "Dr. Kowalski",
+        "type": "Lab",
+        "room": "Anatomy Lab"
+      },
+      "engineeringDrawing": {
+        "subject": "Technical Drawing",
+        "teacher": "Prof. Becker",
+        "type": "Workshop",
+        "room": "Eng 112"
+      },
+      "musicTheory": {
+        "subject": "Music Theory",
+        "teacher": "Dr. Ellis",
+        "type": "Office hours",
+        "room": "Room M6"
+      },
+      "graphicDesign": {
+        "subject": "Graphic Design",
+        "teacher": "Prof. Rossi",
+        "type": "Studio",
+        "room": "Studio 3"
+      },
+      "sociology": {
+        "subject": "Intro to Sociology",
+        "teacher": "Dr. Morgan",
+        "type": "Lecture",
+        "room": "Room 136"
+      },
+      "ecology": {
+        "subject": "Ecology",
+        "teacher": "Dr. Evans",
+        "type": "Lecture",
+        "room": "Online"
+      }
+    }
   },
   "AuthAction": {
     "metadata": {

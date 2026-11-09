@@ -104,7 +104,7 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
           draft.subject === t("informatics")
             ? 1
             : draft.subject === t("chemistry")
-              ? 4
+              ? 2
               : 0,
         displayType: currentType,
         displayRoom: draft.room,

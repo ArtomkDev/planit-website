@@ -8,12 +8,13 @@ import {
 } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
-import {
-  LessonCard,
-  resolveLessonAppearance,
-  type LessonData,
-} from "@/components/ui/LessonCard";
+import { LessonCard, type LessonData } from "@/components/ui/LessonCard";
 import { BreakCard } from "@/components/ui/BreakCard";
+import {
+  heroLessons,
+  type HeroLessonId,
+  type HeroLessonText,
+} from "@/lib/lesson-catalog";
 
 const weekKeys = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
@@ -26,7 +27,6 @@ const timeSlots = [
 interface GeneratedLesson {
   id: string;
   subjectIndex: number;
-  appearanceSeed: number;
   subjectName: string;
   displayType: string;
   displayRoom: string;
@@ -42,12 +42,7 @@ interface DaySchedule {
   lessons: GeneratedLesson[];
 }
 
-interface LocalizedContent {
-  subjects: string[];
-  types: string[];
-  rooms: string[];
-  teachers: string[];
-}
+type LocalizedContent = Record<HeroLessonId, HeroLessonText>;
 
 interface DaySelection {
   dayIndex: number;
@@ -122,7 +117,7 @@ function createSchedule(content: LocalizedContent, weekStartKey: string) {
     }
 
     const lessons: GeneratedLesson[] = [];
-    const availableSubjectIndexes = content.subjects.map((_, index) => index);
+    const availableSubjectIndexes = heroLessons.map((_, index) => index);
 
     for (let lessonIndex = 0; lessonIndex < lessonCount; lessonIndex += 1) {
       const randomSubjectPosition = Math.floor(
@@ -132,18 +127,18 @@ function createSchedule(content: LocalizedContent, weekStartKey: string) {
         randomSubjectPosition,
         1,
       );
+      const text = content[heroLessons[subjectIndex].id];
+      const session =
+        text.sessions[Math.floor(random() * text.sessions.length)];
       const timeSlot = timeSlots[lessonIndex];
 
       lessons.push({
         id: `${weekStartKey}-day${dayIndex}-lesson${lessonIndex}`,
         subjectIndex,
-        appearanceSeed:
-          hashString(weekStartKey) + dayIndex * timeSlots.length + lessonIndex,
-        subjectName: content.subjects[subjectIndex],
-        displayType: content.types[Math.floor(random() * content.types.length)],
-        displayRoom: content.rooms[Math.floor(random() * content.rooms.length)],
-        teacherName:
-          content.teachers[Math.floor(random() * content.teachers.length)],
+        subjectName: text.subject,
+        displayType: session.type,
+        displayRoom: session.room,
+        teacherName: text.teacher,
         timeStart: timeSlot.start,
         timeEnd: timeSlot.end,
         startMins: timeSlot.startMins,
@@ -201,12 +196,9 @@ export function FloatingSchedule() {
   const tCards = useTranslations("DecorativeCards");
   const locale = useLocale();
   const reduceMotion = useReducedMotion();
-  const [localizedContent] = useState<LocalizedContent>(() => ({
-    subjects: tCards.raw("subjects") as string[],
-    types: tCards.raw("types") as string[],
-    rooms: tCards.raw("rooms") as string[],
-    teachers: tCards.raw("teachers") as string[],
-  }));
+  const [localizedContent] = useState<LocalizedContent>(
+    () => tCards.raw("hero") as LocalizedContent,
+  );
   const [clock, setClock] = useState<Date | null>(null);
   const [manualSelection, setManualSelection] = useState<DaySelection | null>(
     null,
@@ -438,10 +430,12 @@ export function FloatingSchedule() {
                   currentMinutes >= lesson.startMins &&
                   currentMinutes < lesson.endMins;
                 const lessonTimeLeft = lesson.endMins - currentMinutes;
+                const visual = heroLessons[lesson.subjectIndex];
+                const gradientColors = [...visual.gradientColors];
                 const mappedData: LessonData = {
                   id: lesson.id,
-                  subjectIndex: lesson.subjectIndex,
-                  appearanceSeed: lesson.appearanceSeed,
+                  icon: visual.icon,
+                  gradientColors,
                   subjectName: lesson.subjectName,
                   displayType: lesson.displayType,
                   displayRoom: lesson.displayRoom,
@@ -454,7 +448,6 @@ export function FloatingSchedule() {
                     ? `${lessonTimeLeft} ${tHero("minutesLabel")}`
                     : undefined,
                 };
-                const { gradientColors } = resolveLessonAppearance(mappedData);
 
                 return (
                   <div key={lesson.id} className="flex w-full flex-col">

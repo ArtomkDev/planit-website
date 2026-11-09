@@ -104,6 +104,27 @@ test('card text remains readable across bright, dark, and mixed gradients', () =
   }
   assert.equal(getReadableCardStyle(['hsl(180 100% 75%)','hsl(200 100% 80%)']).textColor, '#111827');
 });
+test('decorative lesson cards keep white text, visible gradients, and unique classes in both languages', async () => {
+  const catalog = await readFile('src/lib/lesson-catalog.ts','utf8');
+  const gradients = [...catalog.matchAll(/gradientColors: \["([^"]+)", "([^"]+)"\]/g)].map(match => [match[1],match[2]]);
+  assert.equal(gradients.length, 16);
+  assert.equal(new Set(gradients.map(pair => pair.join())).size, gradients.length);
+  for (const colors of gradients) {
+    const {textColor,scrimOpacity} = getReadableCardStyle(colors);
+    assert.equal(textColor, '#ffffff', `${colors} switches to dark text`);
+    assert.ok(scrimOpacity <= 0.05, `${colors} needs a ${scrimOpacity} scrim that flattens the gradient`);
+  }
+  const ids = [...catalog.matchAll(/^\s+(?:id: "(\w+)",|(\w+): \{)$/gm)].map(match => match[1] ?? match[2]);
+  for (const locale of ['en','uk']) {
+    const {hero,accents} = JSON.parse(await readFile(`src/i18n/locales/${locale}.json`,'utf8')).DecorativeCards;
+    const lessons = {...hero,...accents};
+    assert.deepEqual(Object.keys(lessons).sort(), [...ids].sort(), locale);
+    for (const field of ['subject','teacher']) {
+      const values = Object.values(lessons).map(lesson => lesson[field]);
+      assert.equal(new Set(values).size, values.length, `${locale} ${field} repeats`);
+    }
+  }
+});
 test('legal manifest matches all served documents and placeholders', async () => {
   const manifest=JSON.parse(await readFile('public/content/legal/manifest.json','utf8'));
   for (const [locale,localized] of Object.entries(manifest.locales)) {

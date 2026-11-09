@@ -10,22 +10,13 @@ import {
   type MotionValue,
 } from "framer-motion";
 import {
-  Atom,
-  BezierCurve,
-  BookOpen,
-  Brain,
   Calculator,
-  ChartLineUp,
   Circuitry,
   Clock,
   CodeBlock,
   Flask,
   Hourglass,
   MapPin,
-  Microscope,
-  MusicNotes,
-  Palette,
-  Translate,
   User,
   type Icon,
 } from "@phosphor-icons/react";
@@ -70,21 +61,13 @@ interface SubjectTheme {
   lightness: readonly [number, number];
 }
 
-// The order matches DecorativeCards.subjects in every locale. Keeping the
-// visual identity here makes every LessonCard render a subject consistently.
+// Fallback themes for the interactive Features demos, indexed by subjectIndex:
+// 0 Higher mathematics, 1 Computer science, 2 Chemistry. Decorative cards pass
+// their own icon and gradient from src/lib/lesson-catalog.ts.
 const subjectThemes: readonly SubjectTheme[] = [
   { icons: [Calculator], hues: [344, 8], saturation: [72, 82], lightness: [38, 57] },
   { icons: [CodeBlock, Circuitry], hues: [221, 190], saturation: [68, 76], lightness: [38, 53] },
-  { icons: [Palette, BezierCurve], hues: [274, 327], saturation: [62, 72], lightness: [41, 58] },
-  { icons: [Atom], hues: [356, 29], saturation: [74, 86], lightness: [41, 57] },
   { icons: [Flask], hues: [169, 143], saturation: [62, 69], lightness: [32, 49] },
-  { icons: [BookOpen], hues: [215, 42], saturation: [17, 62], lightness: [31, 53] },
-  { icons: [Translate, BookOpen], hues: [228, 198], saturation: [68, 76], lightness: [42, 56] },
-  { icons: [ChartLineUp, Calculator], hues: [191, 160], saturation: [59, 67], lightness: [33, 47] },
-  { icons: [BezierCurve], hues: [12, 36], saturation: [58, 70], lightness: [40, 57] },
-  { icons: [MusicNotes], hues: [251, 294], saturation: [59, 67], lightness: [42, 57] },
-  { icons: [Microscope], hues: [91, 128], saturation: [54, 63], lightness: [34, 46] },
-  { icons: [Brain, Circuitry], hues: [232, 268], saturation: [66, 62], lightness: [42, 57] },
 ];
 
 function positiveModulo(value: number, divisor: number) {
