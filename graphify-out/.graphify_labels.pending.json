@@ -1,0 +1,19 @@
+{
+  "4": "[locale]/layout.tsx",
+  "7": "AuthActionClient",
+  "8": "site.ts",
+  "9": "AuthActionClient.tsx",
+  "16": "InteractiveGridPattern.tsx",
+  "18": "app/auth/action/page.tsx",
+  "21": "SEO-виправлення — 07.11.2026",
+  "29": "devDependencies",
+  "59": "[locale]/auth/action/page.tsx",
+  "60": "eslint.config.mjs",
+  "61": "react-icons",
+  "62": "@types/ms@^2.1.0",
+  "70": "next",
+  "93": "uk/terms.mdx",
+  "94": "uk/terms.loading.mdx",
+  "95": "deploy-firebase.ps1",
+  "96": "graphify.ps1"
+}

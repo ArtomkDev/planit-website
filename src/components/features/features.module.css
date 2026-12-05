@@ -103,10 +103,6 @@
   width: var(--accent-width);
   scale: 1;
 }
-.accentCard,
-.accentCard * {
-  pointer-events: none;
-}
 .lessonOrbit {
   top: 26%;
   left: calc(0px - var(--accent-width) - var(--accent-gap));
@@ -150,7 +146,7 @@
     display: block;
   }
 }
-.feature:nth-of-type(even) .copy {
+.feature:nth-of-type(even) .featureAside {
   order: 2;
 }
 .feature:nth-of-type(even) .stage {
@@ -160,30 +156,20 @@
   position: relative;
   z-index: 2;
 }
-.feature[data-live-preview="true"] {
-  grid-template-areas: "preview stage" "copy stage";
-  row-gap: 44px;
-}
-.feature[data-live-preview="true"] .copy {
-  grid-area: copy;
+.featureAside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 44px;
   align-self: start;
-}
-.feature[data-live-preview="true"] .stage {
-  grid-area: stage;
-}
-.feature[data-live-preview="true"]:nth-of-type(even) {
-  grid-template-areas: "stage preview" "stage copy";
-}
-.interactiveViews,
-.interactivePanel {
-  display: contents;
+  /* Center the introduction within the first screen of a long editor. */
+  min-height: min(100%, calc(100svh - 2 * var(--anchor-offset)));
 }
 .livePreview {
-  grid-area: preview;
+  order: -1;
   position: relative;
   z-index: 3;
   align-self: end;
-  justify-self: end;
   width: min(100%, 360px);
   margin-inline-end: 24px;
 }
@@ -196,7 +182,7 @@
   margin: 0;
 }
 .feature:nth-of-type(even) .livePreview {
-  justify-self: start;
+  align-self: start;
   margin-inline: 24px 0;
 }
 .feature:nth-of-type(even) .livePreviewCard {
@@ -309,7 +295,7 @@
   box-shadow:
     0 26px 70px -28px var(--site-surface-shadow),
     0 2px 8px #0000000a;
-  overflow: hidden;
+  overflow: clip;
 }
 :global(.dark) .frame {
   --demo-bg: #121214;
@@ -371,18 +357,7 @@
   background: var(--demo-inset);
 }
 .screenBody {
-  height: 520px;
-  overflow-y: auto;
-  overflow-x: hidden;
   padding: 16px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--demo-control-border) var(--demo-bg);
-  background:
-    linear-gradient(var(--demo-bg) 30%, transparent) center top / 100% 32px local,
-    linear-gradient(transparent, var(--demo-bg) 70%) center bottom / 100% 32px local,
-    radial-gradient(farthest-side at 50% 0, var(--site-surface-shadow), transparent) center top / 100% 12px scroll,
-    radial-gradient(farthest-side at 50% 100%, var(--site-surface-shadow), transparent) center bottom / 100% 12px scroll;
-  background-repeat: no-repeat;
 }
 .screenFooter {
   display: flex;
@@ -768,7 +743,29 @@ button.settingRow:hover {
   border-radius: 16px;
   padding: 12px;
   color: #fff;
-  transition: background 0.25s;
+  transition: background 0.25s, translate 0.18s ease-out;
+}
+.taskCard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #ffffff22, transparent 75%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease-out;
+}
+.taskCard:focus-within::before {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .taskCard:hover::before {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .taskCard:hover {
+    translate: 0 -2px;
+  }
 }
 .taskPattern {
   position: absolute;
@@ -1000,27 +997,17 @@ button.settingRow:hover {
     gap: 24px;
     padding: 48px 0;
   }
-  .feature[data-live-preview="true"],
-  .feature[data-live-preview="true"]:nth-of-type(even) {
-    grid-template-areas: "copy" "interaction";
-    row-gap: 24px;
+  .feature[data-live-preview="true"] {
+    row-gap: 16px;
   }
-  .feature[data-live-preview="true"] .interactiveViews {
-    grid-area: interaction;
-    display: block;
-    min-width: 0;
-  }
-  .feature[data-live-preview="true"] .interactivePanel {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    min-width: 0;
+  .featureAside {
+    gap: 24px;
+    min-height: auto;
   }
   .livePreview,
   .feature:nth-of-type(even) .livePreview {
+    order: 0;
     align-self: center;
-    justify-self: center;
     width: min(100%, 360px);
     margin: 10px 0 0;
   }
@@ -1029,7 +1016,7 @@ button.settingRow:hover {
     rotate: 0deg;
   }
 
-  .feature:nth-of-type(even) .copy {
+  .feature:nth-of-type(even) .featureAside {
     order: 0;
   }
   .feature:nth-of-type(even) .stage {
@@ -1046,9 +1033,6 @@ button.settingRow:hover {
   }
   .copy > p {
     font-size: 16px;
-  }
-  .screenBody {
-    height: clamp(300px, 56svh, 480px);
   }
   .screenHeader {
     padding-inline: 16px;
@@ -1075,3 +1059,360 @@ button.settingRow:hover {
 .field { flex-wrap: wrap; }
 .rangeField input { min-height: 44px; }
 .slot { flex-wrap: wrap; }
+
+/* Compact demo frames (29.11.2026): long editors show one section at a time
+   through a segmented switch, so each frame keeps its natural height with no
+   scroll area inside it. */
+.screenHeader {
+  min-height: 60px;
+  padding-block: 8px;
+  padding-right: 12px;
+}
+.screenFooter {
+  padding: 12px 16px;
+}
+.sectionTabs {
+  margin-bottom: -2px;
+}
+.groupBody > * + .settingRow {
+  border-top: 1px solid var(--demo-border);
+}
+.slotGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+}
+.slotGrid > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--demo-border);
+  border-radius: 12px;
+}
+.slotGrid span {
+  color: var(--demo-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.slotGrid strong {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.settingsGroup {
+  margin-top: 12px;
+}
+.groupHeading {
+  min-height: 26px;
+  padding-bottom: 6px;
+}
+.settingRow {
+  min-height: 56px;
+  padding-block: 10px;
+}
+.field {
+  padding-block: 10px;
+}
+/* The section switch reads as page-level tabs, so it must not look like the
+   blue segmented controls used for values inside a section. */
+.sectionTabs {
+  margin: -16px -16px 0;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--demo-border);
+}
+.sectionTabs .tabs {
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.sectionTabs .tabs button {
+  position: relative;
+  border-radius: 0;
+  color: var(--demo-muted);
+}
+.sectionTabs .tabs button:hover {
+  color: var(--demo-text);
+}
+.sectionTabs .tabs .selectedTab {
+  background: transparent;
+  color: var(--demo-text);
+  box-shadow: none;
+}
+.sectionTabs .tabs .selectedTab::after {
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--demo-accent);
+  content: "";
+}
+@media (max-width: 479px) {
+  .slotGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .slotGrid > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+  }
+}
+
+/* All sections share one grid cell: the frame keeps the height of its tallest
+   section, so switching tabs never shifts the page (29.11.2026). */
+.sectionStack {
+  display: grid;
+}
+.sectionPanel {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity 0.16s ease;
+}
+.sectionPanel[data-active="false"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Appearance demo, modelled on the app's gradient editor. */
+.colorGrid {
+  padding: 14px 12px;
+}
+.swatch {
+  height: 44px;
+  border-radius: 12px;
+}
+.presetRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+}
+.presetTile {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-height: 52px;
+  padding: 6px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.presetTile:hover {
+  transform: translateY(-2px);
+}
+.presetTile[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--demo-surface),
+    0 0 0 4px var(--demo-accent);
+}
+.presetTile svg,
+.stopSwatches button svg {
+  padding: 3px;
+  border-radius: 50%;
+  background: #fff;
+  color: #111827;
+}
+.angleField {
+  padding: 12px 14px 6px;
+  border-top: 1px solid var(--demo-border);
+}
+.angleHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+.angleHeader output {
+  color: var(--demo-accent);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.angleSlider {
+  position: relative;
+  padding: 0 12px 22px;
+}
+.angleSlider input {
+  --track: var(--demo-inset);
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.angleSlider input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--demo-accent) 0 calc(12px + (100% - 24px) * var(--p)),
+    var(--track) calc(12px + (100% - 24px) * var(--p)) 100%
+  );
+}
+.angleSlider input::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--track);
+}
+.angleSlider input::-moz-range-progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--demo-accent);
+}
+.angleSlider input::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--demo-accent);
+  box-shadow: 0 1px 3px #00000040;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.angleSlider input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--demo-accent);
+  box-shadow: 0 1px 3px #00000040;
+}
+.angleSlider input:focus-visible {
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.angleTicks {
+  position: absolute;
+  right: 24px;
+  bottom: 0;
+  left: 24px;
+  height: 18px;
+  pointer-events: none;
+}
+.angleTicks span {
+  position: absolute;
+  top: 0;
+  color: var(--demo-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transform: translateX(-50%);
+}
+.angleTicks span::before {
+  position: absolute;
+  top: -29px;
+  left: 50%;
+  width: 1px;
+  height: 6px;
+  background: var(--demo-text);
+  opacity: 0.38;
+  content: "";
+}
+.stopPicker {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border-top: 1px solid var(--demo-border);
+}
+.stopTabs {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--demo-inset);
+}
+.stopTabs button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+  border-radius: 9px;
+  color: var(--demo-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+.stopTabs button[aria-pressed="true"] {
+  background: var(--demo-surface);
+  color: var(--demo-text);
+  box-shadow: 0 1px 4px #0000001f;
+}
+.stopDot {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0000001f;
+}
+.stopSwatches {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 6px;
+}
+.stopSwatches button,
+.customSwatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-height: 32px;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.stopSwatches button:hover,
+.customSwatch:hover {
+  transform: scale(1.08);
+}
+.stopSwatches button[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--demo-surface),
+    0 0 0 4px var(--demo-accent);
+}
+.customSwatch {
+  position: relative;
+  background: conic-gradient(#ef4444, #f59e0b, #10b981, #3b82f6, #8b5cf6, #ec4899, #ef4444);
+  color: #fff;
+  cursor: pointer;
+}
+.customSwatch svg {
+  filter: drop-shadow(0 1px 1px #00000080);
+}
+.customSwatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.customSwatch:focus-within {
+  outline: 2px solid var(--demo-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 479px) {
+  .stopSwatches {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

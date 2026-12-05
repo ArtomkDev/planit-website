@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
+import { Heart } from "@phosphor-icons/react";
 import { AndroidRobotLogo } from "@/components/ui/BrandIcons";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { useState, useRef } from "react";
 
-import { PLAY_MARKET_URL } from "@/lib/site";
+import { DONATION_OPTIONS, PLAY_MARKET_URL } from "@/lib/site";
 
 export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; title: string }[] }) => {
   const tNav = useTranslations("Navigation");
@@ -104,6 +105,28 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
                 <AndroidRobotLogo className="h-5 w-5" />
               </motion.a>
             </div>
+            {DONATION_OPTIONS.length > 0 ? (
+              <div className="mt-2 flex max-w-sm flex-col gap-3 rounded-2xl border border-brand/30 bg-brand-soft/40 p-4">
+                <h2 className="flex items-center gap-2 text-sm font-bold tracking-tight text-site-text md:text-base">
+                  <Heart weight="fill" className="h-5 w-5 text-brand" aria-hidden="true" />
+                  {tFooter("donateTitle")}
+                </h2>
+                <p className="text-sm font-medium leading-relaxed text-site-muted">{tFooter("donateText")}</p>
+                <div className="flex flex-wrap gap-2">
+                  {DONATION_OPTIONS.map((option) => (
+                    <a
+                      key={option.id}
+                      href={option.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex min-h-11 items-center rounded-full border border-brand/40 bg-site-surface px-4 text-sm font-bold text-site-text transition-colors hover:border-brand hover:text-brand-strong"
+                    >
+                      {option.name}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <div className="flex flex-col gap-6 md:col-span-3 lg:col-span-2 lg:col-start-8">
@@ -118,8 +141,7 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
               <Link href={`/${locale}#platforms`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
                 {tNav("platforms")}
               </Link>
-              {contentLinks.map(link => <Link key={link.href} href={link.href} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">{link.title}</Link>)}
-            </nav>
+              {contentLinks.map(link => <Link key={link.href} href={link.href} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">{link.title}</Link>)}            </nav>
           </div>
 
           <div className="flex flex-col gap-6 md:col-span-3 lg:col-span-2">

@@ -58,7 +58,7 @@ export function DemoFrame({
           <span>{t("resetShort")}</span>
         </button>
       </div>
-      <div className={styles.screenBody} role="region" aria-label={title} tabIndex={0}>{children}</div>
+      <div className={styles.screenBody}>{children}</div>
       <div className={styles.screenFooter}>
         <span role="status" className={status ? styles.feedback : styles.status}>{status}</span>
         {action}
@@ -160,6 +160,56 @@ export function DemoTabs<T extends string>({
   );
 }
 
+/**
+ * Section tabs for a long editor. Every panel stays rendered in the same grid
+ * cell, so the frame always has the height of its tallest section: switching
+ * never moves the page, and nothing scrolls inside the frame. Inactive panels
+ * are invisible and inert.
+ */
+export function DemoSections<T extends string>({
+  label,
+  sections,
+  value,
+  onChange,
+}: {
+  label: string;
+  sections: readonly { id: T; label: string; content: ReactNode }[];
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <>
+      <div className={styles.sectionTabs}>
+        <DemoTabs
+          label={label}
+          options={sections.map(({ id, label: optionLabel }) => ({
+            id,
+            label: optionLabel,
+          }))}
+          value={value}
+          onChange={onChange}
+        />
+      </div>
+      <div className={styles.sectionStack}>
+        {sections.map((section) => {
+          const active = section.id === value;
+          return (
+            <div
+              key={section.id}
+              className={styles.sectionPanel}
+              data-active={active}
+              inert={!active}
+              aria-hidden={!active}
+            >
+              {section.content}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
 export function ChoiceList({
   label,
   options,
@@ -193,6 +243,7 @@ export function LessonPreview({ lesson }: { lesson: Partial<LessonData> }) {
   return (
     <div className={styles.lessonPreview}>
       <LessonCard
+        enable3D
         lesson={{
           id: "feature-preview",
           subjectName: t("math"),

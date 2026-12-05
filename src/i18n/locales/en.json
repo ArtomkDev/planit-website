@@ -104,13 +104,13 @@
   },
   "Features": {
     "badge": "PlanIt features",
-    "title": "Set it up your way.",
-    "description": "Create your schedule or get a copy with a code. The demos below work like the real app.",
+    "title": "Try PlanIt on this page.",
+    "description": "The four demos below work like the real app.",
     "openApp": "Open the full web app",
     "lesson": {
       "label": "Classes",
-      "title": "Every class in its place.",
-      "description": "Time, teacher, room, and repeat settings — for a whole subject or a single class.",
+      "title": "Time, room and teacher for each class.",
+      "description": "Change them for the whole subject or for one class only.",
       "hint": "Try changing the class type or time."
     },
     "appearance": {
@@ -128,7 +128,7 @@
     "schedule": {
       "label": "Settings",
       "title": "Times that match your school.",
-      "description": "Set classes, breaks, week cycles, and reminders. Class times update automatically.",
+      "description": "Set class and break lengths, the week cycle and reminders. PlanIt works out the times.",
       "hint": "Change the class duration and the times update."
     },
     "ui": {
@@ -239,12 +239,20 @@
       "dayStart": "Day starts at",
       "allDurations": "All class durations, min",
       "allBreaks": "All break durations, min",
-      "timingHint": "Change the duration and the following classes shift automatically.",
+      "timingHint": "Change a duration and the next classes move with it.",
       "breakMinutes": "Break · {count} min",
       "invalidTiming": "Check the time and durations: all three classes must fit within one day.",
       "weekCount": "Number of weeks",
       "autoLink": "Link to the next class",
-      "autoLinkHint": "New tasks link to the subject's next class automatically."
+      "autoLinkHint": "New tasks link to the subject’s next class automatically.",
+      "sectionsLabel": "Settings sections",
+      "basics": "Basics",
+      "details": "Details",
+      "weeks": "Weeks",
+      "icon": "Icon",
+      "gradients": "Gradients",
+      "gradientNumber": "Gradient {number}",
+      "customColor": "Custom color"
     },
     "startLabel": "How to get started with PlanIt",
     "start": {
@@ -258,7 +266,7 @@
       },
       "use": {
         "title": "Use it every day",
-        "description": "Check your day at a glance. Sign in to sync across devices."
+        "description": "Open the app and see today’s classes. Sign in to sync across devices."
       }
     }
   },
@@ -275,7 +283,7 @@
         "description": "PDF to print, Word to edit, plus Excel, CSV and plain text."
       },
       "reminders": {
-        "title": "Reminders at the right time",
+        "title": "A reminder before class",
         "description": "On Android, PlanIt reminds you before class, at the time you set for each subject. The web app has no reminders."
       },
       "materials": {
@@ -327,7 +335,7 @@
   },
   "Platforms": {
     "badge": "Platforms",
-    "title": "Choose what works for you.",
+    "title": "On Android and in the browser.",
     "items": {
       "ios": {
         "title": "iOS",
@@ -361,6 +369,8 @@
     "androidTrademarks": "Android and Google Play are trademarks of Google LLC.",
     "androidAttribution": "The <source>Android robot</source> is reproduced or modified from work created and shared by Google and used according to terms described in the <license>Creative Commons 3.0 Attribution License</license>.",
     "cookieSettings": "Cookie preferences",
+    "donateTitle": "Support PlanIt",
+    "donateText": "PlanIt is free and built by one person. A donation is voluntary and doesn’t unlock any features or perks.",
     "description": "PlanItflow is the official PlanIt website. Class schedule, tasks and materials in one app."
   },
   "Privacy": {
@@ -545,11 +555,11 @@
   "AuthAction": {
     "metadata": {
       "title": "Account action",
-      "description": "Securely verify your email or update your PlanIt account password."
+      "description": "Verify your email or change your PlanIt password."
     },
     "eyebrow": "PlanIt account security",
     "loading": {
-      "generic": "Opening your secure link…",
+      "generic": "Opening the link…",
       "resetPassword": "Checking your password link…",
       "verifyEmail": "Verifying your email address…",
       "verifyAndChangeEmail": "Verifying your new email address…",
@@ -569,7 +579,7 @@
       "expired": "This link has expired. Request a new one in PlanIt.",
       "invalid": "This link is invalid or was already used. Request a new one in PlanIt.",
       "weakPassword": "This password is too weak. Try another one.",
-      "passwordRequirements": "This password doesn't meet the requirements. Try another one.",
+      "passwordRequirements": "This password doesn’t meet the requirements. Try another one.",
       "passwordTooShort": "The password is too short: use at least 10 characters.",
       "passwordTooLong": "The password is too long: use no more than 128 characters.",
       "passwordMissingUppercase": "Add at least one uppercase letter to the password.",
@@ -595,10 +605,10 @@
       "strengthLabel": "Password strength",
       "strengthHint": "Special character optional",
       "criteria": {
-        "length": "10-128 characters",
-        "uppercase": "Uppercase letter A-Z",
-        "lowercase": "Lowercase letter a-z",
-        "number": "Number 0-9"
+        "length": "10–128 characters",
+        "uppercase": "Uppercase letter A–Z",
+        "lowercase": "Lowercase letter a–z",
+        "number": "Number 0–9"
       },
       "passwordsMatch": "Passwords match",
       "passwordsMismatch": "Passwords do not match",
@@ -622,8 +632,8 @@
     },
     "recoverEmail": {
       "successTitle": "Email restored",
-      "successDescription": "Your previous email is back. If you didn't change it, change your password in PlanIt.",
-      "successDescriptionWithEmail": "{email} is restored. If you didn't change it, change your password in PlanIt.",
+      "successDescription": "Your previous email is back. If you didn’t change it, change your password in PlanIt.",
+      "successDescriptionWithEmail": "{email} is restored. If you didn’t change it, change your password in PlanIt.",
       "changedFrom": "Reverted the change from:"
     },
     "success": {
@@ -664,7 +674,7 @@
     "items": {
       "price": {
         "question": "Is PlanIt free? Are there ads or a subscription?",
-        "answer": "PlanIt is free for now. Ads are planned on all platforms, and a subscription may come later — you'll see its price, features and terms before you subscribe."
+        "answer": "PlanIt is free for now. Ads are planned on all platforms, and a subscription may come later. You’ll see its price, features and terms before you subscribe."
       },
       "account": {
         "question": "Do I need to create an account?",
@@ -692,7 +702,7 @@
       },
       "files": {
         "question": "Can I attach PDFs and photos, or import a schedule from a file?",
-        "answer": "Yes, you can attach photos, PDFs, other files and links to classes and tasks. Files stay on the device, or go to the cloud if you sign in. PlanIt doesn't read a schedule from a PDF or photo: enter it yourself or import a copy with a code. You can export a schedule to PDF, Word, Excel, CSV or text."
+        "answer": "Yes, you can attach photos, PDFs, other files and links to classes and tasks. Files stay on the device, or go to the cloud if you sign in. PlanIt doesn’t read a schedule from a PDF or photo: enter it yourself or import a copy with a code. You can export a schedule to PDF, Word, Excel, CSV or text."
       },
       "demo": {
         "question": "Will changes from the website demos transfer to the app?",

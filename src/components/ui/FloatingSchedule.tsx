@@ -453,6 +453,7 @@ export function FloatingSchedule() {
                   <div key={lesson.id} className="flex w-full flex-col">
                     <LessonCard
                       lesson={mappedData}
+                      enable3D
                       className={index === lessons.length - 1 ? "mb-0" : ""}
                     />
                     {index === dayBreakIndex && lessons[index + 1] && (

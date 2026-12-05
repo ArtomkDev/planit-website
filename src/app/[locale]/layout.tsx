@@ -34,6 +34,11 @@ const themeInitializationScript = `
   })();
 `;
 
+// Unknown locales (/uktet) must reach global-not-found.tsx. Without this, the
+// layout renders and next-intl's notFound() escapes the root layout, so Next
+// shows its bare default 404 instead of the PlanIt page.
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
 }

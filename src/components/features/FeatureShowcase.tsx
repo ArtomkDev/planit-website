@@ -37,7 +37,7 @@ function FeatureStage({ editor, index }: { editor: ReactNode; index: number }) {
     <motion.div
       initial={reduceMotion ? false : "hidden"}
       whileInView="visible"
-      viewport={{ once: true, amount: 0.18 }}
+      viewport={{ once: true, amount: "some" }}
       className={styles.stage}
     >
       <div className={styles.pixelBackdrop} aria-hidden="true">
@@ -193,41 +193,39 @@ export function FeatureShowcase() {
           <Demo
             render={({ editor, preview }) => (
               <>
-                <motion.div
-                  {...entrance}
-                  variants={sequence}
-                  className={styles.copy}
-                >
-                  <motion.span variants={reveal} className={styles.featureNumber}>
-                    <span>0{index + 1}</span>
-                    <Icon size={20} />
-                    {t(`${id}.label`)}
-                  </motion.span>
-                  <motion.h3 variants={reveal} id={`feature-${id}-title`}>
-                    {t(`${id}.title`)}
-                  </motion.h3>
-                  <motion.p variants={reveal}>{t(`${id}.description`)}</motion.p>
-                  <motion.div variants={reveal} className={styles.tryHint}>
-                    <CursorClick size={20} />
-                    {t(`${id}.hint`)}
+                <div className={styles.featureAside}>
+                  <motion.div
+                    {...entrance}
+                    variants={sequence}
+                    className={styles.copy}
+                  >
+                    <motion.span variants={reveal} className={styles.featureNumber}>
+                      <span>0{index + 1}</span>
+                      <Icon size={20} />
+                      {t(`${id}.label`)}
+                    </motion.span>
+                    <motion.h3 variants={reveal} id={`feature-${id}-title`}>
+                      {t(`${id}.title`)}
+                    </motion.h3>
+                    <motion.p variants={reveal}>{t(`${id}.description`)}</motion.p>
+                    <motion.div variants={reveal} className={styles.tryHint}>
+                      <CursorClick size={20} />
+                      {t(`${id}.hint`)}
+                    </motion.div>
                   </motion.div>
-                </motion.div>
-                <div className={styles.interactiveViews}>
-                  <div className={styles.interactivePanel}>
-                    {preview && (
-                      <motion.div
-                        {...entrance}
-                        variants={reveal}
-                        className={styles.livePreview}
-                        role="group"
-                        aria-label={t("ui.cardPreview")}
-                      >
-                        <div className={styles.livePreviewCard}>{preview}</div>
-                      </motion.div>
-                    )}
-                    <FeatureStage editor={editor} index={index} />
-                  </div>
+                  {preview && (
+                    <motion.div
+                      {...entrance}
+                      variants={reveal}
+                      className={styles.livePreview}
+                      role="group"
+                      aria-label={t("ui.cardPreview")}
+                    >
+                      <div className={styles.livePreviewCard}>{preview}</div>
+                    </motion.div>
+                  )}
                 </div>
+                <FeatureStage editor={editor} index={index} />
               </>
             )}
           />

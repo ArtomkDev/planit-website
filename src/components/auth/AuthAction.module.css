@@ -64,10 +64,10 @@
 
 .eyebrow {
   margin-top: 1.1rem;
-  color: var(--brand-strong);
-  font-size: 0.75rem;
-  font-weight: 850;
-  letter-spacing: 0.12em;
+  color: var(--site-muted);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
@@ -319,14 +319,14 @@
 .primaryAction,
 .secondaryAction {
   display: inline-flex;
-  min-height: 3.15rem;
+  min-height: 3rem;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
-  border-radius: 8px;
-  padding: 0 1.15rem;
-  font-size: 0.875rem;
-  font-weight: 850;
+  border-radius: 14px;
+  padding: 0 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
   outline: none;
@@ -343,14 +343,13 @@
 }
 
 .primaryAction {
-  border: 1px solid var(--brand-strong);
-  background: var(--brand-strong);
+  border: 1px solid var(--site-text);
+  background: var(--site-text);
   color: var(--site-bg);
 }
 
 .primaryAction:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--brand-strong) 86%, black);
-  background: color-mix(in srgb, var(--brand-strong) 86%, black);
+  opacity: 0.85;
 }
 
 .primaryAction:disabled {
@@ -365,8 +364,7 @@
 }
 
 .secondaryAction:hover {
-  border-color: var(--brand);
-  color: var(--brand);
+  border-color: color-mix(in srgb, var(--brand) 35%, var(--site-border-strong));
 }
 
 .primaryAction:focus-visible,

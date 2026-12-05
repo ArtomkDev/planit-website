@@ -126,7 +126,7 @@ export function LessonCardAccent({
             lesson={lesson}
             showIcons={!isBackground}
             enable3D={!isBackground}
-            className="mb-0"
+            className={cn("mb-0", !isBackground && styles.hoverable)}
           />
         </div>
       </motion.div>

@@ -3,6 +3,12 @@
   pointer-events: none;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .hoverable {
+    pointer-events: auto;
+  }
+}
+
 .float {
   rotate: var(--accent-rotation);
   animation: float 10s ease-in-out infinite;

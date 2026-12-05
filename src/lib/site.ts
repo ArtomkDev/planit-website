@@ -12,6 +12,12 @@ export function resolveSiteUrl(value?: string) {
 export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_BASE_URL);
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.planitflow.com";
 export const PLAY_MARKET_URL = "https://play.google.com/store/apps/details?id=com.artomk.planit";
+// Donation options; an option with an empty url is not shown.
+export const DONATION_OPTIONS = [
+  { id: "monobank", name: "Monobank", url: "https://send.monobank.ua/jar/Wwjj5jPuX" },
+  { id: "kofi", name: "Ko-fi", url: "" },
+  { id: "buymeacoffee", name: "Buy Me a Coffee", url: "" },
+].filter((option) => option.url);
 export const SUPPORT_URL = "mailto:planit.app.support@gmail.com";
 
 export function buildLocaleUrl(pathname: string, search: string, hash: string, targetLocale: string) {

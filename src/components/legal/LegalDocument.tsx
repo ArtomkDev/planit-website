@@ -18,6 +18,7 @@ import { LegalLoadingPreloader } from "./LegalLoadingPreloader";
 import { LegalLoadingPreloadLinks } from "./LegalLoadingPreloadLinks";
 import styles from "./LegalDocument.module.css";
 import { SUPPORT_URL } from "@/lib/site";
+import { AccentRule } from "@/components/ui/AccentRule";
 
 export type { LegalDocumentKind } from "@/content/legal-documents";
 
@@ -131,11 +132,12 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
         <aside className={styles.wikiSidebar}>
           <div className="rounded-[8px] border border-site-border bg-site-surface/88 p-2 shadow-[0_18px_60px_-42px_var(--site-surface-shadow)] backdrop-blur-xl">
             <div className="hidden px-3 pb-3 pt-2 lg:block">
-              <p className="text-xs font-bold uppercase tracking-[0.1em] text-site-muted">
+              <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.1em] text-site-muted">
+                <AccentRule />
                 {tDoc("eyebrow")}
               </p>
-              <h2 className="mt-1 text-2xl font-black tracking-tight text-site-text">
-                PlanIt Wiki
+              <h2 className="mt-2 text-xl font-black tracking-tight text-site-text">
+                {tDoc("navigation")}
               </h2>
             </div>
             <nav aria-label={tDoc("navigation")} className="hidden gap-1 lg:grid">
@@ -165,27 +167,25 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
             initialLoadingHtml={initialLoadingHtml}
           />
 
-          <div className="relative mt-6 overflow-hidden rounded-[8px] border border-site-border bg-site-surface p-8 text-center shadow-[0_24px_90px_-58px_var(--site-surface-shadow)] sm:p-10">
-            <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-brand/10 via-transparent to-transparent" />
-            <div className="pointer-events-none absolute -left-16 -top-16 z-0 h-48 w-48 rounded-[42%_58%_68%_32%/44%_52%_48%_56%] bg-brand-teal opacity-20 blur-[42px] mix-blend-multiply dark:mix-blend-screen" />
-            <div className="pointer-events-none absolute -bottom-20 -right-16 z-0 h-56 w-56 rounded-[56%_44%_36%_64%/50%_46%_54%_50%] bg-brand-pink opacity-20 blur-[48px] mix-blend-multiply dark:mix-blend-screen" />
-            <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
+          <div className="mt-6 flex flex-col items-start gap-6 rounded-[8px] border border-site-border bg-site-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div className="min-w-0">
+              <p className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.1em] text-site-muted">
+                <AccentRule />
                 {tDoc("supportLabel")}
               </p>
-              <p className="mt-3 text-2xl font-black tracking-tight text-site-text sm:text-3xl">
+              <p className="mt-3 text-pretty text-2xl font-black tracking-tight text-site-text">
                 {tDoc("support")}
               </p>
-              <a
-                href={SUPPORT_URL}
-                className="group mt-7 inline-flex items-center justify-center gap-3 rounded-full bg-site-text px-7 py-4 text-sm font-black text-site-bg shadow-[0_18px_48px_-26px_var(--site-surface-shadow)] transition-transform hover:-translate-y-0.5"
-              >
-                {tDoc("supportAction")}
-                <LegalSupportArrow
-                  className="h-4 w-4 text-brand transition-transform group-hover:translate-x-1"
-                />
-              </a>
             </div>
+            <a
+              href={SUPPORT_URL}
+              className="group inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-[14px] bg-site-text px-6 py-3.5 font-bold text-site-bg transition-opacity hover:opacity-85"
+            >
+              {tDoc("supportAction")}
+              <LegalSupportArrow
+                className="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-0.5"
+              />
+            </a>
           </div>
         </div>
       </div>

@@ -77,7 +77,7 @@ export const heroLessons = [
   {
     id: "history",
     icon: Scroll,
-    gradientColors: ["hsl(14 48% 28%)", "hsl(34 58% 38%)"],
+    gradientColors: ["hsl(10 64% 32%)", "hsl(30 78% 39%)"],
   },
 ] as const satisfies readonly (LessonVisual & { id: string })[];
 
