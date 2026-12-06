@@ -17,12 +17,13 @@ export function clampGradientAngle(angle: number) {
 }
 
 function nearestCardinal(angle: number) {
+  // Represent 0° as 360° on this side of the circle so the pull stays local.
   return CARDINAL_GRADIENT_ANGLES.reduce<number>(
     (nearest, candidate) =>
       Math.abs(candidate - angle) < Math.abs(nearest - angle)
         ? candidate
         : nearest,
-    CARDINAL_GRADIENT_ANGLES[0],
+    angle > 180 ? 360 : 0,
   );
 }
 
@@ -32,7 +33,9 @@ export function applySoftCardinalMagnet(angle: number) {
   const target = nearestCardinal(value);
   const signed = value - target;
   const distance = Math.abs(signed);
-  if (distance <= LOCK_RADIUS) return target;
+  // Keep the range thumb on the right edge near 359° while dragging; wrap to 0° only on release.
+  const locked = target === 360 ? GRADIENT_ANGLE_MAX : clampGradientAngle(target);
+  if (distance <= LOCK_RADIUS) return locked;
   if (distance >= MAGNET_RADIUS) return value;
   const progress = clamp(
     (distance - LOCK_RADIUS) / (MAGNET_RADIUS - LOCK_RADIUS),
@@ -40,12 +43,15 @@ export function applySoftCardinalMagnet(angle: number) {
     1,
   );
   const eased = progress * progress * (3 - 2 * progress);
-  return target + Math.sign(signed) * distance * eased;
+  const pulled = target + signed * eased;
+  return target === 360 ? clamp(pulled, 0, GRADIENT_ANGLE_MAX) : clampGradientAngle(pulled);
 }
 
 /** Snaps to a cardinal angle when the drag ends close to one. */
 export function snapGradientAngleOnRelease(angle: number) {
   const value = clampGradientAngle(angle);
   const target = nearestCardinal(value);
-  return Math.abs(target - value) <= RELEASE_RADIUS ? target : value;
+  return Math.abs(target - value) <= RELEASE_RADIUS
+    ? clampGradientAngle(target)
+    : value;
 }

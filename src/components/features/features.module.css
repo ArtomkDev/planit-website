@@ -16,10 +16,10 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  color: var(--brand-strong);
+  color: var(--site-muted);
   font-size: 13px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 .intro h2 {
@@ -47,7 +47,7 @@
 .startSteps li {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
 }
 .startSteps li > span {
@@ -58,6 +58,8 @@
   place-items: center;
   border: 1px solid var(--site-border-strong);
   border-radius: 50%;
+  background: var(--site-surface);
+  box-shadow: 0 4px 12px -8px var(--site-surface-shadow);
   color: var(--brand-strong);
   font-size: 12px;
   font-weight: 800;
@@ -181,6 +183,22 @@
 .livePreview .lessonPreview {
   margin: 0;
 }
+.previewSync {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.previewSync:not(:empty) {
+  margin-block-start: 8px;
+}
+.previewSync span {
+  border: 1px solid var(--site-border);
+  border-radius: 999px;
+  background: var(--site-surface);
+  color: var(--site-muted);
+  padding: 4px 9px;
+  font-size: 12px;
+}
 .feature:nth-of-type(even) .livePreview {
   align-self: start;
   margin-inline: 24px 0;
@@ -265,15 +283,32 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
+  min-height: 48px;
   width: fit-content;
-  margin: 16px auto 0;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--site-border-strong);
+  margin: 24px auto 0;
+  padding: 0 24px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 14px;
+  background: var(--site-surface);
+  color: var(--site-text);
   font-weight: 800;
-  transition: color 0.2s;
+  box-shadow: 0 12px 32px -24px var(--site-surface-shadow);
+  transition:
+    color 0.2s,
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.openApp svg {
+  transition: transform 0.2s;
 }
 .openApp:hover {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--site-border-strong));
   color: var(--brand-strong);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .openApp:hover svg {
+    transform: translate(2px, -2px);
+  }
 }
 .frame {
   --demo-bg: #f2f4f7;
@@ -312,8 +347,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 64px;
-  padding: 14px 20px;
+  min-height: 60px;
+  padding: 8px 12px 8px 20px;
   border-bottom: 1px solid var(--demo-border);
 }
 .screenHeader h4 {
@@ -339,23 +374,6 @@
   background: var(--demo-inset);
   color: var(--demo-text);
 }
-.iconButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  border-radius: 10px;
-  color: var(--demo-muted);
-  transition:
-    color 0.2s,
-    background 0.2s;
-}
-.iconButton:hover {
-  color: var(--demo-accent);
-  background: var(--demo-inset);
-}
 .screenBody {
   padding: 16px;
 }
@@ -363,7 +381,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 12px 16px 16px;
+  padding: 12px 16px;
   border-top: 1px solid var(--demo-border);
 }
 .primaryButton,
@@ -383,8 +401,8 @@
   background: #2563eb;
   color: #fff;
 }
-.primaryButton:hover {
-  background: #2563eb;
+.primaryButton:hover:enabled {
+  background: #1d4ed8;
 }
 .primaryButton:disabled {
   opacity: 0.5;
@@ -414,15 +432,15 @@
   overflow-wrap: anywhere;
 }
 .settingsGroup {
-  margin-top: 18px;
+  margin-top: 12px;
 }
 .groupHeading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 30px;
-  padding: 0 4px 8px;
+  min-height: 26px;
+  padding: 0 4px 6px;
 }
 .groupHeading h5 {
   font-size: 14px;
@@ -439,15 +457,15 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  min-height: 62px;
-  padding: 12px 14px;
+  min-height: 56px;
+  padding: 10px 14px;
   text-align: left;
 }
 .settingRow > svg {
   flex-shrink: 0;
   color: var(--demo-muted);
 }
-.settingRow + .settingRow {
+.groupBody > * + .settingRow {
   border-top: 1px solid var(--demo-border);
 }
 button.settingRow:hover {
@@ -532,10 +550,11 @@ button.settingRow:hover {
 }
 .field {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 10px 14px;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -555,9 +574,13 @@ button.settingRow:hover {
   line-height: 1.5;
 }
 .field .input {
-  width: 105px;
+  width: auto;
+  min-width: 105px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+.field input[type="time"].input {
+  min-width: 148px;
 }
 .scopeButton {
   display: flex;
@@ -597,11 +620,14 @@ button.settingRow:hover {
   border-color: #3b82f6;
   color: #fff;
 }
+.chips button[aria-disabled="true"] {
+  cursor: default;
+}
 .colorGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 12px 8px;
-  padding: 16px 0;
+  padding: 14px 12px;
 }
 .colorTile {
   display: flex;
@@ -617,8 +643,8 @@ button.settingRow:hover {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 52px;
-  border-radius: 13px;
+  height: 44px;
+  border-radius: 12px;
   transition: transform 0.2s;
 }
 .colorTile:hover .swatch {
@@ -650,50 +676,6 @@ button.settingRow:hover {
   border-color: #3b82f6;
   color: var(--demo-accent);
   background: #3b82f614;
-}
-.gradientControls {
-  margin-top: 16px;
-}
-.colorInputs {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
-  padding: 14px;
-}
-.colorInputs label {
-  display: grid;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--demo-muted);
-  min-width: 0;
-}
-.colorInputs input {
-  width: 100%;
-  height: 44px;
-  cursor: pointer;
-  background: transparent;
-  border: 0;
-}
-.rangeField {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-  font-size: 14px;
-}
-.rangeField > span {
-  display: flex;
-  justify-content: space-between;
-}
-.rangeField input {
-  width: 100%;
-  accent-color: #3b82f6;
-}
-.rangeScale {
-  display: flex;
-  justify-content: space-between;
-  color: var(--demo-muted);
-  font-size: 12px;
 }
 .taskHeader {
   display: flex;
@@ -769,20 +751,11 @@ button.settingRow:hover {
 }
 .taskPattern {
   position: absolute;
-  inset: -20px;
-  display: grid;
-  grid-template-columns: repeat(20, 38px);
-  grid-auto-rows: 38px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0.2;
   pointer-events: none;
-}
-.taskPattern span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.taskPattern svg {
-  transform: rotate(-12deg);
 }
 .taskCheckbox {
   position: relative;
@@ -800,12 +773,51 @@ button.settingRow:hover {
   background: #2563eb;
   border-color: #3b82f6;
 }
+.taskBurst {
+  position: absolute;
+  z-index: 1;
+  inset: 50% auto auto 50%;
+  pointer-events: none;
+}
+.taskBurst > span {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: #f45b8a;
+  animation: task-pixel-burst 550ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.taskBurst > span:nth-child(1) { --direction: 0deg; }
+.taskBurst > span:nth-child(2) { --direction: 45deg; }
+.taskBurst > span:nth-child(3) { --direction: 90deg; }
+.taskBurst > span:nth-child(4) { --direction: 135deg; }
+.taskBurst > span:nth-child(5) { --direction: 180deg; }
+.taskBurst > span:nth-child(6) { --direction: 225deg; }
+.taskBurst > span:nth-child(7) { --direction: 270deg; }
+.taskBurst > span:nth-child(8) { --direction: 315deg; }
+.taskBurst > span:nth-child(4n + 2) { background: #3ef7d2; }
+.taskBurst > span:nth-child(4n + 3) { background: #ffffff; }
+.taskBurst > span:nth-child(4n + 4) { background: #facc15; }
+
+@keyframes task-pixel-burst {
+  from { opacity: 1; transform: rotate(var(--direction)) translateX(10px) scale(1); }
+  60% { opacity: 1; }
+  to { opacity: 0; transform: rotate(var(--direction)) translateX(31px) scale(0.65); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .taskBurst { display: none; }
+  .taskBurst > span { animation: none; }
+}
+
 .taskCopy {
   position: relative;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.taskCopy h6 {
+.taskCopy h5 {
   font-size: 14px;
   font-weight: 800;
   line-height: 1.4;
@@ -815,6 +827,7 @@ button.settingRow:hover {
   font-size: 14px;
   line-height: 1.6;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .taskMeta {
   display: flex;
@@ -829,15 +842,13 @@ button.settingRow:hover {
   flex-shrink: 0;
 }
 .taskCompleted {
-  background: var(--demo-surface) !important;
+  align-items: center;
+  background: var(--demo-surface);
   color: var(--demo-muted);
   border: 1px solid var(--demo-border);
 }
-.taskCompleted h6 {
+.taskCompleted h5 {
   text-decoration: line-through;
-}
-.taskCompleted {
-  align-items: center;
 }
 .taskEdit {
   position: relative;
@@ -879,6 +890,24 @@ button.settingRow:hover {
   gap: 8px;
   min-width: 0;
 }
+.taskCompletion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--demo-border);
+  border-radius: 12px;
+  background: var(--demo-surface);
+  font-size: 14px;
+  cursor: pointer;
+}
+.taskCompletion input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--demo-accent);
+}
 .switch {
   position: relative;
   display: flex;
@@ -911,39 +940,6 @@ button.settingRow:hover {
 }
 .switch[aria-checked="true"] > span {
   transform: translateX(17px);
-}
-.slotList {
-  display: grid;
-  gap: 8px;
-  padding: 12px;
-}
-.slot {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  padding: 12px;
-  border: 1px solid var(--demo-border);
-  border-radius: 12px;
-}
-.slot > span {
-  color: var(--demo-muted);
-  font-size: 14px;
-}
-.slot strong {
-  font-size: 15px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-.slotBreak {
-  text-align: center;
-  color: var(--demo-muted);
-  font-size: 13px;
-}
-.saved {
-  display: flex;
-  gap: 6px;
-  align-items: center;
 }
 .error {
   color: var(--site-error);
@@ -1027,15 +1023,11 @@ button.settingRow:hover {
     font-size: 34px;
     margin-top: 16px;
   }
-  .copy ul {
-    gap: 12px;
-    margin: 22px 0;
-  }
   .copy > p {
     font-size: 16px;
   }
   .screenHeader {
-    padding-inline: 16px;
+    padding-left: 16px;
   }
 }
 @media (max-width: 479px) {
@@ -1055,28 +1047,6 @@ button.settingRow:hover {
   }
 }
 
-.taskCopy p { overflow-wrap: anywhere; }
-.field { flex-wrap: wrap; }
-.rangeField input { min-height: 44px; }
-.slot { flex-wrap: wrap; }
-
-/* Compact demo frames (29.11.2026): long editors show one section at a time
-   through a segmented switch, so each frame keeps its natural height with no
-   scroll area inside it. */
-.screenHeader {
-  min-height: 60px;
-  padding-block: 8px;
-  padding-right: 12px;
-}
-.screenFooter {
-  padding: 12px 16px;
-}
-.sectionTabs {
-  margin-bottom: -2px;
-}
-.groupBody > * + .settingRow {
-  border-top: 1px solid var(--demo-border);
-}
 .slotGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1101,20 +1071,6 @@ button.settingRow:hover {
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
   overflow-wrap: anywhere;
-}
-.settingsGroup {
-  margin-top: 12px;
-}
-.groupHeading {
-  min-height: 26px;
-  padding-bottom: 6px;
-}
-.settingRow {
-  min-height: 56px;
-  padding-block: 10px;
-}
-.field {
-  padding-block: 10px;
 }
 /* The section switch reads as page-level tabs, so it must not look like the
    blue segmented controls used for values inside a section. */
@@ -1184,13 +1140,6 @@ button.settingRow:hover {
 }
 
 /* Appearance demo, modelled on the app's gradient editor. */
-.colorGrid {
-  padding: 14px 12px;
-}
-.swatch {
-  height: 44px;
-  border-radius: 12px;
-}
 .presetRow {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1348,7 +1297,7 @@ button.settingRow:hover {
   justify-content: center;
   gap: 8px;
   min-width: 0;
-  min-height: 40px;
+  min-height: 44px;
   border-radius: 9px;
   color: var(--demo-muted);
   font-size: 14px;
@@ -1368,7 +1317,7 @@ button.settingRow:hover {
 }
 .stopSwatches {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(44px, calc((100% - 24px) / 5)), 1fr));
   gap: 6px;
 }
 .stopSwatches button,
@@ -1377,7 +1326,7 @@ button.settingRow:hover {
   align-items: center;
   justify-content: center;
   aspect-ratio: 1;
-  min-height: 32px;
+  min-height: 44px;
   border-radius: 50%;
   transition: transform 0.2s;
 }
@@ -1385,7 +1334,8 @@ button.settingRow:hover {
 .customSwatch:hover {
   transform: scale(1.08);
 }
-.stopSwatches button[aria-pressed="true"] {
+.stopSwatches button[aria-pressed="true"],
+.customSwatch[data-active="true"] {
   box-shadow:
     0 0 0 2px var(--demo-surface),
     0 0 0 4px var(--demo-accent);
@@ -1410,9 +1360,4 @@ button.settingRow:hover {
 .customSwatch:focus-within {
   outline: 2px solid var(--demo-accent);
   outline-offset: 2px;
-}
-@media (max-width: 479px) {
-  .stopSwatches {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
 }

@@ -7,21 +7,39 @@ const legalDirectory = fileURLToPath(new URL("../public/content/legal/", import.
 const documents = ["privacy", "cookies", "terms", "licenses", "delete"];
 
 function extractMetadata(source, slug) {
-  const match = source.match(
-    /export\s+const\s+legalMetadata\s*=\s*({[\s\S]*?})\s*;?/,
-  );
+  const declaration = /^\s*export\s+const\s+legalMetadata\s*=\s*(?=\{)/.exec(source);
 
-  if (!match) {
+  if (!declaration) {
     throw new Error(`${slug}.mdx is missing export const legalMetadata.`);
   }
 
-  const metadata = JSON.parse(match[1]);
-
-  if (metadata.slug !== slug) {
-    throw new Error(`${slug}.mdx legalMetadata.slug must be "${slug}".`);
+  const objectStart = declaration[0].length;
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let index = objectStart; index < source.length; index += 1) {
+    const character = source[index];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === '"') inString = false;
+    } else if (character === '"') {
+      inString = true;
+    } else if (character === "{") {
+      depth += 1;
+    } else if (character === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        const metadata = JSON.parse(source.slice(objectStart, index + 1));
+        if (metadata.slug !== slug) {
+          throw new Error(`${slug}.mdx legalMetadata.slug must be "${slug}".`);
+        }
+        return metadata;
+      }
+    }
   }
 
-  return metadata;
+  throw new Error(`${slug}.mdx has an unclosed legalMetadata object.`);
 }
 
 const manifest = {

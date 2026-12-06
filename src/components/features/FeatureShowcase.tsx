@@ -10,25 +10,17 @@ import {
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { PixelDisplay } from "@/components/ui/PixelDisplay";
 import { LessonCardAccent } from "@/components/ui/LessonCardAccent";
 import { AccentRule } from "@/components/ui/AccentRule";
 import { LessonEditorDemo } from "./LessonEditorDemo";
-import { AppearanceDemo } from "./AppearanceDemo";
+import { AppearanceDemo, type AppearanceStyle } from "./AppearanceDemo";
 import { TasksDemo } from "./TasksDemo";
-import { ScheduleSettingsDemo } from "./ScheduleSettingsDemo";
-import { type DemoRenderProps } from "./DemoPrimitives";
+import { ScheduleSettingsDemo, type FirstSlot } from "./ScheduleSettingsDemo";
+import type { DemoRenderProps } from "./DemoPrimitives";
 import { APP_URL } from "@/lib/site";
 import styles from "./features.module.css";
-
-function TasksFeature({ render }: DemoRenderProps) {
-  return render({ editor: <TasksDemo /> });
-}
-
-function ScheduleFeature({ render }: DemoRenderProps) {
-  return render({ editor: <ScheduleSettingsDemo /> });
-}
 
 function FeatureStage({ editor, index }: { editor: ReactNode; index: number }) {
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -56,14 +48,12 @@ function FeatureStage({ editor, index }: { editor: ReactNode; index: number }) {
             y: 70,
             scale: 0.94,
             rotate: index % 2 === 0 ? 2 : -2,
-            filter: "none",
           },
           visible: {
             opacity: 1,
             y: 0,
             scale: 1,
             rotate: 0,
-            filter: "blur(0px)",
             transition: reduceMotion
               ? { duration: 0 }
               : { type: "spring", duration: 1, bounce: 0.14 },
@@ -80,7 +70,6 @@ const features = [
   {
     id: "lesson",
     Icon: BookOpen,
-    Demo: LessonEditorDemo,
     accents: [
       { lesson: "cellBiology", depth: "foreground", placement: "lessonOrbit", side: "left", direction: "up" },
       { lesson: "contractLaw", depth: "background", placement: "lessonEcho", side: "right", direction: "down" },
@@ -89,7 +78,6 @@ const features = [
   {
     id: "tasks",
     Icon: CheckSquare,
-    Demo: TasksFeature,
     accents: [
       { lesson: "literature", depth: "background", placement: "tasksEcho", side: "left", direction: "down" },
       { lesson: "microeconomics", depth: "foreground", placement: "tasksOrbit", side: "right", direction: "up" },
@@ -99,7 +87,6 @@ const features = [
   {
     id: "schedule",
     Icon: SlidersHorizontal,
-    Demo: ScheduleFeature,
     accents: [
       { lesson: "engineeringDrawing", depth: "foreground", placement: "scheduleOrbit", side: "left", direction: "down" },
       { lesson: "anatomy", depth: "background", placement: "scheduleEcho", side: "right", direction: "up" },
@@ -108,7 +95,6 @@ const features = [
   {
     id: "appearance",
     Icon: Palette,
-    Demo: AppearanceDemo,
     accents: [
       { lesson: "graphicDesign", depth: "foreground", placement: "appearanceOrbit", side: "left", direction: "up" },
     ],
@@ -118,12 +104,33 @@ const features = [
 export function FeatureShowcase() {
   const t = useTranslations("Features");
   const reduceMotion = useReducedMotion();
+  const [appearanceStyle, setAppearanceStyle] = useState<AppearanceStyle | null>(null);
+  const [firstSlot, setFirstSlot] = useState<FirstSlot | null>(null);
+  const renderDemo = {
+    lesson: (render: DemoRenderProps["render"]) => (
+      <LessonEditorDemo
+        render={render}
+        appearanceStyle={appearanceStyle}
+        firstSlot={firstSlot}
+        onResetSync={() => {
+          setAppearanceStyle(null);
+          setFirstSlot(null);
+        }}
+      />
+    ),
+    tasks: (render: DemoRenderProps["render"]) => render({ editor: <TasksDemo /> }),
+    schedule: (render: DemoRenderProps["render"]) => render({
+      editor: <ScheduleSettingsDemo onFirstSlotChange={setFirstSlot} />,
+    }),
+    appearance: (render: DemoRenderProps["render"]) => (
+      <AppearanceDemo render={render} onStyleChange={setAppearanceStyle} />
+    ),
+  };
   const reveal: Variants = {
-    hidden: { opacity: 1, y: 20, filter: "none" },
+    hidden: { opacity: 1, y: 20 },
     visible: {
       opacity: 1,
       y: 0,
-      filter: "blur(0px)",
       transition: {
         duration: reduceMotion ? 0 : 0.65,
         ease: [0.22, 1, 0.36, 1],
@@ -170,7 +177,7 @@ export function FeatureShowcase() {
         </ol>
       </motion.div>
 
-      {features.map(({ id, Icon, Demo, accents }, index) => (
+      {features.map(({ id, Icon, accents }, index) => (
         <article
           key={id}
           id={`feature-${id}`}
@@ -190,45 +197,43 @@ export function FeatureShowcase() {
               />
             ))}
           </div>
-          <Demo
-            render={({ editor, preview }) => (
-              <>
-                <div className={styles.featureAside}>
+          {renderDemo[id](({ editor, preview }) => (
+            <>
+              <div className={styles.featureAside}>
+                <motion.div
+                  {...entrance}
+                  variants={sequence}
+                  className={styles.copy}
+                >
+                  <motion.span variants={reveal} className={styles.featureNumber}>
+                    <span aria-hidden="true">0{index + 1}</span>
+                    <Icon size={20} aria-hidden="true" />
+                    {t(`${id}.label`)}
+                  </motion.span>
+                  <motion.h3 variants={reveal} id={`feature-${id}-title`}>
+                    {t(`${id}.title`)}
+                  </motion.h3>
+                  <motion.p variants={reveal}>{t(`${id}.description`)}</motion.p>
+                  <motion.div variants={reveal} className={styles.tryHint}>
+                    <CursorClick size={20} aria-hidden="true" />
+                    {t(`${id}.hint`)}
+                  </motion.div>
+                </motion.div>
+                {preview && (
                   <motion.div
                     {...entrance}
-                    variants={sequence}
-                    className={styles.copy}
+                    variants={reveal}
+                    className={styles.livePreview}
+                    role="group"
+                    aria-label={t("ui.cardPreview")}
                   >
-                    <motion.span variants={reveal} className={styles.featureNumber}>
-                      <span>0{index + 1}</span>
-                      <Icon size={20} />
-                      {t(`${id}.label`)}
-                    </motion.span>
-                    <motion.h3 variants={reveal} id={`feature-${id}-title`}>
-                      {t(`${id}.title`)}
-                    </motion.h3>
-                    <motion.p variants={reveal}>{t(`${id}.description`)}</motion.p>
-                    <motion.div variants={reveal} className={styles.tryHint}>
-                      <CursorClick size={20} />
-                      {t(`${id}.hint`)}
-                    </motion.div>
+                    <div className={styles.livePreviewCard}>{preview}</div>
                   </motion.div>
-                  {preview && (
-                    <motion.div
-                      {...entrance}
-                      variants={reveal}
-                      className={styles.livePreview}
-                      role="group"
-                      aria-label={t("ui.cardPreview")}
-                    >
-                      <div className={styles.livePreviewCard}>{preview}</div>
-                    </motion.div>
-                  )}
-                </div>
-                <FeatureStage editor={editor} index={index} />
-              </>
-            )}
-          />
+                )}
+              </div>
+              <FeatureStage editor={editor} index={index} />
+            </>
+          ))}
         </article>
       ))}
 
@@ -237,7 +242,7 @@ export function FeatureShowcase() {
         href={APP_URL}
       >
         {t("openApp")}
-        <ArrowUpRight size={20} />
+        <ArrowUpRight size={20} aria-hidden="true" />
       </a>
     </section>
   );

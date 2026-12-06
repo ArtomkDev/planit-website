@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslations } from "next-intl";
 import {
   AppWindow, ArrowLeft, ArrowRight, ArrowsLeftRight, BellRinging,
@@ -31,11 +31,48 @@ const previewIntroDelay: Record<FeatureId, number> = {
   sharing: 0, exports: 400, reminders: 650, materials: 0, widgets: 180, sync: 360,
 };
 
+const formats = ["PDF", "DOCX", "XLSX", "CSV", "TXT", "JSON"] as const;
+const attachments = [
+  { id: "file", Icon: FilePdf },
+  { id: "photo", Icon: ImageIcon },
+] as const;
+const widgetTimes = ["09:00 – 10:30", "10:40 – 12:10", "12:20 – 13:50"];
+
 function FeaturePreview({ id, accentColor }: { id: FeatureId; accentColor: string }) {
   const t = useTranslations("AppShowcase.preview");
+  const [format, setFormat] = useState<(typeof formats)[number] | null>(null);
+  const [attachment, setAttachment] = useState<(typeof attachments)[number]["id"] | null>(null);
+  const [classIndex, setClassIndex] = useState(0);
+  const [reminderVisible, setReminderVisible] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<"both" | "syncing" | "synced">("both");
+  const [animationRun, setAnimationRun] = useState(0);
+  const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function testReminder() {
+    window.clearTimeout(timer.current);
+    setAnimationRun((run) => run + 1);
+    setReminderVisible(true);
+    timer.current = window.setTimeout(() => setReminderVisible(false), 3500);
+  }
+
+  function runSync() {
+    window.clearTimeout(timer.current);
+    setAnimationRun((run) => run + 1);
+    setSyncStatus("syncing");
+    timer.current = window.setTimeout(() => {
+      setSyncStatus("synced");
+      timer.current = window.setTimeout(() => setSyncStatus("both"), 3500);
+    }, 1100);
+  }
+
+  function cycleClass(direction: number) {
+    setClassIndex((index) => (index + direction + widgetTimes.length) % widgetTimes.length);
+  }
 
   return (
-    <FeaturePreviewMotion accentColor={accentColor} animate={id !== "sharing"} interactive={id === "sharing"} delay={previewIntroDelay[id]}>
+    <FeaturePreviewMotion accentColor={accentColor} animate={id !== "sharing"} interactive delay={previewIntroDelay[id]}>
       {id === "sharing" && (
         <>
           <div className="flex items-center justify-between gap-2 text-xs text-site-muted">
@@ -49,57 +86,131 @@ function FeaturePreview({ id, accentColor }: { id: FeatureId; accentColor: strin
         <>
           <p className="text-xs text-site-muted">{t("exports.label")}</p>
           <div className="flex flex-wrap gap-2">
-            {["PDF", "DOCX", "XLSX", "CSV", "TXT"].map((format, index) => (
-              <span key={format} style={{ "--item-delay": `${index * 85}ms` } as CSSProperties} className={`${previewStyles.format} rounded-md border border-site-border bg-site-surface px-2 py-1.5 font-mono text-xs font-bold`}>{format}</span>
+            {formats.map((item, index) => (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={format === item}
+                aria-label={t("exports.selectFormat", { format: item })}
+                onClick={() => setFormat(item)}
+                style={{ "--item-delay": `${index * 85}ms` } as CSSProperties}
+                className={`${previewStyles.control} ${previewStyles.format} rounded-full border border-site-border bg-site-surface px-2 py-1.5 font-mono text-xs font-bold`}
+              >
+                {item}
+              </button>
             ))}
           </div>
-          <p className="text-xs text-site-muted">{t("exports.caption")}</p>
+          <p role="status" className="flex items-center gap-1.5 text-xs text-site-muted">
+            {format ? (
+              <>
+                <Check size={14} className={`${previewStyles.accent} shrink-0`} aria-hidden="true" />
+                {t("exports.ready", { file: `schedule-2026.${format.toLowerCase()}` })}
+              </>
+            ) : t("exports.caption")}
+          </p>
         </>
       )}
       {id === "reminders" && (
-        <div className="flex items-center gap-3">
-          <BellRinging size={24} className={`${previewStyles.bell} ${previewStyles.accent} shrink-0`} />
-          <div className="min-w-0 flex-1">
-            <p className="text-xs text-site-muted">{t("reminders.label")}</p>
-            <div className="mt-2 flex items-center gap-3 font-mono text-lg font-bold">
-              <span>08:30</span><ArrowRight size={16} className="shrink-0 text-site-muted" /><span>09:00</span>
-            </div>
-            <p className="mt-1 text-xs text-site-muted">{t("reminders.caption")}</p>
-          </div>
-        </div>
+        <>
+          <button
+            type="button"
+            aria-label={t("reminders.testRing")}
+            onClick={testReminder}
+            className={`${previewStyles.control} flex w-full items-center gap-3 rounded-lg text-start`}
+          >
+            <BellRinging
+              key={animationRun}
+              size={24}
+              className={`${reminderVisible ? previewStyles.ringing : previewStyles.bell} ${previewStyles.accent} shrink-0`}
+              aria-hidden="true"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs text-site-muted">{t("reminders.label")}</span>
+              <span className="mt-2 flex items-center gap-3 font-mono text-lg font-bold">
+                <span>08:30</span><ArrowRight size={16} className="shrink-0 text-site-muted" aria-hidden="true" /><span>09:00</span>
+              </span>
+              <span className="mt-1 block text-xs text-site-muted">{t("reminders.caption")}</span>
+            </span>
+          </button>
+          <p role="status">
+            {reminderVisible && <span className={previewStyles.statusPill}>{t("reminders.alert")}</span>}
+          </p>
+        </>
       )}
       {id === "materials" && (
         <>
-          <div className={`${previewStyles.material} flex items-center gap-3`}>
-            <FilePdf size={25} className={`${previewStyles.accent} shrink-0`} />
-            <span className="min-w-0 text-sm font-semibold">{t("materials.file")}</span>
-          </div>
-          <div className={`${previewStyles.material} flex items-center gap-3 border-t border-site-border pt-3`}>
-            <ImageIcon size={25} className="shrink-0 text-site-muted" />
-            <span className="min-w-0 text-sm font-semibold">{t("materials.photo")}</span>
-          </div>
+          {attachments.map(({ id: item, Icon }) => {
+            const name = t(`materials.${item}`);
+            return (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={attachment === item}
+                aria-label={t("materials.openAttachment", { name })}
+                onClick={() => setAttachment(item)}
+                className={`${previewStyles.control} ${previewStyles.material} flex w-full items-center gap-3 rounded-lg border border-site-border px-2 text-start`}
+              >
+                <Icon size={25} className={`${item === "file" ? previewStyles.accent : "text-site-muted"} shrink-0`} aria-hidden="true" />
+                <span className="min-w-0 break-words text-sm font-semibold">{name}</span>
+              </button>
+            );
+          })}
+          <p role="status" className="text-xs text-site-muted">
+            {attachment && t("materials.savedWithClass")}
+          </p>
         </>
       )}
       {id === "widgets" && (
         <>
           <div className="flex items-center justify-between gap-3 text-xs text-site-muted">
-            <ArrowLeft size={14} /><span>{t("widgets.today")}</span><ArrowRight size={14} />
+            <button
+              type="button"
+              aria-label={t("widgets.prevClass")}
+              onClick={() => cycleClass(-1)}
+              className={`${previewStyles.control} grid w-11 place-items-center rounded-lg`}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+            </button>
+            <span>{t("widgets.today")}</span>
+            <button
+              type="button"
+              aria-label={t("widgets.nextClass")}
+              onClick={() => cycleClass(1)}
+              className={`${previewStyles.control} grid w-11 place-items-center rounded-lg`}
+            >
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
           </div>
-          <div className={`${previewStyles.widgetLesson} ${previewStyles.accentBorder} border-l-2 pl-3`}>
-            <p className="text-sm font-bold">{t("widgets.subject")}</p>
-            <p className="mt-1 font-mono text-xs text-site-muted">09:00 — 10:30</p>
+          <div role="status" className={`${previewStyles.widgetLesson} ${previewStyles.accentBorder} border-l-2 pl-3`}>
+            <p className="text-sm font-bold">{(t.raw("widgets.subjects") as string[])[classIndex]}</p>
+            <p className="mt-1 font-mono text-xs text-site-muted">{widgetTimes[classIndex]}</p>
           </div>
         </>
       )}
       {id === "sync" && (
         <>
-          <div className="flex items-center justify-between gap-2 text-xs text-site-muted">
-            <span className="flex items-center gap-1.5"><DeviceMobile size={18} />{t("sync.local")}</span>
-            <ArrowsLeftRight size={18} className={`${previewStyles.syncArrow} ${previewStyles.accent} shrink-0`} />
-            <span className="flex items-center gap-1.5"><CloudArrowUp size={18} className={`${previewStyles.syncCloud} ${previewStyles.accent}`} />{t("sync.cloud")}</span>
-          </div>
-          <p className="flex items-center justify-center gap-2 border-t border-site-border pt-3 text-sm font-bold">
-            <Check size={17} className={`${previewStyles.accent} shrink-0`} />{t("sync.both")}
+          <button
+            type="button"
+            aria-label={t("sync.trigger")}
+            onClick={runSync}
+            data-highlighted={syncStatus !== "both" || undefined}
+            className={`${previewStyles.control} flex w-full items-center justify-between gap-2 rounded-lg border border-transparent px-2 text-xs text-site-muted`}
+          >
+            <span className="flex items-center gap-1.5"><DeviceMobile size={18} className="shrink-0" aria-hidden="true" />{t("sync.local")}</span>
+            <ArrowsLeftRight
+              key={animationRun}
+              size={18}
+              className={`${syncStatus === "syncing" ? previewStyles.syncing : previewStyles.syncArrow} ${previewStyles.accent} shrink-0`}
+              aria-hidden="true"
+            />
+            <span className="flex items-center gap-1.5">
+              <CloudArrowUp size={18} className={`${previewStyles.syncCloud} ${previewStyles.accent} shrink-0`} aria-hidden="true" />
+              {t("sync.cloud")}
+            </span>
+          </button>
+          <p role="status" className="flex items-center justify-center gap-2 border-t border-site-border pt-3 text-sm font-bold">
+            {syncStatus !== "syncing" && <Check size={17} className={`${previewStyles.accent} shrink-0`} aria-hidden="true" />}
+            {t(`sync.${syncStatus}`)}
           </p>
         </>
       )}
@@ -114,7 +225,7 @@ export function AppShowcase() {
   return (
     <section id="everyday" aria-labelledby="everyday-title" className="relative z-20 mx-auto w-full max-w-7xl px-6 py-24">
       <ScrollReveal className="relative z-20 mb-12 flex flex-col items-start text-left">
-        <span className="mb-4 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-brand-strong">
+        <span className="mb-4 inline-flex items-center gap-3 text-[13px] font-bold uppercase tracking-[0.1em] text-site-muted">
           <AccentRule />{t("badge")}
         </span>
         <h2 id="everyday-title" className="max-w-2xl text-4xl font-black tracking-tight text-site-text md:text-5xl">{t("title")}</h2>
@@ -131,7 +242,7 @@ export function AppShowcase() {
           <BentoCard
             key={id}
             className="min-w-0"
-            contentClassName="pointer-events-none min-w-0"
+            contentClassName="min-w-0"
             colorPrimary={`rgba(${color}, 0.12)`}
             colorSecondary={`rgba(${color}, 0.05)`}
             spotlightColor={`rgba(${color}, 0.15)`}
@@ -139,7 +250,7 @@ export function AppShowcase() {
             <div className="mb-4 flex items-center gap-4" style={{ transform: "translateZ(20px)", transformStyle: "preserve-3d" }}>
               <ProximityBlock
                 color={`rgba(${color}, 0.8)`}
-                className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-site-border bg-site-surface/90 ${tone} shadow-[0_8px_18px_-10px_var(--site-surface-shadow)] backdrop-blur-xl transition-all duration-700 ease-[0.22,1,0.36,1] motion-safe:group-hover/card:-translate-y-1 motion-safe:group-hover/card:scale-110`}
+                className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-site-border bg-site-surface/90 ${tone} shadow-[0_8px_18px_-10px_var(--site-surface-shadow)] backdrop-blur-xl transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/card:-translate-y-1 motion-safe:group-hover/card:scale-110`}
               >
                 <Icon size={26} weight="duotone" aria-hidden="true" />
               </ProximityBlock>

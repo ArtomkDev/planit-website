@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -8,14 +9,26 @@ const source = await readFile('src/components/auth/AuthActionClient.tsx', 'utf8'
 const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
 }).outputText;
+const redirectSource = await readFile('src/components/auth/AuthActionRedirect.tsx', 'utf8');
+const compiledRedirect = ts.transpileModule(redirectSource, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+}).outputText;
 
-const loadActions = ({ operation = 'VERIFY_AND_CHANGE_EMAIL', applyError } = {}) => {
+const loadActions = ({ operation = 'VERIFY_AND_CHANGE_EMAIL', applyError, storage = new Map() } = {}) => {
   const calls = [];
   class FirebaseError extends Error {
     constructor(code, message) { super(message); this.code = code; }
   }
   const context = vm.createContext({
-    exports: {}, URL, process: { env: {} },
+    exports: {}, URL, TextEncoder, process: { env: {} },
+    window: {
+      location: { origin: 'https://planitflow.com' },
+      crypto: webcrypto,
+      sessionStorage: {
+        getItem: (key) => storage.get(key) ?? null,
+        setItem: (key, value) => storage.set(key, value),
+      },
+    },
     require: (name) => {
       if (name === 'firebase/app') return { FirebaseError };
       if (name === '@/lib/firebase') return { auth: {} };
@@ -37,7 +50,7 @@ const loadActions = ({ operation = 'VERIFY_AND_CHANGE_EMAIL', applyError } = {})
       return {};
     },
   });
-  vm.runInContext(compiled + '\nexports.actions = { isSupportedMode, runInitialAction, resolveSafeContinueUrl };', context);
+  vm.runInContext(compiled + '\nexports.actions = { getInitialAction, isSupportedMode, runInitialAction, resolveSafeContinueUrl, resolveAuthActionOptions };', context);
   return { ...context.exports.actions, calls };
 };
 
@@ -71,6 +84,61 @@ test('email confirmation, change, and recovery check the signed operation before
     assert.deepEqual(actions.calls, [['check', 'signed-code'], ['apply', 'signed-code']]);
     if (mode === 'verifyAndChangeEmail') assert.equal(result.email, 'new@example.com');
   }
+});
+
+test('completed email actions survive a language-switch navigation without using the code twice', async () => {
+  for (const [mode, operation] of [
+    ['verifyEmail', 'VERIFY_EMAIL'],
+    ['verifyAndChangeEmail', 'VERIFY_AND_CHANGE_EMAIL'],
+    ['recoverEmail', 'RECOVER_EMAIL'],
+  ]) {
+    const storage = new Map();
+    const firstPage = loadActions({ operation, storage });
+    const code = 'one-time-code';
+    const firstRequest = firstPage.getInitialAction(mode, code);
+    assert.equal(firstPage.getInitialAction(mode, code), firstRequest);
+    const result = await firstRequest;
+
+    const switchedPage = loadActions({ operation, storage });
+    const cached = await switchedPage.getInitialAction(mode, code);
+    assert.equal(JSON.stringify(cached), JSON.stringify(result));
+    assert.deepEqual(firstPage.calls, [['check', code], ['apply', code]]);
+    assert.deepEqual(switchedPage.calls, []);
+    assert.equal(storage.size, 1);
+    assert.ok([...storage.keys()].every(key => !key.includes(code)));
+  }
+});
+
+test('add-password copy uses a safe continuation or an explicit passwordAction parameter', () => {
+  const { resolveAuthActionOptions } = loadActions();
+  const options = (continueUrl, passwordAction) => new URLSearchParams(
+    passwordAction ? { continueUrl, passwordAction } : { continueUrl },
+  );
+  assert.equal(resolveAuthActionOptions(options('https://app.planitflow.com/?passwordAction=addPassword')).addPassword, true);
+  assert.equal(resolveAuthActionOptions(options('https://planitflow.com/?passwordAction=addPassword')).addPassword, true);
+  assert.equal(resolveAuthActionOptions(options('https://evil.example/?passwordAction=addPassword')).addPassword, false);
+  assert.equal(resolveAuthActionOptions(options('https://evil.example/', 'addPassword')).addPassword, true);
+});
+
+test('auth redirect recognizes regional link languages and falls back to saved or browser preferences', () => {
+  let savedLocale = 'en';
+  const navigator = { languages: ['fr-CA', 'uk-UA', 'en-US'] };
+  const context = vm.createContext({
+    exports: {}, require: () => ({}), navigator,
+    window: { localStorage: { getItem: () => savedLocale } },
+  });
+  vm.runInContext(compiledRedirect + '\nexports.getRedirectLocale = getRedirectLocale;', context);
+  const { getRedirectLocale } = context.exports;
+
+  assert.equal(getRedirectLocale('UK_ua'), 'uk');
+  assert.equal(getRedirectLocale('en-US'), 'en');
+  assert.equal(getRedirectLocale(null), 'en');
+  savedLocale = null;
+  assert.equal(getRedirectLocale(null), 'uk');
+  navigator.languages = ['de-DE', 'en-GB'];
+  assert.equal(getRedirectLocale(null), 'en');
+  navigator.languages = ['fr-CA'];
+  assert.equal(getRedirectLocale(null), 'uk');
 });
 
 test('a mismatched mode never applies another account action', async () => {

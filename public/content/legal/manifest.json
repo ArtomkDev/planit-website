@@ -1,5 +1,5 @@
 {
-  "version": "ce668a9990cc822b",
+  "version": "c71ba5f92e9c1d75",
   "documents": {
     "privacy": {
       "path": "/content/legal/privacy.mdx",
@@ -76,19 +76,19 @@
     "delete": {
       "path": "/content/legal/delete.mdx",
       "loadingPath": "/content/legal/delete.loading.mdx",
-      "sha256": "ff4f4903739fc340eaad17607c7af24eda6bfe77d78ad52f773526ea9b2c2a9e",
-      "loadingSha256": "a7c8426fd3375838734a11d35c5279502f990d95130b7c336428e5ea84e88300",
+      "sha256": "73d6649d8fff616b226a28b0af1b8400326bf0088c677c44ec6850926db9a59b",
+      "loadingSha256": "0a10ae0db96c238099895a4bb55f720640cecd709ee16899e8108d3d8587b902",
       "title": "Account & Data Deletion",
-      "version": "2.2",
+      "version": "2.3",
       "metadata": {
         "slug": "delete",
         "title": "Account & Data Deletion",
         "navigationTitle": "Account Deletion",
         "summary": "Choose the path that matches your situation",
         "effectiveDateLabel": "Effective and last updated:",
-        "effectiveDate": "2026-07-24",
-        "effectiveDateDisplay": "July 24, 2026",
-        "version": "2.2"
+        "effectiveDate": "2026-12-06",
+        "effectiveDateDisplay": "December 6, 2026",
+        "version": "2.3"
       }
     }
   },
@@ -170,19 +170,19 @@
         "delete": {
           "path": "/content/legal/delete.mdx",
           "loadingPath": "/content/legal/delete.loading.mdx",
-          "sha256": "ff4f4903739fc340eaad17607c7af24eda6bfe77d78ad52f773526ea9b2c2a9e",
-          "loadingSha256": "a7c8426fd3375838734a11d35c5279502f990d95130b7c336428e5ea84e88300",
+          "sha256": "73d6649d8fff616b226a28b0af1b8400326bf0088c677c44ec6850926db9a59b",
+          "loadingSha256": "0a10ae0db96c238099895a4bb55f720640cecd709ee16899e8108d3d8587b902",
           "title": "Account & Data Deletion",
-          "version": "2.2",
+          "version": "2.3",
           "metadata": {
             "slug": "delete",
             "title": "Account & Data Deletion",
             "navigationTitle": "Account Deletion",
             "summary": "Choose the path that matches your situation",
             "effectiveDateLabel": "Effective and last updated:",
-            "effectiveDate": "2026-07-24",
-            "effectiveDateDisplay": "July 24, 2026",
-            "version": "2.2"
+            "effectiveDate": "2026-12-06",
+            "effectiveDateDisplay": "December 6, 2026",
+            "version": "2.3"
           }
         }
       }
@@ -268,20 +268,20 @@
         "delete": {
           "path": "/content/legal/uk/delete.mdx",
           "loadingPath": "/content/legal/uk/delete.loading.mdx",
-          "sha256": "90f5f5b4a46349bc6378a8b2ec8d23ac6a4aa1c5d2570ba69d1ac2d479d049f8",
-          "loadingSha256": "acabe4ed46313a6e3e585781612541877261a712f867b8848bbb73ee27f3ce29",
+          "sha256": "7f9e6c31bab7b1b243c9147cccba76893a5db17c29f95fb0cf687d64fffa7c6b",
+          "loadingSha256": "66d04eacb20fedceff4f672256226751c8edd568e90134d73da440a73b94e936",
           "title": "Видалення облікового запису й даних",
-          "version": "2.2",
+          "version": "2.3",
           "metadata": {
             "slug": "delete",
             "title": "Видалення облікового запису й даних",
             "navigationTitle": "Видалення облікового запису",
             "summary": "Виберіть спосіб, що відповідає вашій ситуації",
             "effectiveDateLabel": "Дата набрання чинності та останнього оновлення:",
-            "effectiveDate": "2026-07-24",
-            "effectiveDateDisplay": "24 липня 2026 року",
-            "version": "2.2",
-            "translationSourceHash": "cee8b495c5dde97435d08565b0ba7f5860a3f9d5858306687de8d4824d6c8a9c"
+            "effectiveDate": "2026-12-06",
+            "effectiveDateDisplay": "6 грудня 2026 року",
+            "version": "2.3",
+            "translationSourceHash": "73d6649d8fff616b226a28b0af1b8400326bf0088c677c44ec6850926db9a59b"
           }
         }
       }

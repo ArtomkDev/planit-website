@@ -5,6 +5,10 @@ import styles from "./feature-preview.module.css";
 
 type Playback = { mode: "intro" | "hover" | null; active: boolean };
 
+const hintTargets = [
+  styles.format, styles.bell, styles.material, styles.widgetLesson, styles.syncArrow, styles.syncCloud,
+].map((className) => `.${className}`).join(", ");
+
 export function FeaturePreviewMotion({ children, accentColor, delay = 0, animate = true, interactive = false }: {
   children: ReactNode;
   accentColor: string;
@@ -14,7 +18,6 @@ export function FeaturePreviewMotion({ children, accentColor, delay = 0, animate
 }) {
   const previewRef = useRef<HTMLDivElement>(null);
   const [playback, setPlayback] = useState<Playback>({ mode: null, active: false });
-  const [cycle, setCycle] = useState(0);
 
   useEffect(() => {
     const element = previewRef.current;
@@ -39,8 +42,16 @@ export function FeaturePreviewMotion({ children, accentColor, delay = 0, animate
     const start = (source: NonNullable<Playback["mode"]>) => {
       if (!mounted || document.hidden || preference.matches) return;
       window.clearTimeout(timer);
+      if (mode === source) {
+        // Restart the hints during a quick re-entry without replacing focused controls.
+        for (const target of element.querySelectorAll(hintTargets)) {
+          for (const animation of target.getAnimations?.() ?? []) {
+            animation.currentTime = 0;
+            animation.play();
+          }
+        }
+      }
       mode = source;
-      setCycle(previous => previous + 1);
       setPlayback({ mode, active: true });
       if (source === "intro") timer = window.setTimeout(release, 1800);
     };
@@ -75,10 +86,10 @@ export function FeaturePreviewMotion({ children, accentColor, delay = 0, animate
   }, [animate]);
 
   return (
-    <div ref={previewRef} aria-hidden={interactive ? undefined : true} data-motion={playback.mode || undefined} data-active={playback.active || undefined} data-cycle={cycle}
+    <div ref={previewRef} aria-hidden={interactive ? undefined : true} data-motion={playback.mode || undefined} data-active={playback.active || undefined}
       style={{ "--intro-delay": `${delay}ms`, "--preview-accent": accentColor } as CSSProperties}
       className={`${styles.preview} grid min-h-32 content-center gap-3 rounded-2xl border border-site-border bg-site-surface-muted/70 p-4 text-site-text`}>
-      <div key={cycle} className={styles.cycle}>{children}</div>
+      {children}
     </div>
   );
 }

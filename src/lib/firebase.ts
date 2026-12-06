@@ -1,9 +1,8 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 import { analyticsOnlyConsent, createConsentGate, deniedConsent, isAnalyticsPage } from "./analytics-consent";
 import { parseCookiePreference } from "./cookie-preferences";
-import { dispatchMarketingEvent, type MarketingEvent } from "./marketing-events";
+import { createMarketingEvent, dispatchMarketingEvent, type MarketingEvent } from "./marketing-events";
 import {
   getAnalytics,
   isSupported,
@@ -24,7 +23,6 @@ const firebaseConfig = {
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const db = getFirestore(app);
 const auth = getAuth(app);
 
 export const COOKIE_CONSENT_STORAGE_KEY = "planit-cookie-consent";
@@ -45,7 +43,7 @@ declare global {
 
 let analyticsInstance: Analytics | null = null;
 let analyticsInitialization: Promise<Analytics | null> | null = null;
-let queuedGrantAfterBootstrap = false;
+let cancelBootstrapWait: (() => void) | null = null;
 const consentGate = createConsentGate();
 
 function applyAnalyticsConsent(consentSettings: ConsentSettings): void {
@@ -87,31 +85,43 @@ function waitForFirebaseAnalyticsBootstrap(timeoutMs = 65_000): Promise<void> {
 
   return new Promise((resolve) => {
     const startedAt = Date.now();
+    function finish() {
+      window.clearInterval(intervalId);
+      resolve();
+    }
     const intervalId = window.setInterval(() => {
       if (hasFirebaseAnalyticsConfigCommand() || Date.now() - startedAt >= timeoutMs) {
-        window.clearInterval(intervalId);
-        resolve();
+        finish();
       }
     }, 100);
+    cancelBootstrapWait = finish;
   });
 }
 
+function canCollectAnalytics(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    isAnalyticsPage(window.location.pathname) &&
+    consentGate.canGrant()
+  );
+}
+
 function queueGrantConsentAfterBootstrap(): void {
-  if (queuedGrantAfterBootstrap) {
-    return;
-  }
+  if (cancelBootstrapWait) return;
 
-  queuedGrantAfterBootstrap = true;
-
-  void waitForFirebaseAnalyticsBootstrap()
-    .then(() => { if (consentGate.canGrant()) applyAnalyticsConsent(GRANTED_ANALYTICS_CONSENT); })
-    .finally(() => {
-      queuedGrantAfterBootstrap = false;
-    });
+  const bootstrap = waitForFirebaseAnalyticsBootstrap();
+  const cancel = cancelBootstrapWait;
+  void bootstrap.then(() => {
+    if (cancel !== cancelBootstrapWait) return;
+    cancelBootstrapWait = null;
+    if (canCollectAnalytics()) applyAnalyticsConsent(GRANTED_ANALYTICS_CONSENT);
+  });
 }
 
 export function denyFirebaseAnalyticsConsent(): void {
   consentGate.update("rejected");
+  cancelBootstrapWait?.();
+  cancelBootstrapWait = null;
   if (analyticsInstance) setAnalyticsCollectionEnabled(analyticsInstance, false);
   applyAnalyticsConsent(DEFAULT_DENIED_ANALYTICS_CONSENT);
 }
@@ -121,18 +131,18 @@ export async function getFirebaseAnalytics(): Promise<Analytics | null> {
     return null;
   }
 
-  applyAnalyticsConsent(DEFAULT_DENIED_ANALYTICS_CONSENT);
-
+  if (!analyticsInstance && !canCollectAnalytics()) {
+    applyAnalyticsConsent(DEFAULT_DENIED_ANALYTICS_CONSENT);
+  }
   if (!analyticsInitialization) {
     analyticsInitialization = isSupported()
       .then((supported) => {
-        if (!supported || !consentGate.canGrant()) {
+        if (!supported || !canCollectAnalytics()) {
           return null;
         }
 
-        applyAnalyticsConsent(DEFAULT_DENIED_ANALYTICS_CONSENT);
         analyticsInstance = getAnalytics(app);
-        setAnalyticsCollectionEnabled(analyticsInstance, consentGate.canGrant());
+        setAnalyticsCollectionEnabled(analyticsInstance, canCollectAnalytics());
 
         return analyticsInstance;
       })
@@ -154,25 +164,35 @@ export async function updateFirebaseAnalyticsConsent(choice: CookieConsentChoice
   const analytics = await getFirebaseAnalytics();
 
   if (analytics) {
-    setAnalyticsCollectionEnabled(analytics, consentGate.canGrant());
-    if (consentGate.canGrant()) queueGrantConsentAfterBootstrap();
+    const allowed = canCollectAnalytics();
+    setAnalyticsCollectionEnabled(analytics, allowed);
+    if (allowed) queueGrantConsentAfterBootstrap();
   }
 
   return analytics;
 }
 
-export { app, db, auth };
+export { app, auth };
 
 export async function logMarketingEvent(event: MarketingEvent) {
+  function isAllowed() {
+    if (typeof window === "undefined" || !isAnalyticsPage(window.location.pathname) || !consentGate.canGrant()) return false;
+    try {
+      return parseCookiePreference(window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)) === "accepted";
+    } catch {
+      return false;
+    }
+  }
+
+  if (analyticsInstance) {
+    const safeEvent = createMarketingEvent(event.name, event.parameters);
+    if (!safeEvent || !isAllowed()) return false;
+    logEvent(analyticsInstance, safeEvent.name, safeEvent.parameters);
+    return true;
+  }
+
   return dispatchMarketingEvent(event, {
-    isAllowed: () => {
-      if (typeof window === "undefined" || !isAnalyticsPage(window.location.pathname) || !consentGate.canGrant()) return false;
-      try {
-        return parseCookiePreference(window.localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)) === "accepted";
-      } catch {
-        return false;
-      }
-    },
+    isAllowed,
     connect: getFirebaseAnalytics,
     send: (analytics, safeEvent) => logEvent(analytics, safeEvent.name, safeEvent.parameters),
   });

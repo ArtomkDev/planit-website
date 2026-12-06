@@ -6,6 +6,7 @@ import { readSiteConfig, sha256, inspectHtml } from './lib/site-seo.mjs';
 const config = await readSiteConfig(fileURLToPath(new URL('../',import.meta.url)));
 const args = process.argv.slice(2);
 const origin = new URL(args.find(arg => !arg.startsWith('--')) || config.origin).origin;
+const appUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://app.planitflow.com').replace(/\/+$/, '');
 // Right after a deploy, Hosting can serve the previous release for a short while.
 const releaseWaitMs = args.includes('--wait-for-release') ? 120_000 : 0;
 const expectedRelease = JSON.parse(await readFile(new URL('../out/release.json', import.meta.url), 'utf8'));
@@ -51,8 +52,9 @@ try {
     if(response.status!==redirect.type || new URL(response.headers.get('location')||'/',origin).href!==new URL(redirect.destination,origin).href) throw new Error(`Published redirect is incorrect: ${redirect.source}.`);
   }
   for (const path of ['/app', '/app/']) {
+    const expectedDestination = seo.redirects.find(rule => rule.source === path)?.destination || `${appUrl}/`;
     const response = await fetch(origin + path + '?source=website&lang=uk', {redirect:'manual', signal:AbortSignal.timeout(20_000)});
-    if (response.status !== 301 || response.headers.get('location') !== 'https://app.planitflow.com/?source=website&lang=uk') throw new Error(`Application redirect loses its destination or query: ${path}.`);
+    if (response.status !== 301 || response.headers.get('location') !== `${expectedDestination}?source=website&lang=uk`) throw new Error(`Application redirect loses its destination or query: ${path}.`);
   }
   const missing=await fetch(origin+`/__planit_missing_${release.buildId.slice(0,12)}`,{redirect:'manual',signal:AbortSignal.timeout(20_000)});
   if(missing.status!==404) throw new Error('The website must return HTTP 404 for missing pages.');
@@ -70,7 +72,7 @@ try {
   if (manifest.version !== expectedRelease.legalVersion) throw new Error('Published legal manifest differs from this release.');
   for (const [locale, localized] of Object.entries(manifest.locales)) {
     const html = await (await get(`/${locale}`)).text();
-    if (!html.includes('href="https://app.planitflow.com"') || html.includes('href="https://planit-demo.web.app')) throw new Error(`Application buttons use the wrong destination: /${locale}.`);
+    if (!html.includes(`href="${appUrl}"`) || (appUrl !== 'https://planit-demo.web.app' && html.includes('href="https://planit-demo.web.app'))) throw new Error(`Application buttons use the wrong destination: /${locale}.`);
     if (!html.includes(`rel="canonical" href="${expectedRelease.siteOrigin}/${locale}"`)) throw new Error(`Wrong canonical on /${locale}.`);
     if (/name="robots" content="[^"]*noindex/.test(html)) throw new Error(`Homepage blocks indexing: /${locale}.`);
     if (!html.includes('id="faq"') || !html.includes('id="feature-lesson"')) throw new Error(`Homepage content is stale: /${locale}.`);

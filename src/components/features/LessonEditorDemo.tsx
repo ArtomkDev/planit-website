@@ -13,6 +13,8 @@ import {
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import type { AppearanceStyle } from "./AppearanceDemo";
+import type { FirstSlot } from "./ScheduleSettingsDemo";
 import {
   ChoiceList,
   DemoFrame,
@@ -41,13 +43,18 @@ type LessonDraft = {
   room: string;
   start: string;
   end: string;
+  manualTime: boolean;
   timeMode: "slot" | "custom";
   weeks: number[];
   reminder: string;
   scope: "global" | "local";
 };
 
-export function LessonEditorDemo({ render }: DemoRenderProps) {
+export function LessonEditorDemo({ render, appearanceStyle, firstSlot, onResetSync }: DemoRenderProps & {
+  appearanceStyle?: AppearanceStyle | null;
+  firstSlot?: FirstSlot | null;
+  onResetSync?: () => void;
+}) {
   const t = useTranslations("Features.ui");
   const [initial] = useState<LessonDraft>(() => ({
     subject: t("chemistry"),
@@ -56,6 +63,7 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
     room: "204",
     start: "09:00",
     end: "10:30",
+    manualTime: false,
     timeMode: "slot",
     weeks: [1, 2],
     reminder: "default",
@@ -65,28 +73,34 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
   const [saved, setSaved] = useState(initial);
   const [expanded, setExpanded] = useState<ExpandedField>(null);
   const [scopeOpen, setScopeOpen] = useState(false);
-  const [didSave, setDidSave] = useState(false);
+  const [status, setStatus] = useState<"saved" | "resetDone" | null>(null);
   // One section at a time keeps the frame short without a scroll area inside it.
   const [section, setSection] = useState<"basics" | "details">("basics");
 
   function update(patch: Partial<LessonDraft>) {
     setDraft((value) => ({ ...value, ...patch }));
-    setDidSave(false);
+    setStatus(null);
   }
   function toggle(field: ExpandedField) {
     setExpanded((value) => (value === field ? null : field));
+  }
+  function updateTime(patch: Partial<FirstSlot>) {
+    update({ start, end, ...patch, manualTime: true });
   }
   function reset() {
     setDraft(initial);
     setSaved(initial);
     setExpanded(null);
     setScopeOpen(false);
-    setDidSave(false);
+    setStatus("resetDone");
     setSection("basics");
+    onResetSync?.();
   }
-  const validTime = Boolean(
-    draft.start && draft.end && draft.end > draft.start,
-  );
+  const syncedSlot = draft.manualTime ? null : firstSlot;
+  const start = syncedSlot?.start ?? draft.start;
+  const end = syncedSlot?.end ?? draft.end;
+  const validTime = Boolean(start && end && end > start);
+  const didSave = status === "saved";
   const currentType =
     draft.scope === "local" ? (draft.localType ?? draft.type) : draft.type;
   const repeatValue =
@@ -101,28 +115,36 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
         : t("beforeMinutes", { minutes: draft.reminder });
 
   const preview = (
-    <LessonPreview
-      lesson={{
-        subjectName: draft.subject,
-        subjectIndex:
-          draft.subject === t("informatics")
-            ? 1
-            : draft.subject === t("chemistry")
-              ? 2
-              : 0,
-        displayType: currentType,
-        displayRoom: draft.room,
-        teacherName: draft.teacher,
-        timeStart: draft.start || "—",
-        timeEnd: draft.end || "—",
-      }}
-    />
+    <>
+      <LessonPreview
+        lesson={{
+          subjectName: draft.subject,
+          subjectIndex:
+            draft.subject === t("informatics")
+              ? 1
+              : draft.subject === t("chemistry")
+                ? 2
+                : 0,
+          displayType: currentType,
+          displayRoom: draft.room.trim(),
+          teacherName: draft.teacher,
+          timeStart: start || "—",
+          timeEnd: end || "—",
+          ...appearanceStyle,
+        }}
+      />
+      <div role="status" className={styles.previewSync}>
+        {appearanceStyle && <span>{t("syncedFromAppearance")}</span>}
+        {syncedSlot && <span>{t("syncedFromSchedule")}</span>}
+      </div>
+    </>
   );
   const editor = (
     <DemoFrame
       title={t("editLesson")}
       onReset={reset}
-      status={didSave ? t("saved") : undefined}
+      status={status ? t(status) : undefined}
+      statusVisuallyHidden={didSave}
       action={
         <>
           <button
@@ -131,7 +153,8 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
             onClick={() => {
               setDraft(saved);
               setExpanded(null);
-              setDidSave(false);
+              setScopeOpen(false);
+              setStatus(null);
             }}
           >
             {t("cancel")}
@@ -143,10 +166,11 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
             onClick={() => {
               setSaved(draft);
               setExpanded(null);
-              setDidSave(true);
+              setScopeOpen(false);
+              setStatus("saved");
             }}
           >
-            {didSave && <Check size={18} />}
+            {didSave && <Check size={18} aria-hidden="true" />}
             {t(didSave ? "saved" : "save")}
           </button>
         </>
@@ -199,7 +223,7 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
                         update({
                           timeMode,
                           ...(timeMode === "slot"
-                            ? { start: "09:00", end: "10:30" }
+                            ? { start: initial.start, end: initial.end }
                             : {}),
                         })
                       }
@@ -209,7 +233,7 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
                     <SettingRow
                       Icon={Clock}
                       label={t("lessonNumber", { number: 1 })}
-                      value="09:00 – 10:30"
+                      value={`${start} – ${end}`}
                     />
                   ) : (
                     <>
@@ -218,9 +242,8 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
                         <input
                           className={styles.input}
                           type="time"
-                          aria-label={t("start")}
-                          value={draft.start}
-                          onChange={(event) => update({ start: event.target.value })}
+                          value={start}
+                          onChange={(event) => updateTime({ start: event.target.value })}
                         />
                       </label>
                       <label className={styles.field}>
@@ -228,9 +251,8 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
                         <input
                           className={styles.input}
                           type="time"
-                          aria-label={t("end")}
-                          value={draft.end}
-                          onChange={(event) => update({ end: event.target.value })}
+                          value={end}
+                          onChange={(event) => updateTime({ end: event.target.value })}
                         />
                       </label>
                       {!validTime && (
@@ -251,7 +273,7 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
                       onClick={() => setScopeOpen(!scopeOpen)}
                     >
                       {t(draft.scope === "global" ? "allLessons" : "thisLesson")}
-                      <CaretDown size={12} />
+                      <CaretDown size={12} aria-hidden="true" />
                     </button>
                   }
                 >
@@ -283,7 +305,7 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
                   {expanded === "type" && (
                     <ChoiceList
                       label={t("classType")}
-                      options={[t("lecture"), t("practice"), t("lab")]}
+                      options={[t("lecture"), t("practice"), t("lab"), t("seminar")]}
                       value={currentType}
                       onChange={(type) => {
                         update(draft.scope === "global" ? { type } : { localType: type });
@@ -366,13 +388,18 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
                           type="button"
                           aria-label={t("week", { number: week })}
                           aria-pressed={draft.weeks.includes(week)}
+                          aria-disabled={
+                            draft.weeks.includes(week) && draft.weeks.length === 1
+                              ? "true"
+                              : undefined
+                          }
                           onClick={() => {
                             if (draft.weeks.includes(week) && draft.weeks.length === 1)
                               return;
                             update({
                               weeks: draft.weeks.includes(week)
                                 ? draft.weeks.filter((value) => value !== week)
-                                : [...draft.weeks, week].sort(),
+                                : [...draft.weeks, week].sort((a, b) => a - b),
                             });
                           }}
                         >
@@ -415,6 +442,11 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
           },
         ]}
       />
+      {!validTime && section === "details" && (
+        <p role="alert" className={styles.error}>
+          {t("fixTimeTab")}
+        </p>
+      )}
     </DemoFrame>
   );
   return render({ editor, preview });

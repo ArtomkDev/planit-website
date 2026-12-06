@@ -127,6 +127,7 @@ export async function collectSeo(root, config) {
       if (url.origin !== config.origin) continue;
       const route = normalizePath(url.pathname);
       const target = redirects.find(item => item.source === route)?.destination || route;
+      if (/^https?:\/\//i.test(target)) continue;
       const candidate = path.resolve(directory, '.' + decodeURIComponent(target));
       const relative = path.relative(directory, candidate);
       if (relative.startsWith('..') || path.isAbsolute(relative)) throw new Error(`${page.path}: invalid internal URL ${destination}.`);

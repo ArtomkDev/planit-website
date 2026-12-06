@@ -52,17 +52,32 @@ export const CookieConsent = () => {
     if (preferencesOpen) acceptButton.current?.focus();
   }, [preferencesOpen]);
   useEffect(() => {
+    if (!preferencesOpen || !effective) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" && !event.defaultPrevented) close();
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [effective, preferencesOpen]);
+  useEffect(() => {
     if (!effective && !synced.current) return;
     const next = analyticsAllowed ? effective ?? "rejected" : "rejected";
-    if (synced.current === next) return;
+    if (synced.current === next || (!synced.current && next === "rejected")) return;
     synced.current = next;
-    void import("@/lib/firebase").then(({ updateFirebaseAnalyticsConsent }) => updateFirebaseAnalyticsConsent(next));
+    void import("@/lib/firebase")
+      .then(({ updateFirebaseAnalyticsConsent }) => {
+        if (synced.current === next) return updateFirebaseAnalyticsConsent(next);
+      })
+      .catch(() => {
+        if (synced.current === next) synced.current = null;
+      });
   }, [effective, analyticsAllowed]);
   function choose(next: CookieConsentChoice) {
     try {
       window.localStorage.setItem(storageKey, JSON.stringify({ choice: next, version: 1, updatedAt: new Date().toISOString() }));
     } catch { /* Keep the choice for this session. */ }
     setChoice(next);
+    window.dispatchEvent(new Event("planit:cookie-consent-change"));
     close();
   }
   function close() {
@@ -82,12 +97,12 @@ export const CookieConsent = () => {
         <Cookie size={24} weight="duotone" />
       </span>
       <h2 id="cookie-consent-title" className="min-w-0 flex-1 text-lg font-black leading-tight tracking-tight text-site-text">{t("title")}</h2>
-      {preferencesOpen && effective && <button type="button" onClick={close} aria-label={t("close")} className="-mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-site-muted hover:bg-site-surface-muted">
+      {preferencesOpen && effective && <button type="button" onClick={close} aria-label={t("close")} className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-site-muted hover:bg-site-surface-muted">
         <X aria-hidden="true" size={18} weight="bold" />
       </button>}
     </div>
     <p id="cookie-consent-description" className="mt-3 text-sm leading-[22px] text-site-muted">{t("description")}</p>
-    <ul className="mt-4 rounded-2xl border border-site-border bg-site-surface-muted px-3.5">
+    <ul className="mt-4 rounded-[14px] border border-site-border bg-site-surface-muted px-3.5">
       {[
         { title: t("necessaryTitle"), description: t("necessaryDescription"), badge: t("necessaryBadge"), active: true },
         { title: t("analyticsTitle"), description: t("analyticsDescription"), badge: analyticsBadge, active: effective === "accepted" },
@@ -100,10 +115,10 @@ export const CookieConsent = () => {
       </li>)}
     </ul>
     <div className="mt-4 flex flex-wrap gap-2">
-      <button type="button" onClick={() => choose("rejected")} className="min-h-11 grow basis-[140px] rounded-[14px] border border-site-border-strong bg-site-surface-muted px-4 text-sm font-bold text-site-text hover:bg-site-bg">{t("reject")}</button>
-      <button ref={acceptButton} type="button" onClick={() => choose("accepted")} className="min-h-11 grow basis-[140px] rounded-[14px] border border-site-border-strong bg-site-surface-muted px-4 text-sm font-bold text-site-text hover:bg-site-bg">{t("accept")}</button>
+      <button type="button" onClick={() => choose("rejected")} className="min-h-11 grow basis-[140px] rounded-[14px] border border-site-border-strong bg-site-surface-muted px-4 text-sm font-bold text-site-text transition-colors hover:bg-site-bg">{t("reject")}</button>
+      <button ref={acceptButton} type="button" onClick={() => choose("accepted")} className="min-h-11 grow basis-[140px] rounded-[14px] border border-site-border-strong bg-site-surface-muted px-4 text-sm font-bold text-site-text transition-colors hover:bg-site-bg">{t("accept")}</button>
     </div>
-    <Link href={`/${locale}/wiki/cookies`} className="-mb-2 mt-2 inline-flex min-h-9 items-center gap-1.5 text-[13px] font-semibold text-site-muted hover:text-brand-strong">
+    <Link href={`/${locale}/wiki/cookies`} className="-mb-2 mt-2 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-site-muted hover:text-brand-strong">
       {t("policy")}
       <ArrowRight aria-hidden="true" size={14} weight="bold" />
     </Link>

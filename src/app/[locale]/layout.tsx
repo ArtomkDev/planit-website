@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site";
+import { themeInitializationScript } from "@/lib/theme-script";
 import { createPageMetadata } from "@/lib/seo";
 import { publishedPages } from "@/content/pages";
 import { NextIntlClientProvider } from "next-intl";
@@ -17,22 +18,6 @@ import { FloatingSectionNavigation } from "@/components/ui/FloatingSectionNaviga
 import "../globals.css";
 
 const locales = ["uk", "en"] as const;
-
-const themeInitializationScript = `
-  (function () {
-    try {
-      var storedTheme = localStorage.getItem("theme");
-      var isDark = storedTheme === "dark" ||
-        (storedTheme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      document.documentElement.classList.toggle("dark", isDark);
-    } catch (error) {
-      document.documentElement.classList.toggle(
-        "dark",
-        window.matchMedia("(prefers-color-scheme: dark)").matches
-      );
-    }
-  })();
-`;
 
 // Unknown locales (/uktet) must reach global-not-found.tsx. Without this, the
 // layout renders and next-intl's notFound() escapes the root layout, so Next

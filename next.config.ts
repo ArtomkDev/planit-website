@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
   output: process.env.NODE_ENV === "production" ? "export" : undefined,
   experimental: {
     globalNotFound: true,
+    optimizePackageImports: ["@phosphor-icons/react", "framer-motion"],
   },
 };
 

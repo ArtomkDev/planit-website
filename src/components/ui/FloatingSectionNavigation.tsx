@@ -58,6 +58,8 @@ export function FloatingSectionNavigation() {
     const enabled = window.matchMedia("(min-width: 1920px) and (min-height: 640px)");
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
+    let measureFrame = 0;
+    let active = false;
     let focused = false;
     let disposed = false;
     let previousCurrent = -1;
@@ -140,39 +142,56 @@ export function FloatingSectionNavigation() {
       });
       schedule();
     };
+    const scheduleMeasure = () => {
+      if (disposed || !enabled.matches || measureFrame) return;
+      measureFrame = window.requestAnimationFrame(() => {
+        measureFrame = 0;
+        measure();
+      });
+    };
     const focusIn = (event: FocusEvent) => { focused ||= (event.target as HTMLElement).matches(":focus-visible"); schedule(); };
     const focusOut = (event: FocusEvent) => { if (!root.contains(event.relatedTarget as Node | null)) { focused = false; schedule(); } };
     const visibility = () => {
       if (document.hidden) { cancelTravel(); if (frame) window.cancelAnimationFrame(frame); frame = 0; }
-      else measure();
+      else scheduleMeasure();
     };
-    const resize = () => { cancelTravel(); measure(); };
-    const observer = new ResizeObserver(measure);
-    observer.observe(document.body);
-    observer.observe(root);
-    groups.forEach(group => observer.observe(group.querySelector("[data-measure]")!));
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", resize, { passive: true });
-    enabled.addEventListener("change", resize);
-    reduced.addEventListener("change", resize);
-    window.addEventListener("wheel", cancelTravel, { passive: true });
-    window.addEventListener("touchstart", cancelTravel, { passive: true });
-    window.addEventListener("keydown", cancelTravel);
-    window.addEventListener("pointerdown", cancelTravel);
-    window.addEventListener("popstate", cancelTravel);
-    document.addEventListener("visibilitychange", visibility);
-    root.addEventListener("focusin", focusIn);
-    root.addEventListener("focusout", focusOut);
-    measure();
-    void document.fonts.ready.then(measure);
-    return () => {
-      disposed = true;
+    const resize = () => { cancelTravel(); scheduleMeasure(); };
+    const observer = new ResizeObserver(scheduleMeasure);
+
+    const attach = () => {
+      if (active || disposed || !enabled.matches) return;
+      active = true;
+      observer.observe(document.body);
+      observer.observe(root);
+      groups.forEach(group => observer.observe(group.querySelector("[data-measure]")!));
+      window.addEventListener("scroll", schedule, { passive: true });
+      window.addEventListener("resize", resize, { passive: true });
+      reduced.addEventListener("change", resize);
+      window.addEventListener("wheel", cancelTravel, { passive: true });
+      window.addEventListener("touchstart", cancelTravel, { passive: true });
+      window.addEventListener("keydown", cancelTravel);
+      window.addEventListener("pointerdown", cancelTravel);
+      window.addEventListener("popstate", cancelTravel);
+      document.addEventListener("visibilitychange", visibility);
+      root.addEventListener("focusin", focusIn);
+      root.addEventListener("focusout", focusOut);
+      measure();
+      void document.fonts.ready.then(() => { if (!disposed && active) scheduleMeasure(); });
+    };
+
+    const detach = () => {
+      if (!active) {
+        root.dataset.ready = "false";
+        return;
+      }
+      active = false;
+      focused = false;
       cancelTravel();
-      if (frame) window.cancelAnimationFrame(frame);
+      if (frame) { window.cancelAnimationFrame(frame); frame = 0; }
+      if (measureFrame) { window.cancelAnimationFrame(measureFrame); measureFrame = 0; }
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", resize);
-      enabled.removeEventListener("change", resize);
       reduced.removeEventListener("change", resize);
       window.removeEventListener("wheel", cancelTravel);
       window.removeEventListener("touchstart", cancelTravel);
@@ -182,6 +201,26 @@ export function FloatingSectionNavigation() {
       document.removeEventListener("visibilitychange", visibility);
       root.removeEventListener("focusin", focusIn);
       root.removeEventListener("focusout", focusOut);
+      root.dataset.ready = "false";
+    };
+
+    const handleEnabledChange = () => {
+      if (enabled.matches) {
+        if (active) resize();
+        else attach();
+      } else {
+        detach();
+      }
+    };
+
+    enabled.addEventListener("change", handleEnabledChange);
+    if (enabled.matches) attach();
+    else root.dataset.ready = "false";
+
+    return () => {
+      disposed = true;
+      enabled.removeEventListener("change", handleEnabledChange);
+      detach();
     };
   }, [home, locale, cancelTravel]);
 

@@ -37,9 +37,7 @@
     "check:seo": "node scripts/prepare-export.mjs --check"
   },
   "dependencies": {
-    "@next/env": "16.2.9",
     "@phosphor-icons/react": "^2.1.10",
-    "@react-three/fiber": "^9.6.1",
     "clsx": "^2.1.1",
     "firebase": "^12.15.0",
     "framer-motion": "^12.40.0",
@@ -47,22 +45,14 @@
     "next-intl": "^4.13.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "react-icons": "^5.6.0",
-    "tailwind-merge": "^3.6.0",
-    "three": "^0.185.0"
+    "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
+    "@next/env": "16.2.9",
     "@tailwindcss/postcss": "^4",
-    "@types/caseless": "^0.12.5",
-    "@types/jsonwebtoken": "^9.0.10",
-    "@types/ms": "^2.1.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/request": "^2.48.13",
-    "@types/three": "^0.185.0",
-    "@types/tough-cookie": "^4.0.5",
-    "@types/ws": "^8.18.1",
     "eslint": "^9",
     "eslint-config-next": "16.2.9",
     "firebase-tools": "^15.24.0",

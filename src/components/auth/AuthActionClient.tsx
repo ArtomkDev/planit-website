@@ -3,7 +3,6 @@
 import {
   useEffect,
   useMemo,
-  useRef,
   useState,
   type CSSProperties,
   type FormEvent,
@@ -34,6 +33,7 @@ import {
 } from "@phosphor-icons/react";
 import { auth } from "@/lib/firebase";
 import { APP_URL, SITE_URL } from "@/lib/site";
+import { AccentRule } from "@/components/ui/AccentRule";
 import styles from "./AuthAction.module.css";
 
 const FIXED_SAFE_ORIGINS = new Set([
@@ -78,6 +78,7 @@ type ErrorInfo<T extends string = ErrorMessageKey> = {
 
 type InitialActionResult =
   | { kind: "resetPassword"; email: string }
+  | { kind: "resetPasswordCompleted" }
   | { kind: "verifyEmail" }
   | {
       kind: "recoverEmail" | "verifyAndChangeEmail";
@@ -191,18 +192,11 @@ function resolveSafeContinueUrl(value: string | null): string {
   }
 }
 
-function isAddPasswordAction(continueUrl: string | null): boolean {
-  if (!continueUrl) {
-    return false;
-  }
-
-  try {
-    return (
-      new URL(continueUrl).searchParams.get("passwordAction") === "addPassword"
-    );
-  } catch {
-    return false;
-  }
+function resolveAuthActionOptions(searchParams: Pick<URLSearchParams, "get">) {
+  const safeContinueUrl = resolveSafeContinueUrl(searchParams.get("continueUrl"));
+  const addPassword = searchParams.get("passwordAction") === "addPassword" ||
+    new URL(safeContinueUrl).searchParams.get("passwordAction") === "addPassword";
+  return { addPassword, safeContinueUrl };
 }
 
 function getPasswordCriteria(password: string): PasswordCriterion[] {
@@ -297,19 +291,100 @@ async function runInitialAction(
   };
 }
 
+const pendingActions = new Map<string, Promise<InitialActionResult>>();
+
+async function getCompletedActionCacheKey(operationKey: string) {
+  try {
+    const bytes = new TextEncoder().encode(operationKey);
+    const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+    const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    return `planit:completed-auth-action:${hash}`;
+  } catch {
+    return null;
+  }
+}
+
+function readCompletedAction(
+  cacheKey: string,
+  mode: SupportedMode,
+): InitialActionResult | null {
+  try {
+    const cached = JSON.parse(window.sessionStorage.getItem(cacheKey) ?? "null");
+    if (cached?.action !== mode) return null;
+    if (mode === "resetPassword") return { kind: "resetPasswordCompleted" };
+    if (mode === "verifyEmail") return { kind: mode };
+    return {
+      kind: mode,
+      email: typeof cached.email === "string" ? cached.email : undefined,
+      previousEmail: typeof cached.previousEmail === "string" ? cached.previousEmail : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function storeCompletedAction(
+  mode: SupportedMode,
+  oobCode: string,
+  details: { email?: string; previousEmail?: string } = {},
+) {
+  const cacheKey = await getCompletedActionCacheKey(`${mode}:${oobCode}`);
+  if (!cacheKey) return;
+  try {
+    window.sessionStorage.setItem(cacheKey, JSON.stringify({ action: mode, ...details }));
+  } catch {
+    // The action has already completed if storage is unavailable.
+  }
+}
+
+function getInitialAction(mode: SupportedMode, oobCode: string) {
+  const operationKey = `${mode}:${oobCode}`;
+  const pending = pendingActions.get(operationKey);
+  if (pending) return pending;
+
+  const action = (async () => {
+    const cacheKey = await getCompletedActionCacheKey(operationKey);
+    if (cacheKey) {
+      const cached = readCompletedAction(cacheKey, mode);
+      if (cached) return cached;
+    }
+
+    if (mode === "resetPassword") return runInitialAction(mode, oobCode);
+
+    const result = await runInitialAction(mode, oobCode);
+    if (cacheKey) {
+      try {
+        const { kind: actionKind, ...details } = result;
+        window.sessionStorage.setItem(cacheKey, JSON.stringify({ action: actionKind, ...details }));
+      } catch {
+        // The action has already completed if storage is unavailable.
+      }
+    }
+    return result;
+  })().finally(() => {
+    pendingActions.delete(operationKey);
+  });
+
+  pendingActions.set(operationKey, action);
+  return action;
+}
+
 export function AuthActionClient() {
-  const t = useTranslations("AuthAction");
   const searchParams = useSearchParams();
-  const reduceMotion = useReducedMotion();
   const modeParam = searchParams.get("mode");
-  const oobCode = searchParams.get("oobCode");
-  const apiKey = searchParams.get("apiKey");
-  const continueUrl = searchParams.get("continueUrl");
-  const lang = searchParams.get("lang");
   const mode = isSupportedMode(modeParam) ? modeParam : null;
+  const oobCode = searchParams.get("oobCode");
+  return <AuthActionOperation key={`${mode}:${oobCode}`} mode={mode} oobCode={oobCode} />;
+}
+
+function AuthActionOperation({ mode, oobCode }: {
+  mode: SupportedMode | null;
+  oobCode: string | null;
+}) {
+  const t = useTranslations("AuthAction");
+  const { addPassword, safeContinueUrl } = resolveAuthActionOptions(useSearchParams());
+  const reduceMotion = useReducedMotion();
   const hasValidLink = Boolean(mode && oobCode);
-  const addPassword = isAddPasswordAction(continueUrl);
-  const safeContinueUrl = resolveSafeContinueUrl(continueUrl);
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -317,10 +392,6 @@ export function AuthActionClient() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState<ErrorInfo<FormErrorKey> | null>(null);
   const [retryNonce, setRetryNonce] = useState(0);
-  const initialOperationRef = useRef<{
-    key: string;
-    promise: Promise<InitialActionResult>;
-  } | null>(null);
 
   const passwordCriteria = useMemo(
     () => getPasswordCriteria(password),
@@ -343,21 +414,17 @@ export function AuthActionClient() {
     }
 
     let active = true;
-    const operationKey = `${mode}:${oobCode}:${apiKey ?? ""}:${lang ?? ""}:${retryNonce}`;
-
-    if (initialOperationRef.current?.key !== operationKey) {
-      initialOperationRef.current = {
-        key: operationKey,
-        promise: runInitialAction(mode, oobCode),
-      };
-    }
-
-    initialOperationRef.current.promise
+    getInitialAction(mode, oobCode)
       .then((result) => {
         if (!active) return;
 
         if (result.kind === "resetPassword") {
           setPhase({ kind: "resetForm", email: result.email });
+          return;
+        }
+
+        if (result.kind === "resetPasswordCompleted") {
+          setPhase({ kind: "success", action: "resetPassword" });
           return;
         }
 
@@ -378,10 +445,9 @@ export function AuthActionClient() {
     return () => {
       active = false;
     };
-  }, [apiKey, lang, mode, oobCode, retryNonce]);
+  }, [mode, oobCode, retryNonce]);
 
   function retryAction() {
-    initialOperationRef.current = null;
     setPhase({ kind: "loading" });
     setFormError(null);
     setRetryNonce((value) => value + 1);
@@ -409,6 +475,7 @@ export function AuthActionClient() {
 
     try {
       await confirmPasswordReset(auth, oobCode, password);
+      await storeCompletedAction("resetPassword", oobCode);
       setPassword("");
       setConfirmation("");
       setPhase({ kind: "success", action: "resetPassword" });
@@ -439,16 +506,16 @@ export function AuthActionClient() {
 
   function renderInvalidState() {
     return (
-      <motion.div key="invalid" {...animationProps} className={styles.state}>
+      <motion.div key="invalid" {...animationProps} className={styles.state} role="alert">
         <div className={styles.iconBadge} data-tone="error">
-          <WarningCircle weight="duotone" />
+          <WarningCircle weight="duotone" aria-hidden="true" />
         </div>
-        <p className={styles.eyebrow}>{t("invalid.eyebrow")}</p>
+        <p className={styles.eyebrow}><AccentRule />{t("invalid.eyebrow")}</p>
         <h1 className={styles.title}>{t("invalid.title")}</h1>
         <p className={styles.description}>{t("invalid.description")}</p>
         <a className={styles.primaryAction} href={safeContinueUrl}>
           {t("common.openPlanIt")}
-          <ArrowRight weight="bold" />
+          <ArrowRight weight="bold" aria-hidden="true" />
         </a>
       </motion.div>
     );
@@ -477,7 +544,7 @@ export function AuthActionClient() {
         <div className={styles.iconBadge}>
           <span className={styles.spinner} aria-hidden="true" />
         </div>
-        <p className={styles.eyebrow}>{t("eyebrow")}</p>
+        <p className={styles.eyebrow}><AccentRule />{t("eyebrow")}</p>
         <h1 className={styles.title}>{t(loadingKey)}</h1>
         <p className={styles.description}>{t("loading.description")}</p>
       </motion.div>
@@ -485,12 +552,13 @@ export function AuthActionClient() {
   }
 
   function renderResetForm(email: string) {
+    const passwordInvalid = formError !== null && formError.key !== "passwordsMismatch";
     return (
       <motion.div key="reset-form" {...animationProps} className={styles.state}>
         <div className={styles.iconBadge}>
-          <LockKey weight="duotone" />
+          <LockKey weight="duotone" aria-hidden="true" />
         </div>
-        <p className={styles.eyebrow}>{t("eyebrow")}</p>
+        <p className={styles.eyebrow}><AccentRule />{t("eyebrow")}</p>
         <h1 className={styles.title}>
           {t(addPassword ? "reset.addTitle" : "reset.resetTitle")}
         </h1>
@@ -523,7 +591,8 @@ export function AuthActionClient() {
                 }}
                 autoComplete="new-password"
                 spellCheck={false}
-                aria-describedby="password-strength"
+                aria-invalid={passwordInvalid}
+                aria-describedby={passwordInvalid ? "password-strength password-error" : "password-strength"}
                 required
               />
               <button
@@ -538,9 +607,9 @@ export function AuthActionClient() {
                 aria-pressed={showPasswords}
               >
                 {showPasswords ? (
-                  <EyeSlash weight="bold" />
+                  <EyeSlash weight="bold" aria-hidden="true" />
                 ) : (
-                  <Eye weight="bold" />
+                  <Eye weight="bold" aria-hidden="true" />
                 )}
               </button>
             </div>
@@ -590,8 +659,8 @@ export function AuthActionClient() {
                 }}
                 autoComplete="new-password"
                 spellCheck={false}
-                aria-invalid={confirmation.length > 0 && !passwordsMatch}
-                aria-describedby="password-confirmation-message"
+                aria-invalid={formError?.key === "passwordsMismatch" || (confirmation.length > 0 && !passwordsMatch)}
+                aria-describedby={formError?.key === "passwordsMismatch" ? "password-error" : "password-confirmation-message"}
                 required
               />
             </div>
@@ -616,7 +685,7 @@ export function AuthActionClient() {
           </div>
 
           {formError ? (
-            <p className={styles.formError} role="alert">
+            <p id="password-error" className={styles.formError} role="alert">
               <WarningCircle weight="fill" aria-hidden="true" />
               {formError.key === "passwordsMismatch"
                 ? t("reset.passwordsMismatch")
@@ -680,9 +749,9 @@ export function AuthActionClient() {
         role="status"
       >
         <div className={styles.iconBadge} data-tone="success">
-          <CheckCircle weight="duotone" />
+          <CheckCircle weight="duotone" aria-hidden="true" />
         </div>
-        <p className={styles.eyebrow}>{t("success.eyebrow")}</p>
+        <p className={styles.eyebrow}><AccentRule />{t("success.eyebrow")}</p>
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.description}>{description}</p>
         {action === "recoverEmail" && previousEmail ? (
@@ -694,7 +763,7 @@ export function AuthActionClient() {
         ) : null}
         <a className={styles.primaryAction} href={safeContinueUrl}>
           {t("common.openPlanIt")}
-          <ArrowRight weight="bold" />
+          <ArrowRight weight="bold" aria-hidden="true" />
         </a>
       </motion.div>
     );
@@ -713,11 +782,11 @@ export function AuthActionClient() {
         : t(`errors.${error.key}`);
 
     return (
-      <motion.div key="error" {...animationProps} className={styles.state}>
+      <motion.div key="error" {...animationProps} className={styles.state} role="alert">
         <div className={styles.iconBadge} data-tone="error">
-          <WarningCircle weight="duotone" />
+          <WarningCircle weight="duotone" aria-hidden="true" />
         </div>
-        <p className={styles.eyebrow}>{t("error.eyebrow")}</p>
+        <p className={styles.eyebrow}><AccentRule />{t("error.eyebrow")}</p>
         <h1 className={styles.title}>{t("error.title")}</h1>
         <p className={styles.description}>{errorMessage}</p>
         <div className={styles.actions}>
@@ -728,7 +797,7 @@ export function AuthActionClient() {
               onClick={retryAction}
             >
               {t("common.tryAgain")}
-              <ArrowRight weight="bold" />
+              <ArrowRight weight="bold" aria-hidden="true" />
             </button>
           ) : null}
           <a

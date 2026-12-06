@@ -12,21 +12,15 @@ import {
   Plus,
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ChoiceList, DemoFrame, SettingsGroup } from "./DemoPrimitives";
 import styles from "./features.module.css";
 
-// Same pattern as LessonCard: 38px cells in a checkerboard, sized to cover the widest
-// single-column demo (about 700px) and a task with several wrapped lines.
-const PATTERN_COLUMNS = 20;
-const PATTERN_ROWS = 6;
-const patternCells = Array.from({ length: PATTERN_COLUMNS * PATTERN_ROWS }, (_, index) =>
-  (Math.floor(index / PATTERN_COLUMNS) + (index % PATTERN_COLUMNS)) % 2 === 0,
-);
+const taskSubjects = ["math", "informatics", "physics"] as const;
 
 type DemoTask = {
   id: number;
-  subject: string;
+  subject: (typeof taskSubjects)[number];
   text: string;
   schedule: "main" | "exams";
   completed: boolean;
@@ -67,19 +61,48 @@ const initialTasks: DemoTask[] = [
   },
 ];
 const taskAppearance: Record<
-  string,
-  { colors: string; Icon: typeof Calculator }
+  DemoTask["subject"],
+  { colors: string; time: string; Icon: typeof Calculator }
 > = {
   math: {
     colors: "linear-gradient(125deg, #a7194b, #ef4444)",
+    time: "09:00 – 10:30",
     Icon: Calculator,
   },
   informatics: {
     colors: "linear-gradient(125deg, #1e40af, #0891b2)",
+    time: "10:40 – 12:10",
     Icon: CodeBlock,
   },
-  physics: { colors: "linear-gradient(125deg, #b91c1c, #ea580c)", Icon: Atom },
+  physics: {
+    colors: "linear-gradient(125deg, #b91c1c, #ea580c)",
+    time: "12:20 – 13:50",
+    Icon: Atom,
+  },
 };
+
+function TaskPattern({ Icon }: { Icon: typeof Calculator }) {
+  const patternId = useId();
+  // Tile two 38px checkerboard cells across the whole card, even as it grows.
+  return (
+    <svg className={styles.taskPattern} aria-hidden="true">
+      <defs>
+        <pattern
+          id={patternId}
+          x="-20"
+          y="-20"
+          width="76"
+          height="76"
+          patternUnits="userSpaceOnUse"
+        >
+          <Icon x={10} y={10} size={18} transform="rotate(-12 19 19)" />
+          <Icon x={48} y={48} size={18} transform="rotate(-12 57 57)" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+    </svg>
+  );
+}
 
 export function TasksDemo() {
   const t = useTranslations("Features.ui");
@@ -90,14 +113,57 @@ export function TasksDemo() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [editing, setEditing] = useState<DemoTask | null>(null);
   const [status, setStatus] = useState("");
+  const [bursts, setBursts] = useState<ReadonlyMap<number, number>>(() => new Map());
+  const burstTimers = useRef(new Map<number, number>());
+  const burstRun = useRef(0);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const restoreAddFocus = useRef(false);
   const visibleTasks = tasks.filter((task) => task.schedule === schedule);
   const pending = visibleTasks.filter((task) => !task.completed).length;
+
+  useEffect(() => {
+    if (!editing && restoreAddFocus.current) {
+      restoreAddFocus.current = false;
+      addButton.current?.focus();
+    }
+  }, [editing]);
+
+  useEffect(() => {
+    const timers = burstTimers.current;
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, []);
+
+  function clearBurst(id: number) {
+    window.clearTimeout(burstTimers.current.get(id));
+    burstTimers.current.delete(id);
+    setBursts((current) => {
+      const next = new Map(current);
+      next.delete(id);
+      return next;
+    });
+  }
+
+  function playBurst(id: number) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    window.clearTimeout(burstTimers.current.get(id));
+    const run = ++burstRun.current;
+    setBursts((current) => new Map(current).set(id, run));
+    burstTimers.current.set(id, window.setTimeout(() => clearBurst(id), 550));
+  }
+
   function reset() {
+    burstTimers.current.forEach((timer) => window.clearTimeout(timer));
+    burstTimers.current.clear();
+    setBursts(new Map());
     setTasks(initialTasks.map((task) => ({ ...task, text: t(task.text) })));
     setSchedule("main");
     setEditing(null);
     setFilterOpen(false);
-    setStatus("");
+    setStatus(t("resetDone"));
+  }
+  function closeEditor() {
+    restoreAddFocus.current = true;
+    setEditing(null);
   }
   function saveTask() {
     if (!editing?.text.trim()) return;
@@ -107,7 +173,7 @@ export function TasksDemo() {
         ? current.map((value) => (value.id === task.id ? task : value))
         : [...current, task],
     );
-    setEditing(null);
+    closeEditor();
     setStatus(t("saved"));
   }
 
@@ -128,7 +194,7 @@ export function TasksDemo() {
             <button
               type="button"
               className={styles.secondaryButton}
-              onClick={() => setEditing(null)}
+              onClick={closeEditor}
             >
               {t("cancel")}
             </button>
@@ -138,12 +204,13 @@ export function TasksDemo() {
               disabled={!editing.text.trim()}
               onClick={saveTask}
             >
-              <Check size={18} />
+              <Check size={18} aria-hidden="true" />
               {t("save")}
             </button>
           </>
         ) : (
           <button
+            ref={addButton}
             type="button"
             className={styles.primaryButton}
             onClick={() => {
@@ -153,13 +220,13 @@ export function TasksDemo() {
                 text: "",
                 schedule,
                 completed: false,
-                time: "09:00 – 10:30",
+                time: taskAppearance.math.time,
               });
               setFilterOpen(false);
               setStatus("");
             }}
           >
-            <Plus size={19} />
+            <Plus size={19} aria-hidden="true" />
             {t("addTask")}
           </button>
         )
@@ -173,20 +240,14 @@ export function TasksDemo() {
               <select
                 className={styles.input}
                 value={editing.subject}
-                onChange={(event) =>
-                  setEditing({
-                    ...editing,
-                    subject: event.target.value,
-                    time:
-                      event.target.value === "math"
-                        ? "09:00 – 10:30"
-                        : event.target.value === "informatics"
-                          ? "10:40 – 12:10"
-                          : "12:20 – 13:50",
-                  })
-                }
+                onChange={(event) => {
+                  const subject = taskSubjects.find((value) => value === event.target.value);
+                  if (subject) {
+                    setEditing({ ...editing, subject, time: taskAppearance[subject].time });
+                  }
+                }}
               >
-                {["math", "informatics", "physics"].map((subject) => (
+                {taskSubjects.map((subject) => (
                   <option key={subject} value={subject}>
                     {t(subject)}
                   </option>
@@ -194,7 +255,7 @@ export function TasksDemo() {
               </select>
             </label>
             <p className={`${styles.help} ${styles.expanded}`}>
-              <Clock size={14} className="inline mr-1" />
+              <Clock size={14} className="inline mr-1" aria-hidden="true" />
               {t("tuesday")} · {editing.time}
             </p>
           </SettingsGroup>
@@ -213,6 +274,14 @@ export function TasksDemo() {
               />
             </label>
           </SettingsGroup>
+          <label className={styles.taskCompletion}>
+            {t("taskCompletedLabel")}
+            <input
+              type="checkbox"
+              checked={editing.completed}
+              onChange={(event) => setEditing({ ...editing, completed: event.target.checked })}
+            />
+          </label>
           <p className={styles.help}>{t("taskLessonHint")}</p>
         </div>
       ) : (
@@ -227,9 +296,9 @@ export function TasksDemo() {
               aria-expanded={filterOpen}
               onClick={() => setFilterOpen(!filterOpen)}
             >
-              <CalendarDots size={18} />
+              <CalendarDots size={18} aria-hidden="true" />
               <span>{t(schedule === "main" ? "mySchedule" : "examSchedule")}</span>
-              <CaretDown size={13} />
+              <CaretDown size={13} aria-hidden="true" />
             </button>
           </div>
           {filterOpen && (
@@ -246,22 +315,17 @@ export function TasksDemo() {
           <div className={styles.taskList}>
             {visibleTasks.map((task) => {
               const { Icon, colors } = taskAppearance[task.subject];
+              const burst = bursts.get(task.id);
               return (
                 <div
                   key={task.id}
                   className={`${styles.taskCard} ${task.completed ? styles.taskCompleted : ""}`}
-                  style={{ background: colors }}
+                  style={task.completed ? undefined : { background: colors }}
                 >
                   {!task.completed && (
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/20" />
                   )}
-                  {!task.completed && (
-                    <div className={styles.taskPattern} aria-hidden="true">
-                      {patternCells.map((hasIcon, index) => (
-                        <span key={index}>{hasIcon && <Icon size={18} />}</span>
-                      ))}
-                    </div>
-                  )}
+                  {!task.completed && <TaskPattern Icon={Icon} />}
                   <button
                     type="button"
                     role="checkbox"
@@ -269,6 +333,11 @@ export function TasksDemo() {
                     aria-label={`${t("completeTask")}: ${task.text}`}
                     className={styles.taskCheckbox}
                     onClick={() => {
+                      if (task.completed) {
+                        if (burst !== undefined) clearBurst(task.id);
+                      } else {
+                        playBurst(task.id);
+                      }
                       setTasks((current) =>
                         current.map((value) =>
                           value.id === task.id
@@ -281,15 +350,20 @@ export function TasksDemo() {
                       );
                     }}
                   >
-                    {task.completed && <Check size={18} weight="bold" />}
+                    {task.completed && <Check size={18} weight="bold" aria-hidden="true" />}
+                    {burst !== undefined && (
+                      <span key={burst} className={styles.taskBurst} aria-hidden="true">
+                        {Array.from({ length: 8 }, (_, index) => <span key={index} />)}
+                      </span>
+                    )}
                   </button>
                   <div className={styles.taskCopy}>
-                    <h6>{t(task.subject)}</h6>
+                    <h5>{t(task.subject)}</h5>
                     {!task.completed && (
                       <>
                         <p>{task.text}</p>
                         <span className={styles.taskMeta}>
-                          <Clock size={12} />
+                          <Clock size={12} aria-hidden="true" />
                           {t("tuesday")} · {task.time}
                         </span>
                       </>
@@ -301,11 +375,12 @@ export function TasksDemo() {
                     aria-label={`${t("edit")}: ${t(task.subject)} — ${task.text}`}
                     title={t("edit")}
                     onClick={() => {
+                      setFilterOpen(false);
                       setEditing({ ...task });
                       setStatus("");
                     }}
                   >
-                    <PencilSimple size={18} />
+                    <PencilSimple size={18} aria-hidden="true" />
                   </button>
                 </div>
               );

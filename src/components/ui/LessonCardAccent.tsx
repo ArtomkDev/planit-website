@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import {
   motion,
   useInView,
@@ -30,7 +37,32 @@ interface LessonCardAccentProps {
   travel?: number;
 }
 
-export function LessonCardAccent({
+const getServerMediaMatch = () => false;
+
+function useMediaQuery(query: string) {
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      const media = window.matchMedia(query);
+      media.addEventListener("change", onStoreChange);
+      return () => media.removeEventListener("change", onStoreChange);
+    },
+    [query],
+  );
+  const getSnapshot = useCallback(
+    () => window.matchMedia(query).matches,
+    [query],
+  );
+  return useSyncExternalStore(subscribe, getSnapshot, getServerMediaMatch);
+}
+
+export function LessonCardAccent(props: LessonCardAccentProps) {
+  const query = props.gutterSide ? "(min-width: 1920px)" : "(min-width: 1024px)";
+  const matches = useMediaQuery(query);
+  if (!matches) return null;
+  return <LessonCardAccentMounted {...props} />;
+}
+
+function LessonCardAccentMounted({
   lesson: lessonId,
   depth = "foreground",
   className,
@@ -91,11 +123,17 @@ export function LessonCardAccent({
     timeEnd,
   };
 
+  const targetOpacity = isBackground ? 0.24 : 0.78;
+
   return (
     <motion.div
       ref={rootRef}
-      initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-      whileInView={{ opacity: isBackground ? 0.24 : 0.78, scale: 1 }}
+      initial={
+        reduceMotion
+          ? { opacity: targetOpacity, scale: 1 }
+          : { opacity: 0, scale: 0.96 }
+      }
+      whileInView={{ opacity: targetOpacity, scale: 1 }}
       viewport={{ once: true, margin: "120px" }}
       transition={{ duration: reduceMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
       aria-hidden="true"

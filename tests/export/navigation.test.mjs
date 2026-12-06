@@ -107,7 +107,7 @@ test('every internal exported navigation destination and asset exists',async()=>
   }
 });
 
-test('legal pages prerender localized titles, language attributes, and loading assets',async()=>{
+test('legal pages prerender complete articles in both languages',async()=>{
   const manifest=JSON.parse(await readFile('out/content/legal/manifest.json','utf8'));
   for (const locale of locales) {
     for (const kind of kinds) {
@@ -116,7 +116,11 @@ test('legal pages prerender localized titles, language attributes, and loading a
       const title=entry.metadata.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;');
       assert.ok(html.includes(title),`${locale}/${kind} title`);
       assert.match(html,new RegExp(`<h1 lang="${locale}"`));
-      assert.ok(html.includes(`${entry.loadingPath}?v=${entry.loadingSha256}`),`${locale}/${kind} loading prefetch`);
+      const article=html.match(/<article\b[^>]*>[\s\S]*?<\/article>/)?.[0];
+      assert.ok(article,`${locale}/${kind} prerendered article`);
+      assert.match(article,new RegExp(`<article\\b[^>]*lang="${locale}"`));
+      assert.match(article,/<section\b[^>]*>\s*<h2\b[^>]*>[^<]+/);
+      assert.doesNotMatch(article,/<span\b[^>]*class="sk(?:\s|")/);
       assert.ok(!html.includes('Офіційний текст документа доступний англійською.'));
     }
   }

@@ -34,12 +34,14 @@ export function DemoFrame({
   onReset,
   action,
   status,
+  statusVisuallyHidden = false,
 }: {
   title: string;
   children: ReactNode;
   onReset: () => void;
   action?: ReactNode;
   status?: string;
+  statusVisuallyHidden?: boolean;
 }) {
   const t = useTranslations("Features.ui");
   const id = useId();
@@ -60,7 +62,12 @@ export function DemoFrame({
       </div>
       <div className={styles.screenBody}>{children}</div>
       <div className={styles.screenFooter}>
-        <span role="status" className={status ? styles.feedback : styles.status}>{status}</span>
+        <span
+          role="status"
+          className={status && !statusVisuallyHidden ? styles.feedback : styles.status}
+        >
+          {status}
+        </span>
         {action}
       </div>
     </div>
@@ -104,7 +111,7 @@ export function SettingRow({
 }) {
   const contents = (
     <>
-      <Icon size={21} />
+      <Icon size={21} aria-hidden="true" />
       <span className={styles.rowCopy}>
         <span>{label}</span>
         {value && <small>{value}</small>}
@@ -114,6 +121,7 @@ export function SettingRow({
         <CaretRight
           className={expanded ? styles.caretOpen : undefined}
           size={17}
+          aria-hidden="true"
         />
       )}
     </>
@@ -150,7 +158,10 @@ export function DemoTabs<T extends string>({
           type="button"
           key={option.id}
           aria-pressed={value === option.id}
-          onClick={() => onChange(option.id)}
+          onClick={() => {
+            if (option.id === value) return;
+            onChange(option.id);
+          }}
           className={value === option.id ? styles.selectedTab : undefined}
         >
           {option.label}
@@ -231,7 +242,7 @@ export function ChoiceList({
           onClick={() => onChange(option)}
         >
           {option}
-          {value === option && <Check size={17} weight="bold" />}
+          {value === option && <Check size={17} weight="bold" aria-hidden="true" />}
         </button>
       ))}
     </div>

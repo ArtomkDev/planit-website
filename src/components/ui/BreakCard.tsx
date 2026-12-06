@@ -9,6 +9,7 @@ export interface BreakCardProps {
   isVisible: boolean;
   isBreakNow: boolean;
   timeLeft?: string | null;
+  timeRange?: string;
   durationMinutes: number;
   subjectColor?: string;
   gradientColors?: string[];
@@ -17,12 +18,16 @@ export interface BreakCardProps {
   leftLabel?: string;
   minutesLabel?: string;
   showIcon?: boolean;
+  onClick?: () => void;
+  expanded?: boolean;
+  ariaLabel?: string;
 }
 
 export function BreakCard({
   isVisible,
   isBreakNow,
   timeLeft,
+  timeRange,
   durationMinutes,
   subjectColor,
   gradientColors,
@@ -31,6 +36,9 @@ export function BreakCard({
   leftLabel = "Left",
   minutesLabel = "min",
   showIcon = true,
+  onClick,
+  expanded,
+  ariaLabel,
 }: BreakCardProps) {
   const reduceMotion = useReducedMotion();
   const backgroundStyle =
@@ -42,6 +50,75 @@ export function BreakCard({
           backgroundColor: subjectColor || "var(--color-indigo-500)",
         };
 
+  const innerContent = (
+    <>
+      <div
+        aria-hidden="true"
+        className={cn(
+          "absolute inset-0 z-0",
+          isBreakNow ? "opacity-15" : "opacity-5"
+        )}
+        style={backgroundStyle}
+      />
+
+      <div className="relative z-10 flex flex-row items-center justify-center gap-2 px-4">
+        {showIcon && (
+          <motion.div
+            key={isBreakNow ? "timer" : "coffee"}
+            initial={reduceMotion ? false : { scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{
+              type: "spring",
+              stiffness: 100,
+              damping: 12,
+            }}
+            className="shrink-0"
+          >
+            {isBreakNow ? (
+              <Timer
+                size={16}
+                weight="bold"
+                aria-hidden="true"
+                className="text-site-text"
+              />
+            ) : (
+              <Coffee
+                size={16}
+                weight="regular"
+                aria-hidden="true"
+                className="text-site-muted"
+              />
+            )}
+          </motion.div>
+        )}
+
+        <span
+          className={cn(
+            "text-[13px] tracking-wide tabular-nums",
+            isBreakNow
+              ? "text-site-text font-bold"
+              : "text-site-muted font-semibold"
+          )}
+        >
+          {isBreakNow
+            ? `${leftLabel} ${timeLeft}`
+            : `${label} ${durationMinutes} ${minutesLabel}`}
+        </span>
+
+        {timeRange && (
+          <span className="text-[11px] font-medium tabular-nums text-site-soft">
+            {timeRange}
+          </span>
+        )}
+      </div>
+    </>
+  );
+
+  const shellClass = cn(
+    "mx-6 h-12 rounded-[18px] w-full max-w-[calc(100%-48px)] border border-site-border/75 bg-site-surface shadow-[0_2px_5px_rgba(0,0,0,.05)] overflow-hidden relative flex items-center justify-center",
+    onClick && "cursor-pointer transition-colors hover:border-site-border-strong"
+  );
+
   return (
     <AnimatePresence>
       {isVisible && (
@@ -50,60 +127,21 @@ export function BreakCard({
           animate={{ height: 48, opacity: 1, marginBottom: 8 }}
           exit={{ height: 0, opacity: 0, marginBottom: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
-          whileHover={reduceMotion ? undefined : { scale: 1.015, y: -2 }}
           className={cn("overflow-hidden flex justify-center w-full", className)}
         >
-          <div className="mx-6 h-12 rounded-[18px] w-full max-w-[calc(100%-48px)] bg-white dark:bg-zinc-900 shadow-[0_2px_5px_rgba(0,0,0,.05)] overflow-hidden relative flex items-center justify-center">
-            <div
-              className={cn(
-                "absolute inset-0 z-0",
-                isBreakNow ? "opacity-15" : "opacity-5"
-              )}
-              style={backgroundStyle}
-            />
-
-            <div className="relative z-10 flex flex-row items-center justify-center px-4">
-              {showIcon && <motion.div
-                key={isBreakNow ? "timer" : "coffee"}
-                initial={reduceMotion ? false : { scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 100,
-                  damping: 12,
-                }}
-                whileHover={reduceMotion ? undefined : { rotate: isBreakNow ? 12 : -8, scale: 1.12 }}
-                className="mr-2"
-              >
-                {isBreakNow ? (
-                  <Timer
-                    size={16}
-                    weight="bold"
-                    className="text-zinc-900 dark:text-white"
-                  />
-                ) : (
-                  <Coffee
-                    size={16}
-                    weight="regular"
-                    className="text-zinc-500 dark:text-zinc-400"
-                  />
-                )}
-              </motion.div>}
-
-              <span
-                className={cn(
-                  "text-[13px] tracking-wide",
-                  isBreakNow
-                    ? "text-zinc-900 dark:text-white font-bold"
-                    : "text-zinc-500 dark:text-zinc-400 font-semibold"
-                )}
-              >
-                {isBreakNow
-                  ? `${leftLabel} ${timeLeft}`
-                  : `${label} ${durationMinutes} ${minutesLabel}`}
-              </span>
-            </div>
-          </div>
+          {onClick ? (
+            <button
+              type="button"
+              onClick={onClick}
+              aria-expanded={expanded}
+              aria-label={ariaLabel}
+              className={shellClass}
+            >
+              {innerContent}
+            </button>
+          ) : (
+            <div className={shellClass}>{innerContent}</div>
+          )}
         </motion.div>
       )}
     </AnimatePresence>

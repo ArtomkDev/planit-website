@@ -14,8 +14,40 @@
   --preview-delay: var(--intro-delay);
 }
 
-.cycle {
-  display: contents;
+.control {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  cursor: pointer;
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .control:hover {
+    background-color: color-mix(in srgb, var(--preview-accent) 9%, var(--site-surface));
+  }
+}
+
+.control[aria-pressed="true"],
+.control[data-highlighted] {
+  border-color: var(--preview-accent);
+  background-color: color-mix(in srgb, var(--preview-accent) 16%, var(--site-surface));
+}
+
+.statusPill {
+  display: inline-block;
+  border: 1px solid var(--site-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--preview-accent) 12%, var(--site-surface));
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}
+
+.preview > [role="status"]:empty {
+  margin-block-start: -0.75rem;
 }
 
 .accent {
@@ -32,17 +64,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .preview[data-motion] .format {
+  .preview[data-motion]:not(:focus-within) .format {
     animation: format-hint 650ms ease-in-out both;
     animation-delay: calc(var(--preview-delay) + var(--item-delay, 0ms));
   }
 
-  .preview[data-motion] .bell {
+  .preview[data-motion]:not(:focus-within) .bell {
     transform-origin: 50% 15%;
     animation: bell-hint 680ms ease-in-out var(--preview-delay) both;
   }
 
-  .preview[data-motion] .material {
+  .preview[data-motion]:not(:focus-within) .material {
     animation: material-hint 600ms cubic-bezier(0.22, 1, 0.36, 1) var(--preview-delay) both;
   }
 
@@ -50,17 +82,38 @@
     animation-delay: calc(var(--preview-delay) + 100ms);
   }
 
-  .preview[data-motion] .widgetLesson {
+  .preview[data-motion]:not(:focus-within) .widgetLesson {
     animation: lesson-hint 750ms cubic-bezier(0.22, 1, 0.36, 1) var(--preview-delay) both;
   }
 
-  .preview[data-motion] .syncArrow {
+  .preview[data-motion]:not(:focus-within) .syncArrow {
     animation: sync-hint 950ms ease-in-out var(--preview-delay) both;
   }
 
-  .preview[data-motion] .syncCloud {
+  .preview[data-motion]:not(:focus-within) .control:not([data-highlighted]) .syncCloud {
     animation: cloud-hint 700ms ease-out calc(var(--preview-delay) + 300ms) both;
   }
+
+  .ringing {
+    transform-origin: 50% 15%;
+    animation: ring 600ms ease-in-out;
+  }
+
+  .syncing {
+    animation: sync-pulse 550ms ease-in-out 2;
+  }
+}
+
+@keyframes ring {
+  0%, 100% { transform: rotate(0); }
+  18%, 52% { transform: rotate(-16deg); }
+  35%, 69% { transform: rotate(14deg); }
+  84% { transform: rotate(-7deg); }
+}
+
+@keyframes sync-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.65; }
 }
 
 @keyframes format-hint {

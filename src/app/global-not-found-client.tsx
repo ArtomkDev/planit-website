@@ -9,8 +9,6 @@ import { NextIntlClientProvider } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
 import { Header } from "@/components/layout/Header";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
-import enMessages from "@/i18n/locales/en.json";
-import ukMessages from "@/i18n/locales/uk.json";
 import styles from "./GlobalNotFound.module.css";
 
 const copy = {
@@ -33,20 +31,17 @@ const copy = {
 } as const;
 
 type Locale = keyof typeof copy;
+type NavigationMessages = (typeof import("@/i18n/locales/en.json"))["Navigation"];
 
 const localeChangeEvent = "planit:404-locale-change";
 
 function subscribeToLocale(callback: () => void) {
-  const refreshLocale = () => callback();
-  const hydrationCheck = window.setTimeout(refreshLocale, 0);
-
-  window.addEventListener("popstate", refreshLocale);
-  window.addEventListener(localeChangeEvent, refreshLocale);
+  window.addEventListener("popstate", callback);
+  window.addEventListener(localeChangeEvent, callback);
 
   return () => {
-    window.clearTimeout(hydrationCheck);
-    window.removeEventListener("popstate", refreshLocale);
-    window.removeEventListener(localeChangeEvent, refreshLocale);
+    window.removeEventListener("popstate", callback);
+    window.removeEventListener(localeChangeEvent, callback);
   };
 }
 
@@ -76,7 +71,8 @@ function NotFoundContent({ locale }: { locale: Locale }) {
   const homeHref = `/${locale}`;
 
   function goBack() {
-    if (window.history.length > 1) {
+    if (window.history.length > 1 && document.referrer &&
+        new URL(document.referrer).origin === window.location.origin) {
       window.history.back();
       return;
     }
@@ -123,11 +119,12 @@ function NotFoundContent({ locale }: { locale: Locale }) {
 
           <div className={styles.actions}>
             <a href={homeHref} className={styles.primaryAction}>
-              <HouseLine className="h-5 w-5" weight="bold" />
+              <HouseLine className="h-5 w-5" weight="bold" aria-hidden="true" />
               {content.home}
               <ArrowRight
                 className={`${styles.arrow} h-4 w-4`}
                 weight="bold"
+                aria-hidden="true"
               />
             </a>
             <button
@@ -135,7 +132,7 @@ function NotFoundContent({ locale }: { locale: Locale }) {
               onClick={goBack}
               className={styles.secondaryAction}
             >
-              <ArrowLeft className="h-4 w-4" weight="bold" />
+              <ArrowLeft className="h-4 w-4" weight="bold" aria-hidden="true" />
               {content.back}
             </button>
           </div>
@@ -145,14 +142,14 @@ function NotFoundContent({ locale }: { locale: Locale }) {
   );
 }
 
-export function GlobalNotFoundClient() {
+export function GlobalNotFoundClient({ navigationMessages }: {
+  navigationMessages: Record<Locale, NavigationMessages>;
+}) {
   const locale = useSyncExternalStore(
     subscribeToLocale,
     getClientLocale,
     getServerLocale,
   );
-  const messages = locale === "uk" ? ukMessages : enMessages;
-
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
@@ -160,7 +157,7 @@ export function GlobalNotFoundClient() {
   return (
     <NextIntlClientProvider
       key={locale}
-      messages={messages}
+      messages={{ Navigation: navigationMessages[locale] }}
       locale={locale}
       timeZone="Europe/Kyiv"
     >

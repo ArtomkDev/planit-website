@@ -61,35 +61,43 @@ const initialAppearance = {
 
 const toCss = (angle: number) => `linear-gradient(${angle + 90}deg, var(--a), var(--b))`;
 
-export function AppearanceDemo({ render }: DemoRenderProps) {
+function lessonStyle(appearance: typeof initialAppearance) {
+  return {
+    icon: subjectIcons.find((icon) => icon.id === appearance.icon)?.Icon ?? Calculator,
+    gradientColors: appearance.mode === "gradient" ? [appearance.first, appearance.second] : [],
+    subjectColor: appearance.color,
+    gradientAngle: appearance.angle + 90,
+  };
+}
+
+export type AppearanceStyle = ReturnType<typeof lessonStyle>;
+
+export function AppearanceDemo({ render, onStyleChange }: DemoRenderProps & {
+  onStyleChange?: (style: AppearanceStyle | null) => void;
+}) {
   const t = useTranslations("Features.ui");
   const [draft, setDraft] = useState(initialAppearance);
   const [saved, setSaved] = useState(initialAppearance);
-  const [didSave, setDidSave] = useState(false);
+  const [status, setStatus] = useState<"saved" | "resetDone" | null>(null);
   const [section, setSection] = useState<Section>("gradient");
   const [stop, setStop] = useState<Stop>("first");
   const dragging = useRef(false);
 
   function update(patch: Partial<typeof draft>) {
-    setDraft((value) => ({ ...value, ...patch }));
-    setDidSave(false);
+    const next = { ...draft, ...patch };
+    setDraft(next);
+    setStatus(null);
+    onStyleChange?.(lessonStyle(next));
   }
-  const Icon =
-    subjectIcons.find((icon) => icon.id === draft.icon)?.Icon ?? Calculator;
   const angle = Math.round(draft.angle);
   const stopColor = draft[stop];
-
-  const preview = (
-    <LessonPreview
-      lesson={{
-        icon: Icon,
-        gradientColors:
-          draft.mode === "gradient" ? [draft.first, draft.second] : [],
-        subjectColor: draft.color,
-        gradientAngle: draft.angle + 90,
-      }}
-    />
+  const normalizedStopColor = stopColor.toLowerCase();
+  const customColor = !subjectColors.some(
+    ({ color }) => color.toLowerCase() === normalizedStopColor,
   );
+  const didSave = status === "saved";
+
+  const preview = <LessonPreview lesson={lessonStyle(draft)} />;
 
   const colorSection = (
     <SettingsGroup title={t("color")}>
@@ -105,7 +113,7 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
               onClick={() => update({ color, mode: "color" })}
             >
               <span className={styles.swatch} style={{ background: color }}>
-                {selected && <Check size={18} weight="bold" />}
+                {selected && <Check size={18} weight="bold" aria-hidden="true" />}
               </span>
               {t(`colors.${id}`)}
             </button>
@@ -121,12 +129,13 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
         {gradientPresets.map((preset, index) => {
           const selected =
             draft.mode === "gradient" &&
-            draft.first === preset.first &&
-            draft.second === preset.second;
+            draft.first.toLowerCase() === preset.first.toLowerCase() &&
+            draft.second.toLowerCase() === preset.second.toLowerCase() &&
+            angle === preset.angle;
           return (
             <button
               type="button"
-              key={preset.first}
+              key={`${preset.first}-${preset.second}-${index}`}
               aria-label={t("gradientNumber", { number: index + 1 })}
               aria-pressed={selected}
               className={styles.presetTile}
@@ -146,7 +155,7 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
                 })
               }
             >
-              {selected && <Check size={16} weight="bold" />}
+              {selected && <Check size={16} weight="bold" aria-hidden="true" />}
             </button>
           );
         })}
@@ -171,13 +180,22 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
             }}
             onPointerUp={() => {
               dragging.current = false;
-              update({ angle: snapGradientAngleOnRelease(draft.angle), mode: "gradient" });
+              const snappedAngle = snapGradientAngleOnRelease(draft.angle);
+              if (snappedAngle !== draft.angle) {
+                update({ angle: snappedAngle, mode: "gradient" });
+              }
+            }}
+            onPointerCancel={() => {
+              dragging.current = false;
+            }}
+            onBlur={() => {
+              dragging.current = false;
             }}
             onChange={(event) => {
               const raw = clampGradientAngle(Number(event.target.value));
               // Keyboard steps stay exact; the magnet only helps a pointer drag.
               update({
-                angle: dragging.current ? applySoftCardinalMagnet(raw) : raw,
+                angle: dragging.current ? Math.round(applySoftCardinalMagnet(raw)) : raw,
                 mode: "gradient",
               });
             }}
@@ -208,7 +226,7 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
         </div>
         <div className={styles.stopSwatches} role="group" aria-label={t(stop === "first" ? "firstColor" : "secondColor")}>
           {subjectColors.map(({ id, color }) => {
-            const selected = stopColor.toLowerCase() === color.toLowerCase();
+            const selected = normalizedStopColor === color.toLowerCase();
             return (
               <button
                 type="button"
@@ -218,11 +236,11 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
                 style={{ background: color }}
                 onClick={() => update({ [stop]: color, mode: "gradient" })}
               >
-                {selected && <Check size={14} weight="bold" />}
+                {selected && <Check size={14} weight="bold" aria-hidden="true" />}
               </button>
             );
           })}
-          <label className={styles.customSwatch} title={t("customColor")}>
+          <label className={styles.customSwatch} data-active={customColor} title={t("customColor")}>
             <Plus size={14} weight="bold" aria-hidden="true" />
             <input
               type="color"
@@ -247,7 +265,7 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
             aria-pressed={draft.icon === id}
             onClick={() => update({ icon: id })}
           >
-            <ItemIcon size={24} />
+            <ItemIcon size={24} aria-hidden="true" />
           </button>
         ))}
       </div>
@@ -260,11 +278,14 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
       onReset={() => {
         setDraft(initialAppearance);
         setSaved(initialAppearance);
-        setDidSave(false);
+        setStatus("resetDone");
         setSection("gradient");
         setStop("first");
+        dragging.current = false;
+        onStyleChange?.(null);
       }}
-      status={didSave ? t("saved") : undefined}
+      status={status ? t(status) : undefined}
+      statusVisuallyHidden={didSave}
       action={
         <>
           <button
@@ -272,7 +293,10 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
             className={styles.secondaryButton}
             onClick={() => {
               setDraft(saved);
-              setDidSave(false);
+              setStatus(null);
+              if (draft !== saved) {
+                onStyleChange?.(saved === initialAppearance ? null : lessonStyle(saved));
+              }
             }}
           >
             {t("cancel")}
@@ -282,10 +306,10 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
             className={styles.primaryButton}
             onClick={() => {
               setSaved(draft);
-              setDidSave(true);
+              setStatus("saved");
             }}
           >
-            {didSave && <Check size={18} />}
+            {didSave && <Check size={18} aria-hidden="true" />}
             {t(didSave ? "saved" : "save")}
           </button>
         </>

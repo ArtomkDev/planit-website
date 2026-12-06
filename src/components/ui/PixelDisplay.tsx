@@ -25,6 +25,9 @@ const ALPHA_BUCKET_COUNT = 64;
 const FEATURE_REVEAL_DELAY = 0.4;
 const FEATURE_REVEAL_DURATION = 0.9;
 const FEATURE_CELL_FADE = 0.16;
+const PIXEL_PULSE_EVENT = "planit:pixel-pulse";
+const PIXEL_PULSE_DURATION = 1_100;
+const THEME_PULSE_DEDUPE_WINDOW = 600;
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 function subscribeToMotionPreference(update: () => void) {
@@ -79,6 +82,15 @@ type MatrixGrid = {
   alphaPixels: Uint8Array;
 };
 
+type PixelPulseDetail = { clientX?: number; clientY?: number };
+
+type PixelPulseFrame = {
+  x: number;
+  y: number;
+  radius: number;
+  strength: number;
+};
+
 type PixelRenderer = {
   kind: "webgl" | "canvas2d";
   resize: (width: number, height: number, pixelRatio: number) => void;
@@ -87,8 +99,9 @@ type PixelRenderer = {
     red: number,
     green: number,
     blue: number,
+    pulse?: PixelPulseFrame,
   ) => void;
-  dispose: () => void;
+  dispose: (releaseContext?: boolean) => void;
 };
 
 const PIXEL_VERTEX_SHADER = `
@@ -109,6 +122,7 @@ const PIXEL_FRAGMENT_SHADER = `
   uniform float u_cellSize;
   uniform float u_gap;
   uniform vec3 u_color;
+  uniform vec4 u_pulse;
 
   void main() {
     vec2 screenPixel = vec2(
@@ -143,6 +157,15 @@ const PIXEL_FRAGMENT_SHADER = `
     vec2 texturePosition = (cell + 0.5) / u_gridSize;
     float alpha = texture2D(u_alphaTexture, texturePosition).r;
 
+    if (u_pulse.w > 0.0) {
+      vec2 cellCenter = u_gridOffset + cell * u_cellSize + leadingGap + pixelSize * 0.5;
+      float canvasExtent = max(u_canvasSize.x, u_canvasSize.y);
+      float cellDistance = length((cellCenter - u_pulse.xy) / canvasExtent) * canvasExtent;
+      float waveDistance = abs(cellDistance - u_pulse.z);
+      float wave = (1.0 - smoothstep(0.0, u_cellSize * 3.0, waveDistance)) * u_pulse.w;
+      alpha += (1.0 - alpha) * (0.055 + 0.32 * alpha) * wave;
+    }
+
     if (alpha <= 0.0) {
       discard;
     }
@@ -170,18 +193,77 @@ function createShader(
   return shader;
 }
 
+const WEBGL_CONTEXT_ATTRIBUTES: WebGLContextAttributes = {
+  alpha: true,
+  antialias: false,
+  depth: false,
+  stencil: false,
+  premultipliedAlpha: true,
+  preserveDrawingBuffer: false,
+  powerPreference: "low-power",
+};
+
+let webglSupportProbe: boolean | null = null;
+
+function supportsWebglPixelShaders(): boolean {
+  if (webglSupportProbe !== null) return webglSupportProbe;
+  if (typeof document === "undefined") return false;
+
+  const probe = document.createElement("canvas");
+  probe.width = 1;
+  probe.height = 1;
+  const gl = probe.getContext("webgl", WEBGL_CONTEXT_ATTRIBUTES);
+  if (!gl) {
+    webglSupportProbe = false;
+    return false;
+  }
+
+  const vertexShader = createShader(gl, gl.VERTEX_SHADER, PIXEL_VERTEX_SHADER);
+  const fragmentShader = createShader(
+    gl,
+    gl.FRAGMENT_SHADER,
+    PIXEL_FRAGMENT_SHADER,
+  );
+  let supported = false;
+
+  if (vertexShader && fragmentShader) {
+    const program = gl.createProgram();
+    if (program) {
+      gl.attachShader(program, vertexShader);
+      gl.attachShader(program, fragmentShader);
+      gl.linkProgram(program);
+      supported = Boolean(
+        gl.getProgramParameter(program, gl.LINK_STATUS) &&
+          gl.getAttribLocation(program, "a_position") >= 0 &&
+          gl.getUniformLocation(program, "u_alphaTexture") &&
+          gl.getUniformLocation(program, "u_canvasSize") &&
+          gl.getUniformLocation(program, "u_gridSize") &&
+          gl.getUniformLocation(program, "u_gridOffset") &&
+          gl.getUniformLocation(program, "u_cellSize") &&
+          gl.getUniformLocation(program, "u_gap") &&
+          gl.getUniformLocation(program, "u_color") &&
+          gl.getUniformLocation(program, "u_pulse"),
+      );
+      gl.deleteProgram(program);
+    }
+  }
+
+  if (vertexShader) gl.deleteShader(vertexShader);
+  if (fragmentShader) gl.deleteShader(fragmentShader);
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  probe.width = 0;
+  probe.height = 0;
+
+  webglSupportProbe = supported;
+  return supported;
+}
+
 function createWebglPixelRenderer(
   canvas: HTMLCanvasElement,
 ): PixelRenderer | null {
-  const gl = canvas.getContext("webgl", {
-    alpha: true,
-    antialias: false,
-    depth: false,
-    stencil: false,
-    premultipliedAlpha: true,
-    preserveDrawingBuffer: false,
-    powerPreference: "high-performance",
-  });
+  if (!supportsWebglPixelShaders()) return null;
+
+  const gl = canvas.getContext("webgl", WEBGL_CONTEXT_ATTRIBUTES);
   if (!gl) return null;
 
   const vertexShader = createShader(gl, gl.VERTEX_SHADER, PIXEL_VERTEX_SHADER);
@@ -194,6 +276,7 @@ function createWebglPixelRenderer(
   if (!vertexShader || !fragmentShader) {
     if (vertexShader) gl.deleteShader(vertexShader);
     if (fragmentShader) gl.deleteShader(fragmentShader);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
     return null;
   }
 
@@ -201,6 +284,7 @@ function createWebglPixelRenderer(
   if (!program) {
     gl.deleteShader(vertexShader);
     gl.deleteShader(fragmentShader);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
     return null;
   }
 
@@ -212,6 +296,7 @@ function createWebglPixelRenderer(
 
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
     return null;
   }
 
@@ -228,6 +313,7 @@ function createWebglPixelRenderer(
   const cellSizeLocation = gl.getUniformLocation(program, "u_cellSize");
   const gapLocation = gl.getUniformLocation(program, "u_gap");
   const colorLocation = gl.getUniformLocation(program, "u_color");
+  const pulseLocation = gl.getUniformLocation(program, "u_pulse");
 
   if (
     !positionBuffer ||
@@ -239,11 +325,13 @@ function createWebglPixelRenderer(
     !gridOffsetLocation ||
     !cellSizeLocation ||
     !gapLocation ||
-    !colorLocation
+    !colorLocation ||
+    !pulseLocation
   ) {
     if (positionBuffer) gl.deleteBuffer(positionBuffer);
     if (alphaTexture) gl.deleteTexture(alphaTexture);
     gl.deleteProgram(program);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
     return null;
   }
 
@@ -286,7 +374,7 @@ function createWebglPixelRenderer(
       pixelRatio = nextPixelRatio;
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
-    render: (grid, red, green, blue) => {
+    render: (grid, red, green, blue, pulse) => {
       gl.useProgram(program);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, alphaTexture);
@@ -329,13 +417,25 @@ function createWebglPixelRenderer(
       gl.uniform1f(cellSizeLocation, grid.cellSize * pixelRatio);
       gl.uniform1f(gapLocation, grid.gap * pixelRatio);
       gl.uniform3f(colorLocation, red / 255, green / 255, blue / 255);
+      gl.uniform4f(
+        pulseLocation,
+        (pulse?.x ?? 0) * pixelRatio,
+        (pulse?.y ?? 0) * pixelRatio,
+        (pulse?.radius ?? 0) * pixelRatio,
+        pulse?.strength ?? 0,
+      );
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     },
-    dispose: () => {
+    dispose: (releaseContext = true) => {
       gl.deleteBuffer(positionBuffer);
       gl.deleteTexture(alphaTexture);
       gl.deleteProgram(program);
+      if (releaseContext) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+        canvas.width = 0;
+        canvas.height = 0;
+      }
     },
   };
 }
@@ -359,7 +459,7 @@ function createCanvasPixelRenderer(
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       context.imageSmoothingEnabled = false;
     },
-    render: (grid, red, green, blue) => {
+    render: (grid, red, green, blue, pulse) => {
       const leadingGap = Math.floor(grid.gap * pixelRatio / 2) / pixelRatio;
       const pixelSize = Math.max(1 / pixelRatio, grid.cellSize - grid.gap);
 
@@ -370,22 +470,35 @@ function createCanvasPixelRenderer(
       for (let row = 0; row < grid.rows; row += 1) {
         for (let column = 0; column < grid.columns; column += 1) {
           const cellIndex = row * grid.columns + column;
-          const alpha = grid.alphaPixels[cellIndex];
-          if (alpha === 0) continue;
+          let alpha = grid.alphaPixels[cellIndex] / 255;
+          if (alpha === 0 && !pulse) continue;
 
-          context.globalAlpha = alpha / 255;
-          context.fillRect(
-            grid.horizontalOffset + column * grid.cellSize + leadingGap,
-            grid.verticalOffset + row * grid.cellSize + leadingGap,
-            pixelSize,
-            pixelSize,
-          );
+          const x = grid.horizontalOffset + column * grid.cellSize + leadingGap;
+          const y = grid.verticalOffset + row * grid.cellSize + leadingGap;
+          if (pulse) {
+            const distance = Math.hypot(
+              x + pixelSize / 2 - pulse.x,
+              y + pixelSize / 2 - pulse.y,
+            );
+            const waveDistance = Math.abs(distance - pulse.radius);
+            const wave = (1 - smoothstep(0, grid.cellSize * 3, waveDistance)) * pulse.strength;
+            alpha += (1 - alpha) * (0.055 + 0.32 * alpha) * wave;
+          }
+
+          if (alpha === 0) continue;
+          context.globalAlpha = alpha;
+          context.fillRect(x, y, pixelSize, pixelSize);
         }
       }
 
       context.globalAlpha = 1;
     },
-    dispose: () => undefined,
+    dispose: (releaseContext = true) => {
+      if (releaseContext) {
+        canvas.width = 0;
+        canvas.height = 0;
+      }
+    },
   };
 }
 
@@ -498,6 +611,7 @@ export function PixelDisplay({
 }: PixelDisplayProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const redrawRef = useRef<(() => void) | null>(null);
+  const pulseOnThemeChangeRef = useRef<(() => void) | null>(null);
   const reduceMotion = useSyncExternalStore(
     subscribeToMotionPreference,
     getMotionPreference,
@@ -507,9 +621,24 @@ export function PixelDisplay({
   const themeRef = useRef(theme);
 
   useEffect(() => {
+    const changed = themeRef.current !== theme;
     themeRef.current = theme;
+    if (changed) pulseOnThemeChangeRef.current?.();
     redrawRef.current?.();
   }, [theme]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    return () => {
+      if (!canvas) return;
+      const gl = canvas.getContext("webgl");
+      if (gl && !gl.isContextLost()) {
+        gl.getExtension("WEBGL_lose_context")?.loseContext();
+      }
+      canvas.width = 0;
+      canvas.height = 0;
+    };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -536,6 +665,52 @@ export function PixelDisplay({
     let visibleElapsed = 0;
     let isContextLost = false;
     let lastDrawAt = performance.now();
+    let pulseOrigin: { x: number; y: number; startedAt: number } | undefined;
+    let lastPulseEventAt = -Infinity;
+
+    const startPulse = (now: number, detail?: PixelPulseDetail) => {
+      if (!isIntersecting || document.hidden || isContextLost) return;
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+
+      const { clientX, clientY } = detail ?? {};
+      pulseOrigin = {
+        x: typeof clientX === "number" && Number.isFinite(clientX)
+          ? (clientX - bounds.left) / bounds.width
+          : 0.5,
+        y: typeof clientY === "number" && Number.isFinite(clientY)
+          ? (clientY - bounds.top) / bounds.height
+          : 0.5,
+        startedAt: now,
+      };
+    };
+
+    const handlePulse = (event: Event) => {
+      lastPulseEventAt = performance.now();
+      startPulse(lastPulseEventAt, (event as CustomEvent<PixelPulseDetail>).detail);
+    };
+
+    const getPulseFrame = (timestamp: number, cellSize: number): PixelPulseFrame | undefined => {
+      if (!pulseOrigin) return;
+      const progress = clamp((timestamp - pulseOrigin.startedAt) / PIXEL_PULSE_DURATION);
+      if (progress >= 1) {
+        pulseOrigin = undefined;
+        return;
+      }
+
+      const x = pulseOrigin.x * width;
+      const y = pulseOrigin.y * height;
+      const endRadius = Math.hypot(
+        Math.max(Math.abs(x), Math.abs(width - x)),
+        Math.max(Math.abs(y), Math.abs(height - y)),
+      ) + cellSize * 3;
+      return {
+        x,
+        y,
+        radius: endRadius * progress,
+        strength: smoothstep(0, 0.07, progress) * (1 - smoothstep(0.3, 1, progress)),
+      };
+    };
     const animationSeed = Math.random() * 1000;
     const figureSeeds = Array.from({ length: MAX_FIGURES }, (_, index) =>
       createFigureSeed(index, animationSeed),
@@ -1567,13 +1742,13 @@ export function PixelDisplay({
         }
       }
 
-      renderer.render(activeGrid, red, green, blue);
+      renderer.render(activeGrid, red, green, blue, getPulseFrame(timestamp, activeGrid.cellSize));
     };
 
     redrawRef.current = () => draw(performance.now());
 
     const updatePointer = (event: PointerEvent) => {
-      if (event.pointerType === "touch" || reduceMotion) {
+      if (!isIntersecting || event.pointerType === "touch" || reduceMotion) {
         pointer.targetActivity = 0;
         return;
       }
@@ -1596,14 +1771,11 @@ export function PixelDisplay({
           (event.clientY - canvasBounds.top) / canvasBounds.height,
         );
       }
-
-      if (reduceMotion) draw(performance.now());
     };
 
     const deactivatePointer = () => {
       pointer.targetActivity = 0;
       pointer.pressed = false;
-      if (reduceMotion) draw(performance.now());
     };
 
     const releasePointer = () => {
@@ -1614,7 +1786,7 @@ export function PixelDisplay({
 
     const pressPointer = (event: PointerEvent) => {
       if (variant !== "hero" || reduceMotion || event.button !== 0 || event.pointerType === "touch") return;
-      if (event.target instanceof Element && event.target.closest("a, button, input, select, textarea, [role='button']")) return;
+      if (event.target instanceof Element && event.target.closest("a, button, input, select, textarea, [role='button'], [data-floating-schedule]")) return;
       updatePointer(event);
       if (pointer.targetActivity === 0) return;
       pointer.pressed = true;
@@ -1626,6 +1798,7 @@ export function PixelDisplay({
     };
 
     const handleScroll = () => {
+      if (!isIntersecting) return;
       canvasBounds = canvas.getBoundingClientRect();
       deactivatePointer();
     };
@@ -1720,10 +1893,10 @@ export function PixelDisplay({
     const handleContextRestored = () => {
       if (renderer.kind !== "webgl") return;
 
+      renderer.dispose(false);
       const restoredRenderer = createWebglPixelRenderer(canvas);
       if (!restoredRenderer) return;
 
-      renderer.dispose();
       renderer = restoredRenderer;
       isContextLost = false;
       renderer.resize(width, height, pixelRatio);
@@ -1747,6 +1920,8 @@ export function PixelDisplay({
             lastDrawAt = performance.now();
           }
           draw(performance.now());
+        } else {
+          deactivatePointer();
         }
         syncAnimation();
       },
@@ -1759,6 +1934,11 @@ export function PixelDisplay({
 
     window.addEventListener("pointermove", updatePointer, { passive: true });
     if (variant === "hero" && !reduceMotion) {
+      pulseOnThemeChangeRef.current = () => {
+        const now = performance.now();
+        if (now - lastPulseEventAt > THEME_PULSE_DEDUPE_WINDOW) startPulse(now);
+      };
+      window.addEventListener(PIXEL_PULSE_EVENT, handlePulse);
       window.addEventListener("pointerdown", pressPointer, { passive: true });
       window.addEventListener("pointerup", releasePointer, { passive: true });
       window.addEventListener("pointercancel", deactivatePointer);
@@ -1776,6 +1956,7 @@ export function PixelDisplay({
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       window.removeEventListener("pointermove", updatePointer);
+      window.removeEventListener(PIXEL_PULSE_EVENT, handlePulse);
       window.removeEventListener("pointerdown", pressPointer);
       window.removeEventListener("pointerup", releasePointer);
       window.removeEventListener("pointercancel", deactivatePointer);
@@ -1785,8 +1966,9 @@ export function PixelDisplay({
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       canvas.removeEventListener("webglcontextlost", handleContextLost);
       canvas.removeEventListener("webglcontextrestored", handleContextRestored);
-      renderer.dispose();
+      renderer.dispose(false);
       redrawRef.current = null;
+      pulseOnThemeChangeRef.current = null;
     };
   }, [reduceMotion, variant, tornEdge, anchorRef]);
 

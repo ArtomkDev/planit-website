@@ -4,23 +4,21 @@
     "features": "Features",
     "platforms": "Platforms",
     "privacy": "Privacy Policy",
-    "terms": "Terms of Service",
+    "terms": "Terms & Conditions",
     "delete": "Account Deletion",
-    "licenses": "Third-Party Licenses",
+    "licenses": "Third-Party Notices",
     "productSection": "Product",
     "gettingStarted": "Getting started",
     "gettingStartedDescription": "Set up your schedule in a few steps.",
     "documentsSection": "Documents",
     "supportSection": "Support",
-    "source": "Google Play",
-    "cookies": "Cookie Rules",
+    "cookies": "Cookie Policy",
     "support": "Contact Support",
     "openAppDescription": "Your schedule in the browser.",
-    "sourceDescription": "Install the Android app from Google Play.",
     "termsDescription": "Rules for using PlanIt.",
     "privacyDescription": "Data storage and protection.",
     "cookiesDescription": "Browser storage and your choices.",
-    "deleteDescription": "How to delete your account and data.",
+    "deleteDescription": "Delete your account and cloud data.",
     "licensesDescription": "Open-source licenses.",
     "supportDescription": "Help by email.",
     "openApp": "Open Web App",
@@ -43,20 +41,13 @@
     "start": "Get started"
   },
   "Hero": {
-    "badge": "PlanIt · for students and school learners",
+    "badge": "PlanIt · for school and university students",
     "title1": "Less chaos.",
     "title2": "More plans.",
     "description": "PlanIt is a study planner that keeps your class schedule, tasks and materials together. Open a class and find what you need without searching through chats.",
     "ctaPrimary": "Try in your browser",
     "ctaSecondary": "Google Play",
     "preview": {
-      "eyebrow": "Today",
-      "title": "Daily Schedule",
-      "status": "Saved locally",
-      "metricLabel": "Class duration",
-      "metricValue": "90 min",
-      "metricCaption": "breaks are configured separately",
-      "lessonLabel": "class",
       "breakLabel": "Break",
       "minutesLabel": "min",
       "activeLabel": "Left",
@@ -64,6 +55,17 @@
       "resetDay": "Return to the automatically selected day",
       "emptyTitle": "There are no classes on this day",
       "emptyHint": "Choose another day in the calendar",
+      "viewModeLabel": "Schedule view",
+      "viewDay": "Day",
+      "viewWeek": "Week",
+      "toggleBreaks": "Show or hide all breaks for this day",
+      "toggleDetails": "Show class details",
+      "sampleNoteLabel": "Attached",
+      "sampleNotes": ["Lecture notes.pdf", "Lab checklist", "Seminar slides"],
+      "afterHoursNotice": "Classes for today are done",
+      "weekendNotice": "Weekend — no classes today",
+      "previewTypicalDay": "Typical day",
+      "backToNow": "Now",
       "days": {
         "mon": "Mon",
         "tue": "Tue",
@@ -72,33 +74,6 @@
         "fri": "Fri",
         "sat": "Sat",
         "sun": "Sun"
-      },
-      "items": {
-        "focus": {
-          "time": "09:00",
-          "title": "Higher mathematics",
-          "type": "Lecture",
-          "room": "204",
-          "teacher": "O. Koval"
-        },
-        "break": {
-          "time": "10:30",
-          "title": "Break · 10 min"
-        },
-        "sync": {
-          "time": "10:40",
-          "title": "Computer science",
-          "type": "Laboratory",
-          "room": "Lab 3",
-          "teacher": "I. Bondar"
-        },
-        "creative": {
-          "time": "12:20",
-          "title": "Graphic design",
-          "type": "Practice",
-          "room": "Studio 2",
-          "teacher": "M. Levchenko"
-        }
       }
     }
   },
@@ -134,6 +109,7 @@
     "ui": {
       "reset": "Reset demo",
       "resetShort": "Reset",
+      "resetDone": "Demo reset",
       "save": "Save",
       "saved": "Saved",
       "cancel": "Cancel",
@@ -146,6 +122,7 @@
       "lecture": "Lecture",
       "practice": "Practical",
       "lab": "Laboratory",
+      "seminar": "Seminar",
       "teacherName": "O. Koval",
       "secondTeacher": "I. Bondar",
       "thirdTeacher": "M. Levchenko",
@@ -158,15 +135,14 @@
       "end": "End",
       "lessonNumber": "Class {number}",
       "invalidTime": "The class must end after it starts.",
+      "fixTimeTab": "Check the class time before saving.",
       "classType": "Class type",
       "allLessons": "All classes",
       "thisLesson": "This class",
       "scope": "Classes affected by this change",
       "globalScopeHint": "Shared value for classes of this subject.",
       "localScopeHint": "A value for this class only.",
-      "location": "Location",
       "room": "Location",
-      "people": "Teachers",
       "teacher": "Teacher",
       "repeat": "Recurrence",
       "when": "When it takes place",
@@ -185,7 +161,6 @@
       "reminderDemoHint": "On Android, reminders arrive before a class starts.",
       "cardColor": "Card color",
       "cardPreview": "Subject card",
-      "appearanceHint": "Choose a color or gradient for this subject’s cards.",
       "color": "Color",
       "gradient": "Gradient",
       "gradientSettings": "Gradient settings",
@@ -231,16 +206,16 @@
       "examTask": "Work through the exam questions",
       "completeTask": "Change task status",
       "taskCompleted": "Task completed",
+      "taskCompletedLabel": "Completed",
       "taskRestored": "Task marked as incomplete",
       "scheduleSettings": "Schedule settings",
-      "general": "General",
       "lessonTimes": "Class times",
       "timing": "Classes and breaks",
       "dayStart": "Day starts at",
       "allDurations": "All class durations, min",
       "allBreaks": "All break durations, min",
       "timingHint": "Change a duration and the next classes move with it.",
-      "breakMinutes": "Break · {count} min",
+      "invalidDuration": "Use whole minutes: 5–240 for classes and 0–120 for breaks.",
       "invalidTiming": "Check the time and durations: all three classes must fit within one day.",
       "weekCount": "Number of weeks",
       "autoLink": "Link to the next class",
@@ -252,7 +227,9 @@
       "icon": "Icon",
       "gradients": "Gradients",
       "gradientNumber": "Gradient {number}",
-      "customColor": "Custom color"
+      "customColor": "Custom color",
+      "syncedFromAppearance": "Style synced from Appearance",
+      "syncedFromSchedule": "Time synced from Settings"
     },
     "startLabel": "How to get started with PlanIt",
     "start": {
@@ -276,15 +253,15 @@
     "items": {
       "sharing": {
         "title": "Share with a code or link",
-        "description": "Send a code or link, and classmates save their own copy in PlanIt."
+        "description": "Send a code or link. Classmates can preview the schedule in a browser and save their own copy in PlanIt."
       },
       "exports": {
         "title": "A file to print or edit",
-        "description": "PDF to print, Word to edit, plus Excel, CSV and plain text."
+        "description": "PDF to print, Word to edit, Excel, CSV, plain text, or a JSON backup."
       },
       "reminders": {
         "title": "A reminder before class",
-        "description": "On Android, PlanIt reminds you before class, at the time you set for each subject. The web app has no reminders."
+        "description": "On Android, get class reminders at the time you set for each subject, plus a daily summary. The web app has no reminders."
       },
       "materials": {
         "title": "Materials beside their class",
@@ -312,24 +289,36 @@
       },
       "exports": {
         "label": "Export formats",
-        "caption": "Document, spreadsheet, or text"
+        "caption": "Print-ready tables or a JSON backup",
+        "ready": "{file} · ready",
+        "selectFormat": "Preview {format} export"
       },
       "reminders": {
         "label": "Reminder → class starts",
-        "caption": "30 minutes before class"
+        "caption": "Custom time for each subject",
+        "testRing": "Test reminder",
+        "alert": "In 15 min — Algorithms · Room 204"
       },
       "materials": {
         "file": "Class notes.pdf",
-        "photo": "Board photo"
+        "photo": "Board photo",
+        "openAttachment": "Preview {name}",
+        "savedWithClass": "Linked to class card"
       },
       "widgets": {
         "today": "Today",
-        "subject": "Higher mathematics"
+        "subject": "Higher mathematics",
+        "prevClass": "Previous class",
+        "nextClass": "Next class",
+        "subjects": ["Higher mathematics", "Computer science", "Physics"]
       },
       "sync": {
         "local": "Device",
         "cloud": "Cloud",
-        "both": "Keep both copies"
+        "both": "Keep both copies",
+        "trigger": "Run sync preview",
+        "syncing": "Syncing changes…",
+        "synced": "Synced just now"
       }
     }
   },
@@ -351,7 +340,7 @@
       },
       "web": {
         "title": "Web App",
-        "description": "Your classes and tasks in any browser. Sign in to sync. Reminders and the widget are Android-only.",
+        "description": "Your classes, tasks and week view in a browser. Sign in to sync. Reminders and the widget are Android-only.",
         "button": "Open Web App",
         "status": "Online"
       }
@@ -370,30 +359,8 @@
     "androidAttribution": "The <source>Android robot</source> is reproduced or modified from work created and shared by Google and used according to terms described in the <license>Creative Commons 3.0 Attribution License</license>.",
     "cookieSettings": "Cookie preferences",
     "donateTitle": "Support PlanIt",
-    "donateText": "PlanIt is free and built by one person. A donation is voluntary and doesn’t unlock any features or perks.",
+    "donateText": "PlanIt is free for now and built by one person. A donation is voluntary and doesn’t unlock any features or perks.",
     "description": "PlanItflow is the official PlanIt website. Class schedule, tasks and materials in one app."
-  },
-  "Privacy": {
-    "title": "Privacy Policy",
-    "lastUpdated": "Current application policy: July 24, 2026",
-    "section1Title": "Data Storage",
-    "section1Content": "In guest mode, PlanIt stores the schedule locally on the device. After sign-in, schedules synchronize with Firebase and also retain a local copy.",
-    "section2Title": "Authentication",
-    "section2Content": "PlanIt supports email and password, Google Sign-In, and Apple Sign-In on compatible platforms. Authentication data is handled by Firebase Authentication.",
-    "section3Title": "Analytics, diagnostics, and advertising",
-    "section3Content": "Native builds include Firebase Analytics, Firebase Crashlytics, and Google Mobile Ads. The full policy describes device data, advertising identifiers, third-party services, retention, and user rights.",
-    "officialDocument": "Open the application's full privacy policy"
-  },
-  "Terms": {
-    "title": "Terms of Service",
-    "lastUpdated": "Current application terms: August 1, 2026",
-    "section1Title": "Service Usage",
-    "section1Content": "PlanIt is provided as is, without warranties of any kind. The service or individual features may be changed or discontinued.",
-    "section2Title": "Responsibility for data",
-    "section2Content": "Users are responsible for the legality of information they add to schedules, including teacher contacts, links, and notes. Important data should also be backed up independently.",
-    "section3Title": "Application Availability",
-    "section3Content": "PlanIt may be available through web and native platform distribution channels. Availability can vary by platform and region.",
-    "officialDocument": "Open the application's full terms of service"
   },
   "CookieConsent": {
     "title": "Cookies and analytics",
@@ -412,21 +379,15 @@
     "close": "Keep current choice"
   },
   "LegalDocument": {
-    "current": "Current document",
     "eyebrow": "Official document",
-    "updated": "Effective:",
-    "readTimeLabel": "min read",
-    "sectionsLabel": "sections",
-    "section": "Section",
-    "mobileContents": "Table of contents",
-    "contents": "Contents",
     "support": "Questions about this document?",
     "supportAction": "Contact support",
     "navigation": "PlanIt documents",
-    "loading": "Loading document",
-    "loadError": "Could not load the document. Try again.",
-    "retry": "Try again",
     "version": "Version",
+    "loading": "Loading document",
+    "readingProgress": "Reading progress",
+    "copySectionLink": "Copy link to section",
+    "sectionLinkCopied": "Link copied",
     "supportLabel": "PlanIt support",
     "summaries": {
       "privacy": "Data and privacy",
@@ -438,9 +399,9 @@
     "skipContent": "Skip to content",
     "titles": {
       "privacy": "Privacy Policy",
-      "cookies": "Cookie Rules",
-      "terms": "Terms of Service",
-      "licenses": "Third-Party Licenses",
+      "cookies": "Cookie Policy",
+      "terms": "Terms & Conditions",
+      "licenses": "Third-Party Notices",
       "delete": "Account Deletion"
     }
   },
@@ -644,6 +605,107 @@
       "tryAgain": "Try again"
     }
   },
+  "AccountDeletion": {
+    "eyebrow": "Delete on the website",
+    "title": "Delete your PlanIt account",
+    "description": "Sign in to your PlanIt account to delete it and its cloud data permanently without installing the app.",
+    "stepsLabel": "Account deletion steps",
+    "steps": {
+      "signIn": "Sign in",
+      "confirm": "Confirm deletion"
+    },
+    "signIn": {
+      "google": "Continue with Google",
+      "apple": "Continue with Apple",
+      "orEmail": "or with email and password",
+      "submit": "Sign in to continue",
+      "signingIn": "Signing in…",
+      "completingRedirect": "Completing sign-in…"
+    },
+    "form": {
+      "emailLabel": "Email address",
+      "emailPlaceholder": "name@example.com",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
+      "forgotPassword": "Forgot password?",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
+    },
+    "resetPassword": {
+      "description": "Enter the email linked to your PlanIt account. We’ll send a password reset link so you can set a new password and return here to delete the account.",
+      "submit": "Send reset link",
+      "sending": "Sending…",
+      "back": "Back to sign in",
+      "sent": "If an account exists for {email}, a password reset link is on the way. Check your inbox and spam folder."
+    },
+    "signedIn": {
+      "accountLabel": "Account:",
+      "switchAccount": "Switch account"
+    },
+    "providers": {
+      "appleAccount": "Apple account",
+      "signedInAccount": "Signed-in account"
+    },
+    "confirm": {
+      "warningTitle": "Deletion cannot be undone.",
+      "warningBody": "Your schedules, tasks, settings, cloud files, shared schedules, device history and sign-in account will be permanently removed.",
+      "verifiedBadge": "Identity verified",
+      "checkbox": "I understand this permanently deletes my PlanIt account and cloud data.",
+      "submit": "Delete account permanently",
+      "deleting": "Deleting account…"
+    },
+    "reauth": {
+      "title": "Verify your identity",
+      "description": "For account safety, verify your sign-in again before permanent deletion.",
+      "appleRequired": "Sign in with Apple is linked to this account. Verify with Apple so PlanIt can revoke Apple access before deleting your data.",
+      "passwordLabel": "Current password",
+      "verifyPassword": "Verify with password",
+      "verifyGoogle": "Verify with Google",
+      "verifyApple": "Verify with Apple",
+      "verifying": "Verifying…"
+    },
+    "completed": {
+      "eyebrow": "Deletion started",
+      "title": "Your account is being deleted",
+      "alreadyTitle": "Account deletion is already in progress",
+      "description": "Access to your PlanIt account is now blocked. Our servers are removing your schedules, cloud files, shared schedules and sign-in record automatically.",
+      "descriptionWithEmail": "Access to {email} is now blocked. Our servers are removing your schedules, cloud files, shared schedules and sign-in record automatically.",
+      "localReminder": "You can close this page. If you used PlanIt on a phone or browser, clear local app or site data on those devices separately.",
+      "backHome": "Back to home",
+      "localDataLink": "Clear local device data"
+    },
+    "noscript": "Enable JavaScript in your browser to sign in and delete your account on this page, or delete it inside the PlanIt app under Settings → Account Settings → Delete Account.",
+    "errors": {
+      "missingEmailOrPassword": "Enter your email address and password.",
+      "missingResetEmail": "Enter the email address linked to your account.",
+      "missingPassword": "Enter your current password to verify your identity.",
+      "confirmationRequired": "Confirm that you understand deletion is permanent.",
+      "noExistingAccount": "No PlanIt account is linked to that Google or Apple sign-in. Try another account or sign-in method.",
+      "invalidEmail": "Enter a valid email address.",
+      "invalidCredentials": "The email or password didn’t match. Check your details or reset your password.",
+      "popupClosed": "The sign-in window was closed before completing verification. Try again.",
+      "popupBlocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
+      "unsupportedEnvironment": "This browser blocked the sign-in flow. Open planitflow.com/delete in Safari, Chrome or another full browser and try again.",
+      "webStorageUnsupported": "Browser storage or cookies are disabled. Allow cookies for this site and try again.",
+      "accountExistsWithDifferentCredential": "This email is already linked to another sign-in method. Sign in with the method you used when creating the account.",
+      "credentialAlreadyInUse": "That sign-in is linked to a different PlanIt account. Switch accounts or use another method.",
+      "requiresRecentLogin": "Your recent verification expired. Verify your identity again to continue.",
+      "userMismatch": "That sign-in belongs to a different account. Use the same account shown above.",
+      "appleTokenMissing": "Apple didn’t return a confirmation token. Try verifying with Apple again.",
+      "appleRevocationFailed": "Couldn’t revoke Apple authorization, so deletion didn’t start. Verify with Apple and try again.",
+      "legacyDeletionPending": "An earlier deletion attempt for this account wasn’t finished. Open PlanIt to retry deletion or contact PlanIt support.",
+      "redirectIncomplete": "Sign-in didn’t finish after returning to this page. Allow cookies for this site and try signing in again.",
+      "permissionDenied": "Couldn’t start deletion for this session. Verify your identity again or switch accounts.",
+      "network": "Couldn’t reach PlanIt. Check your internet connection and try again.",
+      "tooManyRequests": "Too many attempts. Wait a few minutes and try again.",
+      "userDisabled": "This account has been disabled. Contact PlanIt support.",
+      "operationNotAllowed": "This sign-in method isn’t enabled on PlanIt right now. Use email and password or Google if linked, or try again later.",
+      "unauthorizedDomain": "Sign-in is not available from this web address right now. Try again on planitflow.com.",
+      "service": "The service is temporarily unavailable. Try again a bit later.",
+      "unknown": "Couldn’t complete the request. Try again a bit later.",
+      "unknownWithCode": "Something went wrong (code {code}). Try again or send this code to PlanIt support."
+    }
+  },
   "SEO": {
     "home": {
       "title": "PlanIt — Student Timetable & Planner | PlanItflow",
@@ -663,7 +725,7 @@
       "description": "Third-party open-source software used in PlanIt: direct production dependencies, their exact versions, authors and license terms."
     },
     "delete": {
-      "description": "How to delete your PlanIt account and data: use the in-app flow, send a verified email request to support, or clear guest data on your devices."
+      "description": "Delete your PlanIt account and cloud data directly on this page or in the app, and see how to clear local guest data on your devices."
     }
   },
   "FAQ": {
@@ -671,10 +733,11 @@
     "title": "What to know about PlanIt.",
     "support": "Still have questions? Get in touch",
     "privacyLink": "Privacy policy",
+    "deleteLink": "Account deletion",
     "items": {
       "price": {
         "question": "Is PlanIt free? Are there ads or a subscription?",
-        "answer": "PlanIt is free for now. Ads are planned on all platforms, and a subscription may come later. You’ll see its price, features and terms before you subscribe."
+        "answer": "PlanIt is free for now. The Android app shows non-personalized ads, and the web app has none right now. A subscription may come later, with no price or launch date yet; you’ll see all terms before subscribing."
       },
       "account": {
         "question": "Do I need to create an account?",
@@ -702,15 +765,15 @@
       },
       "files": {
         "question": "Can I attach PDFs and photos, or import a schedule from a file?",
-        "answer": "Yes, you can attach photos, PDFs, other files and links to classes and tasks. Files stay on the device, or go to the cloud if you sign in. PlanIt doesn’t read a schedule from a PDF or photo: enter it yourself or import a copy with a code. You can export a schedule to PDF, Word, Excel, CSV or text."
+        "answer": "Yes, you can attach photos, PDFs, other files and links to classes and tasks. Files stay on the device, or sync to the cloud after you sign in. PlanIt doesn’t read a schedule from a PDF or photo: enter it yourself, or import a schedule with a code or a JSON backup file. You can also export to PDF, Word, Excel, CSV, plain text or JSON."
       },
       "demo": {
         "question": "Will changes from the website demos transfer to the app?",
-        "answer": "No. The demos are examples: “Save” works only inside the demo, and everything resets when you reload the page. Your own schedule lives in the web app."
+        "answer": "No. The demos are examples: “Save” works only inside the demo, and everything resets when you reload the page. Create your own schedule in the web app or the Android app."
       },
       "privacy": {
         "question": "Where is my data stored, and how can I delete it?",
-        "answer": "Guest schedules are stored on the device and are lost if you clear its storage or remove the app. After you sign in, data syncs through Firebase. Technical services, ads and analytics have their own data terms. The privacy policy and account deletion steps are in Documents."
+        "answer": "Guest schedules are stored on the device and are lost if you clear its storage or remove the app. After you sign in, data syncs through Firebase. Technical services, ads and analytics have their own data terms. Privacy Policy is in Documents, and Account Deletion is in Support."
       }
     }
   }

@@ -55,13 +55,14 @@ export function createHeroChoreography(seed: number, capacity: number) {
   return {
     poses,
     sample(time: number, aspect: number, count: number) {
+      const activeCount = Math.min(count, poses.length);
       const t = Math.max(0, time);
       const metric = Math.max(0.65, aspect);
       pullX.fill(0);
       pullY.fill(0);
       pullWeight.fill(0);
 
-      for (let index = 0; index < count; index += 1) {
+      for (let index = 0; index < activeCount; index += 1) {
         const key = seed + index * 103.31;
         const pose = poses[index];
         const pace = 0.029 + random(key + 2) * 0.035;
@@ -91,8 +92,8 @@ export function createHeroChoreography(seed: number, capacity: number) {
       // Encounters belong to pairs, each with its own clock and temperament.
       // Nearby bodies sometimes linger, absorb each other or drift past; the rest
       // of the field continues independently. No scene switches or shared beat.
-      for (let first = 0; first < count; first += 1) {
-        for (let second = first + 1; second < count; second += 1) {
+      for (let first = 0; first < activeCount; first += 1) {
+        for (let second = first + 1; second < activeCount; second += 1) {
           const key = seed + first * 131.7 + second * 293.1;
           const encounter = episode(t, key, 13 + random(key + 3) * 23);
           const affinity = random(key + encounter.cycle * 57.3 + 7);
@@ -114,7 +115,7 @@ export function createHeroChoreography(seed: number, capacity: number) {
         }
       }
 
-      for (let index = 0; index < count; index += 1) {
+      for (let index = 0; index < activeCount; index += 1) {
         const pose = poses[index];
         const normalization = Math.max(1, pullWeight[index] / 0.82);
         pose.x = clamp(baseX[index] + pullX[index] / normalization, 0.04, 0.96);

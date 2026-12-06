@@ -1,6 +1,6 @@
-import { createReadStream } from "node:fs";
-import { access, readFile, stat } from "node:fs/promises";
+import { access, open, readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
+import { pipeline } from "node:stream/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -77,7 +77,9 @@ async function resolveFile(urlPath) {
   ];
 
   for (const candidate of candidates) {
-    if (await isFile(candidate)) return { filePath: candidate, statusCode: 200 };
+    if (isInsideRoot(candidate) && await isFile(candidate)) {
+      return { filePath: candidate, statusCode: 200 };
+    }
   }
 
   const notFoundPath = path.join(rootDir, "404.html");
@@ -86,7 +88,7 @@ async function resolveFile(urlPath) {
   return null;
 }
 
-function sendFile(response, filePath, statusCode, method) {
+async function sendFile(response, filePath, statusCode, method) {
   const extension = path.extname(filePath);
   const imageRoutes = new Set(["icon", "apple-icon", "opengraph-image"]);
   const contentType = imageRoutes.has(path.basename(filePath))
@@ -115,17 +117,29 @@ function sendFile(response, filePath, statusCode, method) {
     cacheControl = "no-cache";
   }
 
-  response.writeHead(statusCode, {
+  const headers = {
     "Cache-Control": cacheControl,
     "Content-Type": contentType,
-  });
+  };
 
   if (method === "HEAD") {
+    response.writeHead(statusCode, headers);
     response.end();
     return;
   }
 
-  createReadStream(filePath).pipe(response);
+  const file = await open(filePath);
+  try {
+    response.writeHead(statusCode, headers);
+    await pipeline(file.createReadStream(), response);
+  } finally {
+    await file.close();
+  }
+}
+
+function sendError(response, statusCode, message) {
+  response.writeHead(statusCode, { "Content-Type": "text/plain; charset=utf-8" });
+  response.end(message);
 }
 
 try {
@@ -136,30 +150,51 @@ try {
 }
 
 const server = createServer(async (request, response) => {
-  if (!request.url || !["GET", "HEAD"].includes(request.method || "")) {
-    response.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
-    response.end("Method not allowed");
+  if (!["GET", "HEAD"].includes(request.method || "")) {
+    sendError(response, 405, "Method not allowed");
     return;
   }
 
-  const { pathname, search } = new URL(request.url, "http://localhost");
-  const redirect = hosting.redirects.find(rule => rule.source === pathname.replace(/\/$/, ""));
-  if (redirect) {
-    response.writeHead(redirect.type, { Location: redirect.destination + search });
-    response.end();
-    return;
-  }
-  const resolved = await resolveFile(pathname);
+  try {
+    let url;
+    try {
+      if (!request.url?.startsWith("/") || request.url.startsWith("//")) {
+        throw new TypeError("Expected an origin-relative request path.");
+      }
+      url = new URL(request.url, "http://localhost");
+      if (url.origin !== "http://localhost" || decodeURIComponent(url.pathname).includes("\0")) {
+        throw new TypeError("Invalid request path.");
+      }
+    } catch {
+      sendError(response, 400, "Bad request");
+      return;
+    }
 
-  if (!resolved) {
-    response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    response.end("Not found");
-    return;
-  }
+    const { pathname, search } = url;
+    const redirect = hosting.redirects.find(rule => rule.source === pathname)
+      ?? hosting.redirects.find(rule => rule.source === pathname.replace(/\/$/, ""));
+    if (redirect) {
+      response.writeHead(redirect.type, { Location: redirect.destination + search });
+      response.end();
+      return;
+    }
 
-  sendFile(response, resolved.filePath, resolved.statusCode, request.method);
+    const resolved = await resolveFile(pathname);
+    if (!resolved) {
+      sendError(response, 404, "Not found");
+      return;
+    }
+
+    await sendFile(response, resolved.filePath, resolved.statusCode, request.method);
+  } catch {
+    if (response.headersSent || response.destroyed) {
+      response.destroy();
+    } else {
+      sendError(response, 500, "Internal server error");
+    }
+  }
 });
 
-server.listen(port, () => {
-  console.log(`Static export preview: http://localhost:${port}`);
+server.listen(port, "127.0.0.1", () => {
+  console.log(`Static export preview: http://127.0.0.1:${port}`);
 });

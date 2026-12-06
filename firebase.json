@@ -11,6 +11,31 @@
     "trailingSlash": false,
     "headers": [
       {
+        "source": "**",
+        "headers": [
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "DENY"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), microphone=(), geolocation=()"
+          },
+          {
+            "key": "Strict-Transport-Security",
+            "value": "max-age=31536000; includeSubDomains"
+          }
+        ]
+      },
+      {
         "source": "/",
         "headers": [
           {
@@ -34,6 +59,19 @@
           {
             "key": "Cache-Control",
             "value": "no-cache"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
+          }
+        ]
+      },
+      {
+        "source": "/@(uk|en)/auth/**",
+        "headers": [
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
           }
         ]
       },
@@ -132,6 +170,81 @@
       {
         "source": "/privacy",
         "destination": "/en/wiki/privacy",
+        "type": 301
+      },
+      {
+        "source": "/terms",
+        "destination": "/en/wiki/terms",
+        "type": 301
+      },
+      {
+        "source": "/terms.html",
+        "destination": "/en/wiki/terms",
+        "type": 301
+      },
+      {
+        "source": "/cookies",
+        "destination": "/en/wiki/cookies",
+        "type": 301
+      },
+      {
+        "source": "/cookies.html",
+        "destination": "/en/wiki/cookies",
+        "type": 301
+      },
+      {
+        "source": "/delete",
+        "destination": "/en/wiki/delete",
+        "type": 301
+      },
+      {
+        "source": "/delete.html",
+        "destination": "/en/wiki/delete",
+        "type": 301
+      },
+      {
+        "source": "/licenses",
+        "destination": "/en/wiki/licenses",
+        "type": 301
+      },
+      {
+        "source": "/licenses.html",
+        "destination": "/en/wiki/licenses",
+        "type": 301
+      },
+      {
+        "source": "/wiki",
+        "destination": "/en/wiki/terms",
+        "type": 301
+      },
+      {
+        "source": "/wiki.html",
+        "destination": "/en/wiki/terms",
+        "type": 301
+      },
+      {
+        "source": "/wiki/privacy",
+        "destination": "/en/wiki/privacy",
+        "type": 301
+      },
+      {
+        "source": "/wiki/terms",
+        "destination": "/en/wiki/terms",
+        "type": 301
+      },
+      {
+        "source": "/wiki/cookies",
+        "destination": "/en/wiki/cookies",
+        "type": 301
+      },
+      {
+        "source": "/wiki/delete",
+        "destination": "/en/wiki/delete",
+        "type": 301
+      },
+      {
+        "source": "/wiki/licenses",
+        "destination": "/en/wiki/licenses",
         "type": 301
       },
       {

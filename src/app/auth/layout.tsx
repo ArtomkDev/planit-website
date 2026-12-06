@@ -1,22 +1,7 @@
 import type { Metadata } from "next";
 import "../globals.css";
 import { SITE_URL } from "@/lib/site";
-
-const themeInitializationScript = `
-  (function () {
-    try {
-      var storedTheme = localStorage.getItem("theme");
-      var isDark = storedTheme === "dark" ||
-        (storedTheme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-      document.documentElement.classList.toggle("dark", isDark);
-    } catch (error) {
-      document.documentElement.classList.toggle(
-        "dark",
-        window.matchMedia("(prefers-color-scheme: dark)").matches
-      );
-    }
-  })();
-`;
+import { themeInitializationScript } from "@/lib/theme-script";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

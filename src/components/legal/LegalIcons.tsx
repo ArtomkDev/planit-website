@@ -30,13 +30,13 @@ export function LegalDocumentIcon({
 }) {
   const Icon = documentIcons[kind];
 
-  return <Icon className={className} weight={weight} />;
+  return <Icon aria-hidden="true" className={className} weight={weight} />;
 }
 
 export function LegalCalendarIcon({ className }: { className?: string }) {
-  return <CalendarBlank className={className} weight="duotone" />;
+  return <CalendarBlank aria-hidden="true" className={className} weight="duotone" />;
 }
 
 export function LegalSupportArrow({ className }: { className?: string }) {
-  return <ArrowRight className={className} weight="bold" />;
+  return <ArrowRight aria-hidden="true" className={className} weight="bold" />;
 }

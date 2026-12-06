@@ -21,35 +21,65 @@ const initialSettings = {
   autoLink: true,
 };
 
-export function ScheduleSettingsDemo() {
+export type FirstSlot = { start: string; end: string };
+
+function formatTime(value: number) {
+  return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+}
+
+function getTiming(settings: typeof initialSettings) {
+  const [hours, minutes] = settings.start.split(":").map(Number);
+  const start = hours * 60 + minutes;
+  const duration = Number(settings.duration);
+  const pause = Number(settings.pause);
+  const invalidDuration =
+    !settings.duration ||
+    !settings.pause ||
+    !Number.isInteger(duration) ||
+    !Number.isInteger(pause) ||
+    duration < 5 ||
+    duration > 240 ||
+    pause < 0 ||
+    pause > 120;
+  const valid =
+    !invalidDuration &&
+    Boolean(settings.start) &&
+    start + duration * 3 + pause * 2 <= 1439;
+  return { start, duration, pause, invalidDuration, valid };
+}
+
+export function ScheduleSettingsDemo({ onFirstSlotChange }: {
+  onFirstSlotChange?: (slot: FirstSlot | null) => void;
+} = {}) {
   const t = useTranslations("Features.ui");
   const [draft, setDraft] = useState(initialSettings);
   const [saved, setSaved] = useState(initialSettings);
-  const [didSave, setDidSave] = useState(false);
+  const [status, setStatus] = useState<"saved" | "resetDone" | null>(null);
   // One section at a time keeps the frame short without a scroll area inside it.
   const [section, setSection] = useState<"time" | "weeks" | "reminders">("time");
-  function update(patch: Partial<typeof draft>) {
-    setDraft((value) => ({ ...value, ...patch }));
-    setDidSave(false);
+  const { start, duration, pause, invalidDuration, valid } = getTiming(draft);
+  const didSave = status === "saved";
+
+  function updateDraft(next: typeof draft, restoreDefault = false) {
+    setDraft(next);
+    setStatus(null);
+    if (restoreDefault && next !== draft) {
+      onFirstSlotChange?.(null);
+      return;
+    }
+    if (next.start === draft.start && next.duration === draft.duration && next.pause === draft.pause) return;
+
+    const nextTiming = getTiming(next);
+    if (nextTiming.valid && (!valid || nextTiming.start !== start || nextTiming.duration !== duration)) {
+      onFirstSlotChange?.({
+        start: formatTime(nextTiming.start),
+        end: formatTime(nextTiming.start + nextTiming.duration),
+      });
+    }
   }
-  const [hours, minutes] = draft.start.split(":").map(Number);
-  const start = hours * 60 + minutes;
-  const duration = Number(draft.duration);
-  const pause = Number(draft.pause);
-  const valid = Boolean(
-    draft.start &&
-      draft.duration &&
-      draft.pause &&
-      Number.isInteger(duration) &&
-      Number.isInteger(pause) &&
-      duration >= 5 &&
-      duration <= 240 &&
-      pause >= 0 &&
-      pause <= 120 &&
-      start + duration * 3 + pause * 2 <= 1439,
-  );
-  function formatTime(value: number) {
-    return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+
+  function update(patch: Partial<typeof draft>) {
+    updateDraft({ ...draft, ...patch });
   }
 
   return (
@@ -58,19 +88,18 @@ export function ScheduleSettingsDemo() {
       onReset={() => {
         setDraft(initialSettings);
         setSaved(initialSettings);
-        setDidSave(false);
+        setStatus("resetDone");
         setSection("time");
+        onFirstSlotChange?.(null);
       }}
-      status={didSave ? t("saved") : undefined}
+      status={status ? t(status) : undefined}
+      statusVisuallyHidden={didSave}
       action={
         <>
           <button
             type="button"
             className={styles.secondaryButton}
-            onClick={() => {
-              setDraft(saved);
-              setDidSave(false);
-            }}
+            onClick={() => updateDraft(saved, saved === initialSettings)}
           >
             {t("cancel")}
           </button>
@@ -80,10 +109,10 @@ export function ScheduleSettingsDemo() {
             disabled={!valid}
             onClick={() => {
               setSaved(draft);
-              setDidSave(true);
+              setStatus("saved");
             }}
           >
-            {didSave && <Check size={18} />}
+            {didSave && <Check size={18} aria-hidden="true" />}
             {t(didSave ? "saved" : "save")}
           </button>
         </>
@@ -150,7 +179,7 @@ export function ScheduleSettingsDemo() {
                     </div>
                   ) : (
                     <p role="alert" className={`${styles.error} ${styles.expanded}`}>
-                      {t("invalidTiming")}
+                      {t(invalidDuration ? "invalidDuration" : "invalidTiming")}
                     </p>
                   )}
                 </SettingsGroup>
@@ -234,6 +263,11 @@ export function ScheduleSettingsDemo() {
           },
         ]}
       />
+      {!valid && section !== "time" && (
+        <p role="alert" className={styles.error}>
+          {t("fixTimeTab")}
+        </p>
+      )}
     </DemoFrame>
   );
 }

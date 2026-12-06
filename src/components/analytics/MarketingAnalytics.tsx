@@ -15,6 +15,8 @@ export function MarketingAnalytics() {
     const seenDemos = new Set<string>();
     const appHref = new URL(APP_URL).href;
     const playHref = new URL(PLAY_MARKET_URL).href;
+    let logMarketingEvent: typeof import("@/lib/firebase").logMarketingEvent | undefined;
+    let firebaseImport: Promise<typeof import("@/lib/firebase")> | undefined;
 
     function hasConsent() {
       try {
@@ -24,9 +26,28 @@ export function MarketingAnalytics() {
       }
     }
 
+    function loadFirebase() {
+      firebaseImport ??= import("@/lib/firebase").then((firebase) => {
+        logMarketingEvent = firebase.logMarketingEvent;
+        return firebase;
+      }).catch((error: unknown) => {
+        firebaseImport = undefined;
+        throw error;
+      });
+      return firebaseImport;
+    }
+
+    function prewarm() {
+      if (hasConsent()) void loadFirebase().catch(() => undefined);
+    }
+
     function record(event: MarketingEvent | null) {
       if (!event || !hasConsent()) return;
-      void import("@/lib/firebase").then(({ logMarketingEvent }) => logMarketingEvent(event)).catch(() => undefined);
+      if (logMarketingEvent) {
+        void logMarketingEvent(event).catch(() => undefined);
+      } else {
+        void loadFirebase().then((firebase) => firebase.logMarketingEvent(event)).catch(() => undefined);
+      }
     }
 
     function interact(event: Event) {
@@ -59,11 +80,16 @@ export function MarketingAnalytics() {
       }
     }
 
-    document.addEventListener("click", interact);
+    prewarm();
+    window.addEventListener("planit:cookie-consent-change", prewarm);
+    window.addEventListener("storage", prewarm);
+    document.addEventListener("click", interact, true);
     document.addEventListener("change", interact);
     document.addEventListener("toggle", toggle, true);
     return () => {
-      document.removeEventListener("click", interact);
+      window.removeEventListener("planit:cookie-consent-change", prewarm);
+      window.removeEventListener("storage", prewarm);
+      document.removeEventListener("click", interact, true);
       document.removeEventListener("change", interact);
       document.removeEventListener("toggle", toggle, true);
     };

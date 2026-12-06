@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "PlanIt — Class Schedule",
     short_name: "PlanIt",
     description: "A clear class schedule for Android and the web.",
-    start_url: "/uk",
+    start_url: "/",
     scope: "/",
     display: "standalone",
     background_color: "#ffffff",

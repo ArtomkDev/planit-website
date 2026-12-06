@@ -7,7 +7,7 @@
   --page-surface: rgb(255 255 255 / 0.72);
   --page-primary: #18181b;
   --page-primary-text: #fff;
-  --page-accent: #d83f72;
+  --page-accent: #b92f60;
   display: flex;
   min-height: 100svh;
   flex-direction: column;
@@ -159,7 +159,8 @@
 
 .primaryAction:focus-visible,
 .secondaryAction:focus-visible {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--page-accent) 35%, transparent);
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 3px;
 }
 
 .arrow {
