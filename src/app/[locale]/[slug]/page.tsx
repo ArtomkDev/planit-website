@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LegalSupportArrow } from "@/components/legal/LegalIcons";
 import { publishedPages } from "@/content/pages";
 import { breadcrumbJsonLd, createPageMetadata, webPageJsonLd } from "@/lib/seo";
-import { APP_URL } from "@/lib/site";
+import { APP_STORE_ID, APP_URL } from "@/lib/site";
 import { JsonLd } from "@/components/metadata/JsonLd";
 import { AccentRule } from "@/components/ui/AccentRule";
 
@@ -20,7 +20,7 @@ function getPage(locale: string, slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   const { text } = getPage(locale, slug);
-  return createPageMetadata({ locale, path: `/${slug}`, title: text.title, description: text.description });
+  return { ...createPageMetadata({ locale, path: `/${slug}`, title: text.title, description: text.description }), itunes: { appId: APP_STORE_ID } };
 }
 
 export default async function ContentPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {

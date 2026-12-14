@@ -1,6 +1,6 @@
 const eventValues = {
   cta_click: {
-    platform: ["web", "android"],
+    platform: ["web", "android", "ios"],
     placement: ["header", "top", "features", "everyday", "platforms", "get-started", "footer"],
   },
   demo_interaction: { feature: ["lesson", "tasks", "schedule", "appearance"] },

@@ -23,7 +23,7 @@ import {
   type RefObject,
 } from "react";
 
-import { DONATION_OPTIONS, PLAY_MARKET_URL } from "@/lib/site";
+import { APP_STORE_URL, DONATION_OPTIONS, PLAY_MARKET_URL, SUPPORT_EMAIL, SUPPORT_URL } from "@/lib/site";
 
 const backgroundText = ["P", "l", "a", "n", "I", "t", "."];
 const dotSparkOffsets = [
@@ -237,7 +237,7 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
 
         <div className="grid grid-cols-1 gap-12 rounded-[28px] bg-site-surface/90 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_24px_70px_-48px_var(--site-surface-shadow)] ring-1 ring-site-border/75 backdrop-blur-md dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_24px_70px_-48px_var(--site-surface-shadow)] sm:p-8 md:grid-cols-12 lg:gap-8">
 
-          <div className="flex flex-col gap-6 md:col-span-6 lg:col-span-5">
+          <div className="flex flex-col gap-6 md:col-span-12 lg:col-span-5">
             <Link href={`/${locale}`} className="w-fit text-4xl font-black tracking-tight text-site-text transition-opacity hover:opacity-75">
               <Wordmark />
             </Link>
@@ -281,7 +281,7 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
             ) : null}
           </div>
 
-          <div className="flex flex-col gap-6 md:col-span-3 lg:col-span-2 lg:col-start-8">
+          <div className="flex flex-col gap-6 md:col-span-4 lg:col-span-2 lg:col-start-7">
             <h2 className="text-sm font-bold tracking-tight text-site-text md:text-base">{tFooter("product")}</h2>
             <nav aria-label={tFooter("product")} className="flex flex-col gap-1 text-sm font-medium text-site-muted">
               <Link href={`/${locale}`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
@@ -293,11 +293,14 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
               <Link href={`/${locale}#platforms`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
                 {tNav("platforms")}
               </Link>
+              <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
+                {tNav("appStore")}
+              </a>
               {contentLinks.map(link => <Link key={link.href} href={link.href} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">{link.title}</Link>)}
             </nav>
           </div>
 
-          <div className="flex flex-col gap-6 md:col-span-3 lg:col-span-2">
+          <div className="flex flex-col gap-6 md:col-span-4 lg:col-span-2">
             <h2 className="text-sm font-bold tracking-tight text-site-text md:text-base">{tFooter("legal")}</h2>
             <nav aria-label={tFooter("legal")} className="flex flex-col gap-1 text-sm font-medium text-site-muted">
               <Link href={`/${locale}/wiki/privacy`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
@@ -305,9 +308,6 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
               </Link>
               <Link href={`/${locale}/wiki/terms`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
                 {tNav("terms")}
-              </Link>
-              <Link href={`/${locale}/wiki/delete`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
-                {tNav("delete")}
               </Link>
               <Link href={`/${locale}/wiki/cookies`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
                 {tNav("cookies")}
@@ -320,6 +320,19 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
               </button>
             </nav>
           </div>
+
+          <div className="flex flex-col gap-6 md:col-span-4 lg:col-span-2">
+            <h2 className="text-sm font-bold tracking-tight text-site-text md:text-base">{tNav("supportSection")}</h2>
+            <nav aria-label={tNav("supportSection")} className="flex flex-col gap-1 text-sm font-medium text-site-muted">
+              <a href={SUPPORT_URL} className="flex min-h-11 w-fit flex-col justify-center py-1 transition-colors hover:text-brand-strong">
+                <span>{tNav("support")}</span>
+                <span className="text-site-soft [overflow-wrap:anywhere]">{SUPPORT_EMAIL}</span>
+              </a>
+              <Link href={`/${locale}/wiki/delete`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
+                {tNav("delete")}
+              </Link>
+            </nav>
+          </div>
         </div>
 
         {/* Нижня панель */}
@@ -327,6 +340,7 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
           <div className="max-w-xl text-center md:text-left">
             <p suppressHydrationWarning>© {currentYear} Artomk · PlanIt</p>
             <p className="mt-2 text-sm leading-6 text-site-soft">
+              {tFooter("appleTrademarks")}{" "}
               {tFooter("androidTrademarks")}{" "}
               {tFooter.rich("androidAttribution", {
                 source: (chunks) => (

@@ -1,11 +1,11 @@
 {
-  "version": "c71ba5f92e9c1d75",
+  "version": "aa2497c6d50dc6fe",
   "documents": {
     "privacy": {
       "path": "/content/legal/privacy.mdx",
       "loadingPath": "/content/legal/privacy.loading.mdx",
-      "sha256": "20a8f276ffdca7e7329270b6fd4ab7d9e16a1f6fa165399c9e9b516d54928d67",
-      "loadingSha256": "dc0dea7d44d14155da47d306821b72ffe29304b30bded81ff879ec7dd3b074a7",
+      "sha256": "6fe000c0f1faf7945b6136c46a31123aff696181e20517c294114efe1e06a3a0",
+      "loadingSha256": "af23923ca9b297d5d32a535a60ab8dd0408d05d25e06ba9812379524239b8c1c",
       "title": "Privacy Policy",
       "version": "2.4",
       "metadata": {
@@ -22,8 +22,8 @@
     "cookies": {
       "path": "/content/legal/cookies.mdx",
       "loadingPath": "/content/legal/cookies.loading.mdx",
-      "sha256": "8fd97bcd1b908f0310fc71fdca175e47637e7e4f24ce5493f225ef7ff868aa06",
-      "loadingSha256": "60162a8fb8968e20588d8b54273fe7c4a2c91306a5b3be01947828ee17cb5fd1",
+      "sha256": "6ed06ad5590d570795772c0b401626b810b9004751c495f91292b30d2dced53d",
+      "loadingSha256": "06143ac19685095d71e37b9dab2debfe025ca3860e1d85864a7501fac56e0864",
       "title": "Cookie & Similar Technologies Policy",
       "version": "1.1",
       "metadata": {
@@ -40,8 +40,8 @@
     "terms": {
       "path": "/content/legal/terms.mdx",
       "loadingPath": "/content/legal/terms.loading.mdx",
-      "sha256": "b4123d11eb629a561800c1fa55c095d8193c908e8b4fc1d72026fd5584f98bf0",
-      "loadingSha256": "469151a062117065b9cc745351243f1108d3952e190af5eff588189dc9871d3c",
+      "sha256": "a5059c2e9ed361fcf166b8ba3e27f6a8cd2b8b8f49a7b790147e11338f60ed30",
+      "loadingSha256": "ae3b2f34d57a013d6feca81d33e03f133a8f13396fc93c9846e0c191e0e757aa",
       "title": "Terms & Conditions",
       "version": "2.4",
       "metadata": {
@@ -76,8 +76,8 @@
     "delete": {
       "path": "/content/legal/delete.mdx",
       "loadingPath": "/content/legal/delete.loading.mdx",
-      "sha256": "73d6649d8fff616b226a28b0af1b8400326bf0088c677c44ec6850926db9a59b",
-      "loadingSha256": "0a10ae0db96c238099895a4bb55f720640cecd709ee16899e8108d3d8587b902",
+      "sha256": "5783e35c879da48c115f0c66867bcff09d1f1b243a9a41f56e402b638295c421",
+      "loadingSha256": "36339e18aa49bcf85e83f2791657a17fac72b01e1a4ac2cf7b1c367b0713d277",
       "title": "Account & Data Deletion",
       "version": "2.3",
       "metadata": {
@@ -98,8 +98,8 @@
         "privacy": {
           "path": "/content/legal/privacy.mdx",
           "loadingPath": "/content/legal/privacy.loading.mdx",
-          "sha256": "20a8f276ffdca7e7329270b6fd4ab7d9e16a1f6fa165399c9e9b516d54928d67",
-          "loadingSha256": "dc0dea7d44d14155da47d306821b72ffe29304b30bded81ff879ec7dd3b074a7",
+          "sha256": "6fe000c0f1faf7945b6136c46a31123aff696181e20517c294114efe1e06a3a0",
+          "loadingSha256": "af23923ca9b297d5d32a535a60ab8dd0408d05d25e06ba9812379524239b8c1c",
           "title": "Privacy Policy",
           "version": "2.4",
           "metadata": {
@@ -116,8 +116,8 @@
         "cookies": {
           "path": "/content/legal/cookies.mdx",
           "loadingPath": "/content/legal/cookies.loading.mdx",
-          "sha256": "8fd97bcd1b908f0310fc71fdca175e47637e7e4f24ce5493f225ef7ff868aa06",
-          "loadingSha256": "60162a8fb8968e20588d8b54273fe7c4a2c91306a5b3be01947828ee17cb5fd1",
+          "sha256": "6ed06ad5590d570795772c0b401626b810b9004751c495f91292b30d2dced53d",
+          "loadingSha256": "06143ac19685095d71e37b9dab2debfe025ca3860e1d85864a7501fac56e0864",
           "title": "Cookie & Similar Technologies Policy",
           "version": "1.1",
           "metadata": {
@@ -134,8 +134,8 @@
         "terms": {
           "path": "/content/legal/terms.mdx",
           "loadingPath": "/content/legal/terms.loading.mdx",
-          "sha256": "b4123d11eb629a561800c1fa55c095d8193c908e8b4fc1d72026fd5584f98bf0",
-          "loadingSha256": "469151a062117065b9cc745351243f1108d3952e190af5eff588189dc9871d3c",
+          "sha256": "a5059c2e9ed361fcf166b8ba3e27f6a8cd2b8b8f49a7b790147e11338f60ed30",
+          "loadingSha256": "ae3b2f34d57a013d6feca81d33e03f133a8f13396fc93c9846e0c191e0e757aa",
           "title": "Terms & Conditions",
           "version": "2.4",
           "metadata": {
@@ -170,8 +170,8 @@
         "delete": {
           "path": "/content/legal/delete.mdx",
           "loadingPath": "/content/legal/delete.loading.mdx",
-          "sha256": "73d6649d8fff616b226a28b0af1b8400326bf0088c677c44ec6850926db9a59b",
-          "loadingSha256": "0a10ae0db96c238099895a4bb55f720640cecd709ee16899e8108d3d8587b902",
+          "sha256": "5783e35c879da48c115f0c66867bcff09d1f1b243a9a41f56e402b638295c421",
+          "loadingSha256": "36339e18aa49bcf85e83f2791657a17fac72b01e1a4ac2cf7b1c367b0713d277",
           "title": "Account & Data Deletion",
           "version": "2.3",
           "metadata": {
@@ -192,8 +192,8 @@
         "privacy": {
           "path": "/content/legal/uk/privacy.mdx",
           "loadingPath": "/content/legal/uk/privacy.loading.mdx",
-          "sha256": "0e010962a2e70d7c304456ce916f44eb2c79812e9d1eac848e661a681de57ee3",
-          "loadingSha256": "190a9764ff22150a9eceb5dea2e9d749fc26bfb515c03c226c8b4d2d888b4609",
+          "sha256": "7210c3f4dd83e67b3026938d5a42494d182484cbde36df7e99eaee0b5dcd2e60",
+          "loadingSha256": "8ad3de094ea5ed60b8148655034e9b9ad68a84d5dd2dd0ca2668300e5ed519d5",
           "title": "Політика конфіденційності",
           "version": "2.4",
           "metadata": {
@@ -205,14 +205,14 @@
             "effectiveDate": "2026-11-07",
             "effectiveDateDisplay": "7 листопада 2026 року",
             "version": "2.4",
-            "translationSourceHash": "58a320d2f5356dc21def41e8ee77109fc3a9a73f340f4b6f0af510f817798140"
+            "translationSourceHash": "e06cf8f099e4e9c9c48c968851dda35eaadf00b4563fc7b164436b67f43a0dff"
           }
         },
         "cookies": {
           "path": "/content/legal/uk/cookies.mdx",
           "loadingPath": "/content/legal/uk/cookies.loading.mdx",
-          "sha256": "0652056ed215e6faadb93cd1cc258b95233ccdaf899ae3c141f989062952198e",
-          "loadingSha256": "20f4fb1b39a721cbf2c9fcaad5ad93df7f0d2b454fd2fb07e32bd76f97531b2d",
+          "sha256": "d55d055b1e6e332484f873bd2588d9b8d31cac332611bc4122b5076a017ab58c",
+          "loadingSha256": "3fd2ff6597a7893bcb7ece63ba976a0d942e00767d5f18cffbc113dba3635f9c",
           "title": "Політика щодо cookies та подібних технологій",
           "version": "1.1",
           "metadata": {
@@ -224,14 +224,14 @@
             "effectiveDate": "2026-11-07",
             "effectiveDateDisplay": "7 листопада 2026 року",
             "version": "1.1",
-            "translationSourceHash": "138ff198786d87beda8f49418b2127539893ca981eac7df6579d65165ecb5951"
+            "translationSourceHash": "be698fafd6cd69776fdf135729457da3eb287c1fdcc5447023db42820bf67a65"
           }
         },
         "terms": {
           "path": "/content/legal/uk/terms.mdx",
           "loadingPath": "/content/legal/uk/terms.loading.mdx",
-          "sha256": "14f008145ea1adf848cfcf4a077689ad0d1db511001ab9eab63670634fbef049",
-          "loadingSha256": "6e60fa47a5e0e6feda2f495121d30c57afed9d03573e6819de756e12440e2859",
+          "sha256": "03d11678615bee505594e5ace7d04464eb91230e9f2196c841f0a93cac030516",
+          "loadingSha256": "4043d9532312d791f8b02efcaf5f53f14b048c1bf8c395bcf1e0cc81ac287423",
           "title": "Умови користування",
           "version": "2.4",
           "metadata": {
@@ -243,7 +243,7 @@
             "effectiveDate": "2026-08-30",
             "effectiveDateDisplay": "30 серпня 2026 року",
             "version": "2.4",
-            "translationSourceHash": "43950f489c5f2e114178e5ff61dc4990e6468ff6f9f5784a56dc148a9b7018aa"
+            "translationSourceHash": "f6898551cc158e6a7c2091d875dbb0001fc9f72800e5539f79c6e8a4942a76ca"
           }
         },
         "licenses": {
@@ -268,8 +268,8 @@
         "delete": {
           "path": "/content/legal/uk/delete.mdx",
           "loadingPath": "/content/legal/uk/delete.loading.mdx",
-          "sha256": "7f9e6c31bab7b1b243c9147cccba76893a5db17c29f95fb0cf687d64fffa7c6b",
-          "loadingSha256": "66d04eacb20fedceff4f672256226751c8edd568e90134d73da440a73b94e936",
+          "sha256": "4c0817ca66229b1e7d07f7ed275fb37fa01fab89f644ca852ea568175bd5f28d",
+          "loadingSha256": "6ee9a52ea908e6e4abf03957a96a1bc0b200467891b2d554f5eb0fc5771c4734",
           "title": "Видалення облікового запису й даних",
           "version": "2.3",
           "metadata": {
@@ -281,7 +281,7 @@
             "effectiveDate": "2026-12-06",
             "effectiveDateDisplay": "6 грудня 2026 року",
             "version": "2.3",
-            "translationSourceHash": "73d6649d8fff616b226a28b0af1b8400326bf0088c677c44ec6850926db9a59b"
+            "translationSourceHash": "5783e35c879da48c115f0c66867bcff09d1f1b243a9a41f56e402b638295c421"
           }
         }
       }

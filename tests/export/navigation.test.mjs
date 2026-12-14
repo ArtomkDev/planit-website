@@ -17,6 +17,37 @@ test('web app buttons use the separate production application origin', async () 
   }
 });
 
+test('homepage pairs one official App Store and one Google Play badge in the hero, text store links elsewhere, and the Smart App Banner only on install pages', async () => {
+  const appStoreLink = /<a\b[^>]*href="https:\/\/apps\.apple\.com\/app\/id6844766017"[^>]*>((?:(?!<\/a>)[\s\S])*)<\/a>/g;
+  const playLink = /<a\b[^>]*href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.artomk\.planit"[^>]*>((?:(?!<\/a>)[\s\S])*)<\/a>/g;
+  for (const locale of locales) {
+    const home = await readRoute('/'+locale);
+    const header = home.match(/<header\b[\s\S]*?<\/header>/)?.[0];
+    const footer = home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0];
+    const hero = home.match(/<section id="top"[\s\S]*?<\/section>/)?.[0] ?? '';
+    const platforms = home.match(/<section id="platforms"[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.equal([...home.matchAll(/src="\/badges\/app-store-[^"]+"/g)].length, 1, `${locale}: one App Store badge per layout`);
+    assert.equal([...home.matchAll(/src="\/badges\/google-play-[^"]+"/g)].length, 1, `${locale}: one Google Play badge per layout`);
+    assert.match([...hero.matchAll(appStoreLink)][0]?.[1] ?? '', new RegExp(`src="/badges/app-store-${locale}-black\\.svg"`), `${locale}: hero App Store badge is the localized black artwork`);
+    assert.match([...hero.matchAll(playLink)][0]?.[1] ?? '', new RegExp(`src="/badges/google-play-${locale}\\.png"`), `${locale}: hero Google Play badge is the localized artwork`);
+    for (const [store, link] of [['App Store', appStoreLink], ['Google Play', playLink]]) {
+      for (const [name, html] of [['header', header], ['platforms', platforms], ['footer', footer]]) {
+        const links = [...(html ?? '').matchAll(link)];
+        assert.ok(links.length, `${locale} ${name} links to ${store}`);
+        for (const [anchor, content] of links) {
+          assert.ok(anchor.includes(store), `${locale} ${name} ${store} link has an accessible name`);
+          assert.doesNotMatch(content, /<img\b/, `${locale} ${name} ${store} link is text, not a second badge`);
+        }
+      }
+    }
+    assert.doesNotMatch(home, /In development|У розробці/);
+    assert.match(footer, /href="mailto:planit\.app\.support@gmail\.com"[^>]*>(?:(?!<\/a>)[\s\S])*planit\.app\.support@gmail\.com/);
+    assert.match(footer, new RegExp(`href="/${locale}/wiki/delete"`));
+    for (const route of ['/'+locale, `/${locale}/getting-started`]) assert.match(await readFile(`out${route}.html`, 'utf8'), /<meta name="apple-itunes-app" content="app-id=6844766017"\/>/, route);
+    for (const kind of kinds) assert.doesNotMatch(await readFile(`out/${locale}/wiki/${kind}.html`, 'utf8'), /apple-itunes-app/, `${locale}/${kind}`);
+  }
+});
+
 test('root export redirects visitors before displaying content, keeps crawlers on the selector and provides a no-JavaScript fallback', async () => {
   const html = await readFile('out/index.html', 'utf8');
   const head = html.match(/<head>[\s\S]*?<\/head>/)?.[0];

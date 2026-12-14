@@ -24,6 +24,10 @@
     "openApp": "Open Web App",
     "playStore": "Google Play",
     "playStoreDescription": "The Android™ app.",
+    "appStore": "App Store",
+    "appStoreDescription": "The iPhone app.",
+    "appStoreBadge": "Download on the App Store",
+    "googlePlayBadge": "Get it on Google Play",
     "language": "UK",
     "theme": "Toggle theme",
     "openMenu": "Open menu",
@@ -46,7 +50,6 @@
     "title2": "More plans.",
     "description": "PlanIt is a study planner that keeps your class schedule, tasks and materials together. Open a class and find what you need without searching through chats.",
     "ctaPrimary": "Try in your browser",
-    "ctaSecondary": "Google Play",
     "preview": {
       "breakLabel": "Break",
       "minutesLabel": "min",
@@ -158,7 +161,7 @@
       "off": "Off",
       "beforeMinutes": "{minutes} min before class",
       "minutes": "{count} min",
-      "reminderDemoHint": "On Android, reminders arrive before a class starts.",
+      "reminderDemoHint": "In the iPhone and Android apps, reminders arrive before a class starts.",
       "cardColor": "Card color",
       "cardPreview": "Subject card",
       "color": "Color",
@@ -261,7 +264,7 @@
       },
       "reminders": {
         "title": "A reminder before class",
-        "description": "On Android, get class reminders at the time you set for each subject, plus a daily summary. The web app has no reminders."
+        "description": "On iPhone and Android, get class reminders at the time you set for each subject, plus a daily summary. The web app has no reminders."
       },
       "materials": {
         "title": "Materials beside their class",
@@ -324,13 +327,13 @@
   },
   "Platforms": {
     "badge": "Platforms",
-    "title": "On Android and in the browser.",
+    "title": "On iPhone, Android and in the browser.",
     "items": {
       "ios": {
-        "title": "iOS",
-        "description": "We are preparing the iOS app. Use the web app on your iPhone or iPad in the meantime.",
-        "button": "In development",
-        "status": "In development"
+        "title": "iPhone",
+        "description": "On the App Store. Start without an account and turn on class reminders.",
+        "button": "App Store",
+        "status": "Supported"
       },
       "android": {
         "title": "Android™",
@@ -340,7 +343,7 @@
       },
       "web": {
         "title": "Web App",
-        "description": "Your classes, tasks and week view in a browser. Sign in to sync. Reminders and the widget are Android-only.",
+        "description": "Your classes, tasks and week view in a browser. Sign in to sync. The web app has no reminders or widget.",
         "button": "Open Web App",
         "status": "Online"
       }
@@ -355,7 +358,8 @@
     "product": "Product",
     "legal": "Legal",
     "status": "Available on Google Play",
-    "androidTrademarks": "Android and Google Play are trademarks of Google LLC.",
+    "appleTrademarks": "Apple, the Apple logo and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions. App Store is a service mark of Apple Inc.",
+    "androidTrademarks": "Android, Google Play and the Google Play logo are trademarks of Google LLC.",
     "androidAttribution": "The <source>Android robot</source> is reproduced or modified from work created and shared by Google and used according to terms described in the <license>Creative Commons 3.0 Attribution License</license>.",
     "cookieSettings": "Cookie preferences",
     "donateTitle": "Support PlanIt",
@@ -709,7 +713,7 @@
   "SEO": {
     "home": {
       "title": "PlanIt — Student Timetable & Planner | PlanItflow",
-      "description": "PlanIt on planitflow.com: class schedules, tasks and study materials for students. Try it in your browser without an account or download the Android app.",
+      "description": "PlanIt on planitflow.com: class schedules, tasks and study materials for students. Try it in your browser without an account or get the app for iPhone or Android.",
       "imageAlt": "PlanIt: class schedules, tasks and materials for Android and the web"
     },
     "privacy": {
@@ -731,13 +735,13 @@
   "FAQ": {
     "badge": "Before you get started",
     "title": "What to know about PlanIt.",
-    "support": "Still have questions? Get in touch",
+    "support": "Still have questions? Email {email}",
     "privacyLink": "Privacy policy",
     "deleteLink": "Account deletion",
     "items": {
       "price": {
         "question": "Is PlanIt free? Are there ads or a subscription?",
-        "answer": "PlanIt is free for now. The Android app shows non-personalized ads, and the web app has none right now. A subscription may come later, with no price or launch date yet; you’ll see all terms before subscribing."
+        "answer": "PlanIt is free for now. The Android app shows non-personalized ads; the iPhone app and the web app have none right now. A subscription may come later, with no price or launch date yet; you’ll see all terms before subscribing."
       },
       "account": {
         "question": "Do I need to create an account?",
@@ -749,15 +753,15 @@
       },
       "offline": {
         "question": "Can I use PlanIt without an internet connection?",
-        "answer": "On Android, yes: your schedule is stored on the device. You need internet to open the web app, sign in, sync and download cloud files. A file opens offline only if a copy is already on the device."
+        "answer": "In the iPhone and Android apps, yes: your schedule is stored on the device. You need internet to open the web app, sign in, sync and download cloud files. A file opens offline only if a copy is already on the device."
       },
       "ios": {
         "question": "Does PlanIt work on iPhone and iPad?",
-        "answer": "Yes, through the web app in your browser. The native app is on Google Play for Android. The iOS version is in progress, with no release date yet."
+        "answer": "On iPhone, yes: the app is on the App Store. There is no separate iPad app; on iPad, open the web app in your browser."
       },
       "reminders": {
         "question": "Where do reminders and the widget work?",
-        "answer": "Only in the Android app, and reminders need notification permission. The web app has no reminders and no widget."
+        "answer": "Reminders work in the iPhone and Android apps and need notification permission. The widget is Android-only. The web app has no reminders and no widget."
       },
       "sharing": {
         "question": "If the author changes the schedule, will my copy update?",
@@ -769,7 +773,7 @@
       },
       "demo": {
         "question": "Will changes from the website demos transfer to the app?",
-        "answer": "No. The demos are examples: “Save” works only inside the demo, and everything resets when you reload the page. Create your own schedule in the web app or the Android app."
+        "answer": "No. The demos are examples: “Save” works only inside the demo, and everything resets when you reload the page. Create your own schedule in the web app or in the iPhone or Android app."
       },
       "privacy": {
         "question": "Where is my data stored, and how can I delete it?",

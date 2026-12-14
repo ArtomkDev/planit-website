@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { APP_URL, PLAY_MARKET_URL } from "@/lib/site";
+import { APP_STORE_URL, APP_URL, PLAY_MARKET_URL } from "@/lib/site";
 import { isAnalyticsPage } from "@/lib/analytics-consent";
 import { parseCookiePreference } from "@/lib/cookie-preferences";
 import { createMarketingEvent, type MarketingEvent } from "@/lib/marketing-events";
@@ -15,6 +15,7 @@ export function MarketingAnalytics() {
     const seenDemos = new Set<string>();
     const appHref = new URL(APP_URL).href;
     const playHref = new URL(PLAY_MARKET_URL).href;
+    const appStoreHref = new URL(APP_STORE_URL).href;
     let logMarketingEvent: typeof import("@/lib/firebase").logMarketingEvent | undefined;
     let firebaseImport: Promise<typeof import("@/lib/firebase")> | undefined;
 
@@ -55,7 +56,7 @@ export function MarketingAnalytics() {
       const target = event.target;
       const link = target.closest<HTMLAnchorElement>("a[href]");
       if (event.type === "click" && link) {
-        const platform = link.href === appHref ? "web" : link.href === playHref ? "android" : null;
+        const platform = link.href === appHref ? "web" : link.href === playHref ? "android" : link.href === appStoreHref ? "ios" : null;
         if (platform) {
           const placement = link.closest("header") ? "header" : link.closest("footer") ? "footer" : link.closest("section[id]")?.id;
           record(createMarketingEvent("cta_click", { platform, placement: placement ?? "" }));

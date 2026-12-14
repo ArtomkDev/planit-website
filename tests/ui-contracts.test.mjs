@@ -27,6 +27,7 @@ test('website identity uses the production domain and rejects ambiguous configur
 
 test('marketing events only accept known categories and never accept user content or URLs', () => {
   assert.deepEqual(createMarketingEvent('cta_click', {platform:'web', placement:'top'}), {name:'cta_click', parameters:{platform:'web', placement:'top'}});
+  assert.ok(createMarketingEvent('cta_click', {platform:'ios', placement:'platforms'}));
   assert.ok(createMarketingEvent('demo_interaction', {feature:'tasks'}));
   assert.ok(createMarketingEvent('faq_open', {question:'price'}));
   for (const [name, parameters] of [['cta_click',{platform:'web',placement:'top',email:'private@example.test'}],['demo_interaction',{feature:'My private class'}],['faq_open',{question:'https://example.test/token'}],['constructor',{}],['unknown',{}]]) assert.equal(createMarketingEvent(name,parameters),null);

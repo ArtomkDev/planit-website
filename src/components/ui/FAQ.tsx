@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AccentRule } from "./AccentRule";
-import { SUPPORT_URL } from "@/lib/site";
+import { SUPPORT_EMAIL, SUPPORT_URL } from "@/lib/site";
 
 export const faqItems = ["price", "account", "start", "offline", "ios", "reminders", "sharing", "files", "demo", "privacy"] as const;
 
@@ -31,7 +31,7 @@ export async function FAQ() {
         ))}
       </div>
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1">
-        <a href={SUPPORT_URL} className="inline-flex min-h-11 items-center text-sm font-bold text-brand-strong underline decoration-site-border-strong underline-offset-4 transition-colors hover:decoration-current">{t("support")}</a>
+        <a href={SUPPORT_URL} className="inline-flex min-h-11 items-center text-sm font-bold text-brand-strong underline decoration-site-border-strong underline-offset-4 transition-colors [overflow-wrap:anywhere] hover:decoration-current">{t("support", { email: SUPPORT_EMAIL })}</a>
         <Link href={`/${locale}/wiki/privacy`} className="inline-flex min-h-11 items-center text-sm font-semibold text-site-muted underline decoration-site-border-strong underline-offset-4 transition-colors hover:text-site-text">{t("privacyLink")}</Link>
         <Link href={`/${locale}/wiki/delete`} className="inline-flex min-h-11 items-center text-sm font-semibold text-site-muted underline decoration-site-border-strong underline-offset-4 transition-colors hover:text-site-text">{t("deleteLink")}</Link>
       </div>

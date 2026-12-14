@@ -1,17 +1,17 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Browser, ArrowRight, Hourglass } from "@phosphor-icons/react";
+import { Browser, ArrowRight, DeviceMobile } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { staggerContainer } from "@/lib/framer-variants";
 import { BentoCard, ProximityBlock } from "@/components/ui/BentoCard";
 import { LessonCardAccent } from "@/components/ui/LessonCardAccent";
-import { AndroidRobotLogo, AppleBrandLogo } from "@/components/ui/BrandIcons";
+import { AndroidRobotLogo } from "@/components/ui/BrandIcons";
 import { AccentRule } from "@/components/ui/AccentRule";
 import accentStyles from "./LessonCardAccent.module.css";
 
-import { APP_URL, PLAY_MARKET_URL } from "@/lib/site";
+import { APP_STORE_URL, APP_URL, PLAY_MARKET_URL } from "@/lib/site";
 
 export function Platforms() {
   const t = useTranslations("Platforms");
@@ -23,7 +23,6 @@ export function Platforms() {
       description: t("items.android.description"),
       buttonText: t("items.android.button"),
       statusText: t("items.android.status"),
-      isDevelopment: false,
       href: PLAY_MARKET_URL,
       openInNewTab: true,
       icon: <AndroidRobotLogo className="w-8 h-8" />,
@@ -43,7 +42,6 @@ export function Platforms() {
       description: t("items.web.description"),
       buttonText: t("items.web.button"),
       statusText: t("items.web.status"),
-      isDevelopment: false,
       href: APP_URL,
       openInNewTab: false,
       icon: <Browser className="w-8 h-8" weight="duotone" aria-hidden="true" />,
@@ -63,20 +61,20 @@ export function Platforms() {
       description: t("items.ios.description"),
       buttonText: t("items.ios.button"),
       statusText: t("items.ios.status"),
-      isDevelopment: true,
-      href: null,
-      openInNewTab: false,
-      icon: <AppleBrandLogo className="w-8 h-8" />,
-      buttonIcon: <Hourglass className="w-6 h-6" weight="bold" aria-hidden="true" />,
+      href: APP_STORE_URL,
+      openInNewTab: true,
+      // Apple's logo is reserved for the official badge, so the card and its text link use a neutral icon.
+      icon: <DeviceMobile className="w-8 h-8" weight="duotone" aria-hidden="true" />,
+      buttonIcon: <DeviceMobile className="w-6 h-6" weight="bold" aria-hidden="true" />,
       spotlightColor: "rgba(161, 161, 170, 0.15)",
       colorPrimary: "rgba(161, 161, 170, 0.12)",
       colorSecondary: "rgba(212, 212, 216, 0.12)",
-      buttonBgColor: "",
-      buttonHoverColor: "",
-      buttonTextColor: "text-zinc-400 dark:text-zinc-500",
-      iconColor: "text-site-soft",
-      statusColor: "text-site-muted",
-      statusSurface: "border-zinc-300/50 bg-gradient-to-b from-zinc-100 to-zinc-200 dark:border-zinc-700/50 dark:from-zinc-800 dark:to-zinc-900",
+      buttonBgColor: "bg-site-text",
+      buttonHoverColor: "hover:ring-4 hover:ring-site-border-strong ring-offset-2 ring-offset-site-surface",
+      buttonTextColor: "text-site-bg",
+      iconColor: "text-site-text",
+      statusColor: "text-site-text",
+      statusSurface: "border-site-border-strong bg-site-surface-muted",
     },
   ];
 
@@ -138,33 +136,20 @@ export function Platforms() {
               className="mt-auto pointer-events-auto relative z-50 transform-gpu"
               style={{ transform: "translateZ(30px)" }}
             >
-              {item.isDevelopment ? (
-                <button
-                  type="button"
-                  disabled
-                  className="relative flex min-h-14 w-full cursor-not-allowed items-center justify-center rounded-[14px] border border-dashed border-site-border-strong bg-site-surface-muted/70 px-5 py-3.5 font-bold text-site-soft shadow-none"
-                >
-                  <span className="relative z-10 flex items-center justify-center gap-3 text-center">
-                    {item.buttonIcon}
-                    {item.buttonText}
-                  </span>
-                </button>
-              ) : (
-                <motion.a
-                  href={item.href ?? undefined}
-                  target={item.openInNewTab ? "_blank" : undefined}
-                  rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                  whileHover={reduceMotion ? undefined : { y: -3, scale: 1.02 }}
-                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-                  className={`group/btn relative flex min-h-14 w-full items-center justify-center rounded-[14px] px-5 py-3.5 font-bold shadow-xl transition-shadow duration-300 ease-out ${item.buttonBgColor} ${item.buttonTextColor} ${item.buttonHoverColor}`}
-                >
-                  <span className="absolute inset-0 rounded-[14px] bg-white/20 opacity-0 transition-opacity duration-300 group-hover/btn:opacity-100" />
-                  <span className="relative z-10 flex items-center justify-center gap-3 text-center">
-                    {item.buttonIcon}
-                    {item.buttonText}
-                  </span>
-                </motion.a>
-              )}
+              <motion.a
+                href={item.href}
+                target={item.openInNewTab ? "_blank" : undefined}
+                rel={item.openInNewTab ? "noopener noreferrer" : undefined}
+                whileHover={reduceMotion ? undefined : { y: -3, scale: 1.02 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                className={`group/btn relative flex min-h-14 w-full items-center justify-center rounded-[14px] px-5 py-3.5 font-bold shadow-xl transition-shadow duration-300 ease-out ${item.buttonBgColor} ${item.buttonTextColor} ${item.buttonHoverColor}`}
+              >
+                <span className="absolute inset-0 rounded-[14px] bg-white/20 opacity-0 transition-opacity duration-300 group-hover/btn:opacity-100" />
+                <span className="relative z-10 flex items-center justify-center gap-3 text-center">
+                  {item.buttonIcon}
+                  {item.buttonText}
+                </span>
+              </motion.a>
             </div>
           </BentoCard>
         ))}

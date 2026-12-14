@@ -2,30 +2,30 @@
   {
     "slug": "getting-started",
     "published": true,
-    "updatedAt": "2026-10-24",
+    "updatedAt": "2026-12-10",
     "locales": {
       "uk": {
         "title": "Як почати користуватися PlanIt",
         "description": "Створіть перший навчальний розклад у PlanIt: почніть у браузері без акаунта, отримайте копію за кодом або додайте заняття самостійно.",
         "heading": "Ваш перший розклад у PlanIt",
-        "intro": "Почніть із того, що вже маєте: коду розкладу від групи або власного списку занять. PlanIt доступний у браузері та для Android у Google Play.",
+        "intro": "Почніть із того, що вже маєте: коду розкладу від групи або власного списку занять. PlanIt працює в браузері, на iPhone через App Store і на Android через Google Play.",
         "sections": [
-          { "heading": "1. Відкрийте PlanIt", "paragraphs": ["У вебверсії або в Android-застосунку виберіть «Продовжити як гість», щоб почати без акаунта. Гостьові дані залишаються на вашому пристрої. Щоб синхронізувати пристрої, увійдіть в акаунт."] },
+          { "heading": "1. Відкрийте PlanIt", "paragraphs": ["У вебверсії або в застосунку для iPhone чи Android виберіть «Продовжити як гість», щоб почати без акаунта. Гостьові дані залишаються на вашому пристрої. Щоб синхронізувати пристрої, увійдіть в акаунт."] },
           { "heading": "2. Отримайте копію або створіть розклад", "paragraphs": ["Якщо у вашій групі вже користуються PlanIt, попросіть код або посилання на розклад. Ви отримаєте окрему копію: подальші зміни автора не оновлюють її автоматично.", "Якщо готової копії немає, створіть власний розклад, налаштуйте час занять і перерв та додайте предмети. Для різних тижнів можна налаштувати цикл."] },
           { "heading": "3. Зберіть потрібне біля заняття", "paragraphs": ["Додайте викладача, місце або посилання на онлайн-зустріч. Прив’яжіть завдання та навчальні матеріали, щоб не шукати їх у різних чатах."] },
-          { "heading": "4. Виберіть платформу", "paragraphs": ["Вебверсія працює у підтримуваному браузері, зокрема на iPhone та iPad. Застосунок зараз є лише для Android, і нагадування та віджет працюють тільки в ньому. Версія для iOS у розробці.", "Зараз PlanIt безкоштовний. В Android-застосунку є неперсоналізована реклама, а у вебверсії її зараз немає. Підписка може з’явитися пізніше, ціни й дати її запуску ще немає."] }
+          { "heading": "4. Виберіть платформу", "paragraphs": ["Вебверсія працює у підтримуваному браузері, зокрема на iPad. Застосунок для iPhone є в App Store, для Android — у Google Play. Нагадування про заняття працюють в обох застосунках, віджет — лише на Android.", "Зараз PlanIt безкоштовний. В Android-застосунку є неперсоналізована реклама, а в застосунку для iPhone і у вебверсії її зараз немає. Підписка може з’явитися пізніше, ціни й дати її запуску ще немає."] }
         ]
       },
       "en": {
         "title": "How to get started with PlanIt",
         "description": "Create your first study schedule in PlanIt: start in your browser without an account, receive a copy by code or add classes yourself.",
         "heading": "Your first schedule in PlanIt",
-        "intro": "Start with what you already have: a schedule code from your group or your own list of classes. PlanIt is available on the web and for Android on Google Play.",
+        "intro": "Start with what you already have: a schedule code from your group or your own list of classes. PlanIt works in the browser, on iPhone through the App Store and on Android through Google Play.",
         "sections": [
-          { "heading": "1. Open PlanIt", "paragraphs": ["Choose “Continue as guest” in the web app or the Android app to start without an account. Guest data stays on your device. Sign in to sync between devices."] },
+          { "heading": "1. Open PlanIt", "paragraphs": ["Choose “Continue as guest” in the web app or the iPhone or Android app to start without an account. Guest data stays on your device. Sign in to sync between devices."] },
           { "heading": "2. Get a copy or create a schedule", "paragraphs": ["If your group already uses PlanIt, ask for a schedule code or link. You get your own copy, so later changes by the author don’t reach it.", "If there is no copy to import, create your own schedule: set class and break times, then add subjects. If your weeks alternate, set up a week cycle."] },
           { "heading": "3. Keep what you need beside each class", "paragraphs": ["Add a teacher, location or online meeting link. Attach tasks and study materials so you can find them without searching through different chats."] },
-          { "heading": "4. Choose your platform", "paragraphs": ["The web app works in a supported browser, including on iPhone and iPad. The app itself is Android-only for now, and reminders and the home-screen widget work only there. The iOS app is in development.", "PlanIt is free for now. The Android app includes non-personalized ads, and the web app has none right now. A subscription may come later, with no price or launch date yet."] }
+          { "heading": "4. Choose your platform", "paragraphs": ["The web app works in a supported browser, including on iPad. The iPhone app is on the App Store and the Android app is on Google Play. Class reminders work in both apps; the home-screen widget is Android-only.", "PlanIt is free for now. The Android app includes non-personalized ads; the iPhone app and the web app have none right now. A subscription may come later, with no price or launch date yet."] }
         ]
       }
     }

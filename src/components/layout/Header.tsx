@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useTranslations, useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, BookOpen, CaretDown, Certificate, Cookie, FileText, Lifebuoy, List, RocketLaunch, ShieldCheck, Trash, X } from '@phosphor-icons/react';
+import { ArrowRight, BookOpen, CaretDown, Certificate, Cookie, DeviceMobile, FileText, Lifebuoy, List, RocketLaunch, ShieldCheck, Trash, X } from '@phosphor-icons/react';
 import { AndroidRobotLogo } from '@/components/ui/BrandIcons';
 import { Wordmark } from '@/components/ui/Wordmark';
 import { publishedPages } from '@/content/pages';
-import { APP_URL, PLAY_MARKET_URL, SUPPORT_URL, buildLocaleUrl } from '@/lib/site';
+import { APP_STORE_URL, APP_URL, PLAY_MARKET_URL, SUPPORT_URL, buildLocaleUrl } from '@/lib/site';
 
 interface HeaderProps {
   onLocaleChange?: () => void;
@@ -45,6 +45,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
     { id: 'product', label: t('productSection'), items: [
       ...productPageItems,
       { href: APP_URL, label: t('openApp'), description: t('openAppDescription'), icon: <RocketLaunch weight="bold" className="h-5 w-5" />, external: false },
+      { href: APP_STORE_URL, label: t('appStore'), description: t('appStoreDescription'), icon: <DeviceMobile weight="bold" className="h-5 w-5" />, external: true },
       { href: PLAY_MARKET_URL, label: t('playStore'), description: t('playStoreDescription'), icon: <AndroidRobotLogo className="h-5 w-5" />, external: true },
     ] },
     { id: 'documents', label: t('documentsSection'), items: [

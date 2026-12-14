@@ -5,11 +5,11 @@ import { ArrowRight } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
 import type { MouseEvent } from "react";
 import { FloatingSchedule } from "@/components/ui/FloatingSchedule";
-import { AndroidRobotLogo } from "@/components/ui/BrandIcons";
+import { StoreBadge } from "@/components/ui/StoreBadge";
 import { PixelDisplay } from "@/components/ui/PixelDisplay";
 import { AccentRule } from "@/components/ui/AccentRule";
 
-import { APP_URL, PLAY_MARKET_URL } from "@/lib/site";
+import { APP_URL } from "@/lib/site";
 
 export function Hero() {
   const t = useTranslations("Hero");
@@ -52,7 +52,7 @@ export function Hero() {
             {t("description")}
           </p>
 
-          <div className="mt-8 flex flex-col items-start justify-start gap-3 sm:flex-row sm:flex-wrap">
+          <div className="mt-8 flex flex-col items-start justify-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <motion.a
               href={APP_URL}
               whileHover={reduceMotion ? undefined : { y: -3, scale: 1.025 }}
@@ -63,18 +63,15 @@ export function Hero() {
               {t("ctaPrimary")}
               <ArrowRight size={19} weight="bold" aria-hidden="true" className="transition-transform motion-safe:group-hover:translate-x-0.5" />
             </motion.a>
-            <motion.a
-              href={PLAY_MARKET_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              whileHover={reduceMotion ? undefined : { y: -3, scale: 1.015 }}
-              whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 320, damping: 24 }}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-[14px] border border-site-border-strong bg-site-surface/78 px-6 py-3.5 font-bold text-site-text shadow-sm backdrop-blur-md transition-colors hover:border-brand/35 hover:bg-site-surface sm:w-auto"
-            >
-              <AndroidRobotLogo className="h-[19px] w-[19px]" />
-              {t("ctaSecondary")}
-            </motion.a>
+            {/* Both official badges share one height, as Apple and Google require, and stay close to the 52px
+                primary action: 48px, or less when the pair would not fit the row (6.36 covers the widest pair of
+                aspect ratios plus the 12px gap). Below sm the leftover width is shared evenly between the edges and
+                the gap; 12px keeps the quarter-height clear space both stores ask for. From sm the badges sit beside
+                the primary action at 46px; the container query is switched off there so the pair keeps its width. */}
+            <div className="@container flex w-full items-center justify-evenly gap-3 [--badge-h:min(3rem,calc((100cqw-0.75rem)/6.36))] sm:w-auto sm:[container-type:normal]">
+              <StoreBadge store="appStore" className="h-auto w-[calc(var(--badge-h)*var(--badge-ratio))] sm:h-[46px] sm:w-auto" />
+              <StoreBadge store="googlePlay" className="h-auto w-[calc(var(--badge-h)*var(--badge-ratio))] sm:h-[46px] sm:w-auto" />
+            </div>
           </div>
         </div>
 
