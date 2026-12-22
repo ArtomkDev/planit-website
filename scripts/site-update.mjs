@@ -91,6 +91,7 @@ export async function updateSite(options) {
     console.log('[site] Synchronizing legal documents into this website (source is read-only).');
     await runNode([path.join(root,'scripts/sync-legal-documents.mjs'),'--source',path.resolve(root,source)]);
   }
+  if (!options.skipBuild && !options.check) await npm('versions:sync');
   await runSteps(['lint','test',...(options.skipBuild?['typecheck']:['build']),'check:seo','check:export','test:export'],npm);
   if(options.check) { console.log('\n[site] All checks passed. Complete export ready in out/. No upload performed.'); return; }
   const manifest=JSON.parse(await readFile(path.join(root,'out/seo-manifest.json'),'utf8'));

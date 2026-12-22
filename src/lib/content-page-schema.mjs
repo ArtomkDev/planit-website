@@ -1,4 +1,4 @@
-export const reservedSlugs = ['uk','en','wiki','auth','privacy','cookies','terms','licenses','delete','api','admin'];
+export const reservedSlugs = ['uk','en','wiki','auth','download','orbit','characters','status','updates','privacy','cookies','terms','licenses','delete','api','admin'];
 
 export function validateContentPages(pages) {
   if (!Array.isArray(pages)) throw new Error('src/content/pages.json must be an array.');

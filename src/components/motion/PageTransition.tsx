@@ -17,7 +17,7 @@ export const PageTransition = ({ children }: PageTransitionProps) => {
     <AnimatePresence mode="wait">
       <motion.div
         key={transitionKey}
-        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+        initial={reduceMotion || pathname.endsWith("/download") || pathname.endsWith("/orbit") || pathname.endsWith("/status") || pathname.endsWith("/updates") ? false : { y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}

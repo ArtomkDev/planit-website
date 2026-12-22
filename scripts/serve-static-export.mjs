@@ -1,3 +1,4 @@
+import { readHistory, summarize } from "./lib/monitor.mjs";
 import { createReadStream } from "node:fs";
 import { access, readFile, stat } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -143,6 +144,15 @@ const server = createServer(async (request, response) => {
   }
 
   const { pathname, search } = new URL(request.url, "http://localhost");
+  if (pathname === "/api/status") {
+    const summary = await readHistory().then(rows => summarize(rows)).catch(() => null);
+    response.writeHead(summary ? 200 : 503, {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8",
+    });
+    response.end(request.method === "HEAD" ? undefined : JSON.stringify(summary));
+    return;
+  }
   const redirect = hosting.redirects.find(rule => rule.source === pathname.replace(/\/$/, ""));
   if (redirect) {
     response.writeHead(redirect.type, { Location: redirect.destination + search });
@@ -160,6 +170,7 @@ const server = createServer(async (request, response) => {
   sendFile(response, resolved.filePath, resolved.statusCode, request.method);
 });
 
-server.listen(port, () => {
-  console.log(`Static export preview: http://localhost:${port}`);
+const host = process.env.PREVIEW_HOST || "127.0.0.1";
+server.listen(port, host, () => {
+  console.log(`Static export preview: http://${host}:${port}`);
 });

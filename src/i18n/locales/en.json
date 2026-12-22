@@ -11,6 +11,11 @@
     "gettingStarted": "Getting started",
     "gettingStartedDescription": "Set up your schedule in a few steps.",
     "documentsSection": "Documents",
+    "status": "PlanIt status",
+    "faq": "FAQ",
+    "refunds": "Paddle Refund Policy",
+    "faqDescription": "Pricing, accounts, reminders and schedule sharing.",
+    "statusDescription": "Check your connection and app versions.",
     "supportSection": "Support",
     "source": "Google Play",
     "cookies": "Cookie Rules",
@@ -24,15 +29,82 @@
     "licensesDescription": "Open-source licenses.",
     "supportDescription": "Help by email.",
     "openApp": "Open Web App",
-    "playStore": "Google Play",
-    "playStoreDescription": "The Android™ app.",
+    "download": "Download",
+    "downloadDescription": "Get the iOS or Android app.",
     "language": "UK",
     "theme": "Toggle theme",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "globalNavigation": "Main navigation",
     "switchLanguage": "Перемкнути на українську",
-    "skipContent": "Skip to content"
+    "skipContent": "Skip to content",
+    "characters": "Plum and Blym",
+    "charactersDescription": "Meet the mapmaking cat and Mr. Star.",
+    "orbit": "PlanIt Orbit",
+    "orbitDescription": "Subscription features and pricing.",
+    "updates": "Release history",
+    "updatesDescription": "What’s new in PlanIt for iOS and Android."
+  },
+  "Status": {
+    "description": "Check whether the PlanIt website and web app respond from your device. See the mobile app versions listed on the App Store and Google Play.",
+    "scope": "Every 5 minutes, this computer checks whether PlanIt services respond.",
+    "website": "Website",
+    "checking": "Checking…",
+    "reachable": "Responding",
+    "unknown": "Unconfirmed",
+    "retry": "Check again",
+    "checked": "Checked at {time}",
+    "advice": "Check your internet connection and try again.",
+    "noScript": "Enable JavaScript to see service status and check your connection.",
+    "releases": "Mobile app versions",
+    "verified": "Ukrainian store listings as of {date}.",
+    "help": "Having trouble signing in or syncing your schedule?",
+    "limits": "For file storage, we only check that the service responds. We don’t test file transfers, sign-in or syncing between devices.",
+    "device": "Connection from this device",
+    "services": "Service availability",
+    "names": {
+      "website": "Website",
+      "web": "Web app",
+      "auth": "Sign-in settings",
+      "schedules": "Schedule lookup by code",
+      "storage": "File storage"
+    },
+    "states": {
+      "up": "Available",
+      "retrying": "Awaiting recheck",
+      "down": "Failing",
+      "unknown": "Unknown"
+    },
+    "latency": "{ms} ms",
+    "samples": "{passed} of {total} checks passed in the past 24 hours",
+    "refresh": "Refresh results",
+    "unavailable": "Monitoring data is unavailable. Try refreshing the results later.",
+    "stale": "These results are out of date. Current service status is unknown.",
+    "offline": "No services responded. Check your internet connection.",
+    "incidents": "Recent incidents",
+    "history": "Up to 10 incidents from the past 30 days. Records start on {time}.",
+    "threshold": "An incident is recorded after two consecutive failed checks.",
+    "clear": "No incidents recorded during these checks.",
+    "began": "First failure at {time}",
+    "recovered": "Recovered at {time}",
+    "lastFailure": "Last failed check at {time}",
+    "ongoing": "Ongoing",
+    "publicScope": "Check whether your device can reach the PlanIt website and web app."
+  },
+  "Updates": {
+    "description": "See release dates and highlights for PlanIt on iOS and Android, with links to the App Store and Google Play.",
+    "intro": "PlanIt releases for iOS and Android since November 2026.",
+    "more": "See the store listing for details about this version.",
+    "notes": {
+      "ios_0_2_9": {
+        "title": "Your schedule on iPhone",
+        "body": "In this version you can add classes and tasks, set reminders and share your schedule with classmates."
+      },
+      "android_0_2_5": {
+        "title": "Sharing a schedule",
+        "body": "You can now send a link or a code to share your schedule. We also updated the shared schedule view and fixed bugs."
+      }
+    }
   },
   "SectionNavigation": {
     "label": "Homepage sections",
@@ -43,12 +115,12 @@
     "start": "Get started"
   },
   "Hero": {
-    "badge": "PlanIt · for students and school learners",
+    "badge": "For school and university",
     "title1": "Less chaos.",
     "title2": "More plans.",
-    "description": "PlanIt is a study planner that keeps your class schedule, tasks and materials together. Open a class and find what you need without searching through chats.",
+    "description": "Keep your class schedule, tasks, notes and meeting links together in PlanIt.",
     "ctaPrimary": "Try in your browser",
-    "ctaSecondary": "Google Play",
+    "ctaSecondary": "Download",
     "preview": {
       "eyebrow": "Today",
       "title": "Daily Schedule",
@@ -104,8 +176,8 @@
   },
   "Features": {
     "badge": "PlanIt features",
-    "title": "Set it up your way.",
-    "description": "Create your schedule or get a copy with a code. The demos below work like the real app.",
+    "title": "Try setting up a schedule.",
+    "description": "Change a class time, add a task or pick a subject color. Changes in these demos won’t affect your own schedule.",
     "openApp": "Open the full web app",
     "lesson": {
       "label": "Classes",
@@ -117,7 +189,7 @@
       "label": "Appearance",
       "title": "Recognize subjects at a glance.",
       "description": "Colors, gradients and icons for each subject.",
-      "hint": "Pick a color or an icon to change the card."
+      "hint": "Pick a color or icon to see it on the class card."
     },
     "tasks": {
       "label": "Tasks",
@@ -182,7 +254,7 @@
       "off": "Off",
       "beforeMinutes": "{minutes} min before class",
       "minutes": "{count} min",
-      "reminderDemoHint": "On Android, reminders arrive before a class starts.",
+      "reminderDemoHint": "Allow notifications on Android or iPhone to get reminders.",
       "cardColor": "Card color",
       "cardPreview": "Subject card",
       "appearanceHint": "Choose a color or gradient for this subject’s cards.",
@@ -272,11 +344,11 @@
       },
       "exports": {
         "title": "A file to print or edit",
-        "description": "PDF to print, Word to edit, plus Excel, CSV and plain text."
+        "description": "Print your schedule or save it as a spreadsheet to edit later."
       },
       "reminders": {
         "title": "Reminders at the right time",
-        "description": "On Android, PlanIt reminds you before class, at the time you set for each subject. The web app has no reminders."
+        "description": "Get a reminder before class on Android or iPhone. Reminders aren’t available in the web app."
       },
       "materials": {
         "title": "Materials beside their class",
@@ -304,11 +376,11 @@
       },
       "exports": {
         "label": "Export formats",
-        "caption": "Document, spreadsheet, or text"
+        "caption": "Share with classmates who don’t use PlanIt"
       },
       "reminders": {
         "label": "Reminder → class starts",
-        "caption": "30 minutes before class"
+        "caption": "Time to head to class"
       },
       "materials": {
         "file": "Class notes.pdf",
@@ -325,39 +397,47 @@
       }
     }
   },
+  "Download": {
+    "scan": "Scan with your phone’s camera to open the app store.",
+    "codeAlt": "QR code to download PlanIt on your phone",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "copyError": "Couldn’t copy the link. Select the address to copy it manually.",
+    "title": "Download PlanIt",
+    "description": "Get PlanIt from the App Store or Google Play, or open the web app to check your class schedule and tasks in a browser."
+  },
   "Platforms": {
     "badge": "Platforms",
-    "title": "Choose what works for you.",
+    "title": "PlanIt on your phone and in your browser",
     "items": {
       "ios": {
         "title": "iOS",
-        "description": "We are preparing the iOS app. Use the web app on your iPhone or iPad in the meantime.",
-        "button": "In development",
-        "status": "In development"
+        "description": "Add tasks on your iPhone and get reminders before class.",
+        "button": "App Store",
+        "status": "For iPhone"
       },
       "android": {
         "title": "Android™",
-        "description": "On Google Play. Start without an account, add a home-screen widget and turn on class reminders.",
+        "description": "Check your schedule offline. The home screen widget shows your next class.",
         "button": "Google Play",
-        "status": "Supported"
+        "status": "Widget"
       },
       "web": {
         "title": "Web App",
-        "description": "Your classes and tasks in any browser. Sign in to sync. Reminders and the widget are Android-only.",
+        "description": "Open your schedule on a computer. Sign in to see your changes on your phone too.",
         "button": "Open Web App",
-        "status": "Online"
+        "status": "No install"
       }
     }
   },
   "CTA": {
     "title": "Set up your schedule in a few minutes.",
-    "description": "Create a schedule or get a copy with a code. Free for now, and no account needed to start.",
+    "description": "Create a schedule or get a copy with a code. Start for free without an account.",
     "button": "Try in your browser"
   },
   "Footer": {
     "product": "Product",
     "legal": "Legal",
-    "status": "Available on Google Play",
     "androidTrademarks": "Android and Google Play are trademarks of Google LLC.",
     "androidAttribution": "The <source>Android robot</source> is reproduced or modified from work created and shared by Google and used according to terms described in the <license>Creative Commons 3.0 Attribution License</license>.",
     "cookieSettings": "Cookie preferences",
@@ -388,6 +468,7 @@
   "CookieConsent": {
     "title": "Cookies and analytics",
     "description": "Necessary browser storage keeps PlanIt working. Optional Firebase Analytics helps us improve PlanIt and turns on only with your consent.",
+    "details": "Cookie details",
     "necessaryTitle": "Necessary",
     "necessaryDescription": "Security and preferences",
     "necessaryBadge": "Always on",
@@ -604,15 +685,161 @@
       "description": "How to delete your PlanIt account and data: use the in-app flow, send a verified email request to support, or clear guest data on your devices."
     }
   },
+  "Characters": {
+    "title": "Plum and Blym — meet the characters of PlanIt",
+    "description": "How a cat who draws maps met the smallest star in the Clock constellation, and how Blym came to be known as Mr. Star.",
+    "eyebrow": "The characters of PlanIt",
+    "intro": "Plum picks the destination. Blym knows when to jump. And the back of a weekly plan makes a fine map of the night sky.",
+    "link": "How they met",
+    "flightAlt": "Plum sails along on a paper plane, reaching a paw out to Blym.",
+    "plum": {
+      "name": "Plum",
+      "role": "Explorer and mapmaker",
+      "alt": "Plum draws a route between stars in pencil on a folded map.",
+      "origin": "One night, Plum turned over his weekly plan and drew two stars he could see from his window. He joined them with a pencil line, flew the route and put a check mark beside it. That was the first page of his atlas.",
+      "habit": "Plum likes to try things first and read the instructions later. He folded that very first map into a paper plane. Now he draws every map twice. One for the atlas, one to fly."
+    },
+    "blym": {
+      "name": "Blym",
+      "role": "Mr. Star",
+      "alt": "Blym tilts to the beat beside a clock face made of stars, surrounded by musical notes.",
+      "origin": "Blym is the smallest star in the Clock constellation. All the stars there blinked in time. Blym could do it too, until he got nervous. Then he’d flash twice instead of once.",
+      "habit": "While the other stars slept, he’d practice to the tick of a clock. Then he discovered music. Now he keeps time with his top point and always comes in one note early on his favorite chorus."
+    },
+    "story": {
+      "title": "How Blym earned his title",
+      "alt": "Plum holds a pink planet by its ring and looks up at Blym, who’s glowing with joy.",
+      "miss": "One day Plum flew past the Clock, racing after a planet with a ring. He reached out a paw and… missed. Just a whisker short.",
+      "jump": "Blym held his breath. Blink, blink! At the first flash, Plum crouched. At the second, he sprang up and caught the ring.",
+      "quote": "“Thank you, Mr. Star!”",
+      "third": "The moment Plum called out, Blym flashed a third time. Pure joy. That had never happened before.",
+      "joke": "Blym takes the “Mr.” part very seriously. Whenever Plum uses his full title, he holds perfectly still and gives a dignified little bow. Then the third flash gives him away."
+    },
+    "night": {
+      "title": "One missing check mark",
+      "alt": "Blym sleeps on a page of the atlas while Plum reads aloud.",
+      "signals": "Now Plum waits for two flashes before every leap. The first means “Get ready.” The second means “Jump!” Once he lands, he always looks back for the third.",
+      "wish": "Blym asked Plum to add one last journey to the atlas. From the first star of the evening all the way to the moment Plum falls asleep. Just once, he’d like to stay awake longer than Plum.",
+      "end": "Plum makes it to “evening.” Blym fell asleep at “first.”",
+      "orbit": "Plum and Blym in PlanIt Orbit"
+    }
+  },
+  "Orbit": {
+    "title": "PlanIt Orbit — subscription features and pricing",
+    "description": "Compare free PlanIt with Orbit. Save unlimited weekly plans, store up to 500 MB in the cloud and try Orbit for 7 days without a card.",
+    "intro": "Rework your week, prepare for exams and keep more study materials in the cloud.",
+    "price": "USD 1.99",
+    "period": "a month, tax included",
+    "renewal": "Paid subscriptions renew monthly until you cancel.",
+    "trial": "Try it for 7 days. No card, no automatic charge.",
+    "availability": "You can start a trial or subscribe only on the web. Neither option is available in the iOS or Android app yet.",
+    "open": "Open Orbit in the web app",
+    "compareLink": "Compare plans",
+    "features": "What you get with Orbit",
+    "week": {
+      "title": "Weekly planning",
+      "body": "When a class moves, find new time for your tasks. See what fits before each deadline and undo the last change to your plan."
+    },
+    "focus": {
+      "title": "Study time",
+      "body": "Start the timer from a study block. See how you spend your study time in detailed reports."
+    },
+    "cloud": {
+      "title": "Room for your notes",
+      "body": "Orbit gives you ten times the space for notes, slides and photos. Open them on any device signed in to your account."
+    },
+    "comparison": "Compare plans",
+    "feature": "Feature",
+    "free": "Free",
+    "basics": "Schedules and tasks",
+    "plans": "Saved weekly plans",
+    "one": "1 per 7 days",
+    "unlimited": "Unlimited",
+    "storage": "Cloud storage",
+    "small": "50 MB",
+    "large": "500 MB",
+    "file": "Maximum file size",
+    "replan": "Automatic rescheduling",
+    "tools": "Recurring tasks, tags, templates and bulk edits",
+    "timer": "Focus timer",
+    "themes": "Extra themes and custom colors",
+    "yes": "Included",
+    "no": "Not included",
+    "billing": "Plans, trial and billing",
+    "questions": {
+      "trial": {
+        "question": "Do I need to cancel the trial?",
+        "answer": "No. Sign in to your verified PlanIt account on the web to start your 7 days without a card. The trial is available once per account and ends without a charge."
+      },
+      "payment": {
+        "question": "When will I be charged?",
+        "answer": "As soon as you confirm the purchase. You can subscribe before, during or after your trial. If you pay early, any unused trial days won’t extend your first paid month."
+      },
+      "methods": {
+        "question": "How do I pay for Orbit or change my card?",
+        "answer": "Open Orbit in the web app. Paddle, the seller, shows your payment options and the total including tax before you confirm. Availability depends on your country. To change your card or view receipts, open the Paddle portal from Orbit or your subscription email."
+      },
+      "cancel": {
+        "question": "How do I cancel my subscription?",
+        "answer": "Open the Paddle portal from Orbit and cancel renewal before your next payment. You’ll keep access through the paid period. Removing a card, uninstalling the app or deleting your account won’t cancel your subscription."
+      },
+      "refund": {
+        "question": "Will I get a refund if I cancel?",
+        "answer": "Cancellation doesn’t trigger a refund. Request a full refund from Orbit on the web. Verified requests submitted within 15 days of the latest payment, including a renewal, go directly to Paddle. Later requests and payments that can’t be verified require manual review. Paddle decides whether to grant a refund. A full refund ends access for that period. Cancel renewal separately."
+      },
+      "files": {
+        "question": "What happens to my files and plans when Orbit ends?",
+        "answer": "You’ll keep access to your files, schedules, tasks and saved plans. New uploads must fit within the free 50 MB allowance. If you need more room, free up space or renew Orbit."
+      },
+      "planning": {
+        "question": "When can I save another weekly plan?",
+        "answer": "You can save one weekly plan every seven days for free. Previews don’t count. When you sign in, the limit applies across devices and you need an internet connection to save. Guests can save one local plan per device every seven days. Orbit has no limit on weekly plans."
+      },
+      "ai": {
+        "question": "How do AI limits work?",
+        "answer": "AI features require separate consent and are available to people aged 18 and over. The assistant requires a verified account. Its 24-hour window starts with the first completed response. Cloud scans count separately from the first submission, with limits for both your account and device. Guests get 3 attempts per device every 24 hours. Service errors don’t use an attempt."
+      },
+      "style": {
+        "question": "Will I keep my theme when Orbit ends?",
+        "answer": "Your theme, icon and background photo stay in place. If you change them, you’ll need Orbit to select a paid option again."
+      }
+    },
+    "support": "Contact Paddle support",
+    "fileSize": "20 MB",
+    "weekly": "Weekly summary and focus history",
+    "assistant": "AI assistant responses per 24 hours · 18+",
+    "freeAI": "3",
+    "orbitAI": "25",
+    "drafts": "Drafts per request",
+    "five": "5",
+    "scans": "Cloud schedule scans per 24 hours · 18+",
+    "freeScans": "10",
+    "orbitScans": "20",
+    "offsets": "Reminders per task on iOS and Android",
+    "single": "1",
+    "forecast": "Deadline forecasts and undoing plan changes",
+    "exam": "Exam preparation plan",
+    "blockTimer": "Start the timer from a study block",
+    "reports": "Detailed study reports",
+    "update": "Compare schedules before importing",
+    "icons": "App icons",
+    "freeIcons": "32",
+    "orbitIcons": "56",
+    "pictures": "Class card pictures",
+    "freePictures": "10",
+    "orbitPictures": "13",
+    "ads": "No banner ads on iOS and Android"
+  },
   "FAQ": {
+    "orbitLink": "What’s included in PlanIt Orbit",
     "badge": "Before you get started",
     "title": "What to know about PlanIt.",
-    "support": "Still have questions? Get in touch",
+    "support": "Contact support",
     "privacyLink": "Privacy policy",
     "items": {
       "price": {
         "question": "Is PlanIt free? Are there ads or a subscription?",
-        "answer": "PlanIt is free for now. Ads are planned on all platforms, and a subscription may come later — you'll see its price, features and terms before you subscribe."
+        "answer": "Yes. The free plan includes one weekly plan every seven days, 50 MB of cloud storage, a focus timer and a weekly summary. The mobile apps may show ads. PlanIt Orbit includes unlimited weekly planning and 500 MB of cloud storage for USD 1.99 a month. You can start a trial or subscribe only on the web. These options aren’t available in the iOS or Android app yet. The 7-day trial needs no card and ends without a charge. A paid subscription starts when you confirm payment and renews monthly until you cancel. Availability varies by country. Paddle shows the final price including any taxes before you pay."
       },
       "account": {
         "question": "Do I need to create an account?",
@@ -620,7 +847,7 @@
       },
       "start": {
         "question": "How do I start if my group already has a schedule?",
-        "answer": "If someone already made it in PlanIt, ask them for a code or link and import a copy. Otherwise create your own: set class times, breaks and the week cycle, then add subjects. Optional fields can wait."
+        "answer": "Ask a classmate for a PlanIt code or link and import a copy. If nobody has created a schedule in PlanIt yet, set your class and break times, then add subjects."
       },
       "offline": {
         "question": "Can I use PlanIt without an internet connection?",
@@ -628,27 +855,27 @@
       },
       "ios": {
         "question": "Does PlanIt work on iPhone and iPad?",
-        "answer": "Yes, through the web app in your browser. The native app is on Google Play for Android. The iOS version is in progress, with no release date yet."
+        "answer": "Yes. Download the iPhone app from the App Store. You can also use the web app on an iPhone or iPad."
       },
       "reminders": {
         "question": "Where do reminders and the widget work?",
-        "answer": "Only in the Android app, and reminders need notification permission. The web app has no reminders and no widget."
+        "answer": "Reminders work on Android and iOS when you allow notifications. The widget is available on Android. The web app has neither reminders nor a widget."
       },
       "sharing": {
         "question": "If the author changes the schedule, will my copy update?",
         "answer": "No. You get your own copy. After changes, the author can share a new one. Tasks and cloud attachments are not shared."
       },
       "files": {
-        "question": "Can I attach PDFs and photos, or import a schedule from a file?",
-        "answer": "Yes, you can attach photos, PDFs, other files and links to classes and tasks. Files stay on the device, or go to the cloud if you sign in. PlanIt doesn't read a schedule from a PDF or photo: enter it yourself or import a copy with a code. You can export a schedule to PDF, Word, Excel, CSV or text."
+        "question": "Which files can I attach? Can I import a schedule from a photo?",
+        "answer": "Attach photos, PDFs, other files and links to classes and tasks. On the web, people aged 18 and over can give separate consent to use AI to read a schedule from a photo or PDF. Check the classes before saving. Enter classes manually or import a copy with a code. You can export a schedule as PDF, Word, Excel, CSV or plain text."
       },
       "demo": {
-        "question": "Will changes from the website demos transfer to the app?",
-        "answer": "No. The demos are examples: “Save” works only inside the demo, and everything resets when you reload the page. Your own schedule lives in the web app."
+        "question": "Will the website demos change my schedule?",
+        "answer": "No. The demos reset when you reload the page. Create your own schedule in the web app or on your phone."
       },
       "privacy": {
         "question": "Where is my data stored, and how can I delete it?",
-        "answer": "Guest schedules are stored on the device and are lost if you clear its storage or remove the app. After you sign in, data syncs through Firebase. Technical services, ads and analytics have their own data terms. The privacy policy and account deletion steps are in Documents."
+        "answer": "Guest schedules stay on your device. Clearing its storage or uninstalling the app removes them. After you sign in, your schedules sync through the cloud. Follow the instructions below to delete your account and cloud data."
       }
     }
   }

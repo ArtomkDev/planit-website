@@ -5,10 +5,10 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useTranslations, useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, BookOpen, CaretDown, Certificate, Cookie, FileText, Lifebuoy, List, RocketLaunch, ShieldCheck, Trash, X } from '@phosphor-icons/react';
-import { AndroidRobotLogo } from '@/components/ui/BrandIcons';
+import { ArrowRight, BookOpen, CaretDown, Certificate, ClockCounterClockwise, Cookie, DownloadSimple, FileText, Lifebuoy, List, PawPrint, Pulse, Question, RocketLaunch, ShieldCheck, Trash, X } from '@phosphor-icons/react';
+import { OrbitBrandLogo } from '@/components/ui/BrandIcons';
 import { Wordmark } from '@/components/ui/Wordmark';
-import { APP_URL, PLAY_MARKET_URL, SUPPORT_URL, buildLocaleUrl } from '@/lib/site';
+import { APP_URL, SUPPORT_URL, buildLocaleUrl } from '@/lib/site';
 
 interface HeaderProps {
   onLocaleChange?: () => void;
@@ -33,11 +33,14 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
   const section = menu.pathname === pathname ? menu.section : '';
   const mobileOpen = menu.pathname === pathname && menu.mobile;
   const targetLocale = locale === 'en' ? 'uk' : 'en';
-  const sections: { id: string; label: string; items: { href: string; label: string; description: string; icon: ReactNode; external?: boolean }[] }[] = [
+  const sections: { id: string; label: string; items: { href: string; label: string; description: string; icon: ReactNode }[] }[] = [
     { id: 'product', label: t('productSection'), items: [
       { href: `/${locale}/getting-started`, label: t('gettingStarted'), description: t('gettingStartedDescription'), icon: <BookOpen weight="bold" className="h-5 w-5" /> },
-      { href: APP_URL, label: t('openApp'), description: t('openAppDescription'), icon: <RocketLaunch weight="bold" className="h-5 w-5" />, external: false },
-      { href: PLAY_MARKET_URL, label: t('playStore'), description: t('playStoreDescription'), icon: <AndroidRobotLogo className="h-5 w-5" />, external: true },
+      { href: APP_URL, label: t('openApp'), description: t('openAppDescription'), icon: <RocketLaunch weight="bold" className="h-5 w-5" /> },
+      { href: `/${locale}/download`, label: t('download'), description: t('downloadDescription'), icon: <DownloadSimple weight="bold" className="h-5 w-5" /> },
+      { href: `/${locale}/orbit`, label: t('orbit'), description: t('orbitDescription'), icon: <OrbitBrandLogo className="h-6 w-6" /> },
+      { href: `/${locale}/characters`, label: t('characters'), description: t('charactersDescription'), icon: <PawPrint weight="bold" className="h-5 w-5" /> },
+      { href: `/${locale}/updates`, label: t('updates'), description: t('updatesDescription'), icon: <ClockCounterClockwise weight="bold" className="h-5 w-5" /> },
     ] },
     { id: 'documents', label: t('documentsSection'), items: [
       { href: `/${locale}/wiki/terms`, label: t('terms'), description: t('termsDescription'), icon: <FileText weight="bold" className="h-5 w-5" /> },
@@ -46,6 +49,8 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
       { href: `/${locale}/wiki/licenses`, label: t('licenses'), description: t('licensesDescription'), icon: <Certificate weight="bold" className="h-5 w-5" /> },
     ] },
     { id: 'support', label: t('supportSection'), items: [
+      { href: `/${locale}#faq`, label: t('faq'), description: t('faqDescription'), icon: <Question weight="bold" className="h-5 w-5" /> },
+      { href: `/${locale}/status`, label: t('status'), description: t('statusDescription'), icon: <Pulse weight="bold" className="h-5 w-5" /> },
       { href: `/${locale}/wiki/delete`, label: t('delete'), description: t('deleteDescription'), icon: <Trash weight="bold" className="h-5 w-5" /> },
       { href: SUPPORT_URL, label: t('support'), description: t('supportDescription'), icon: <Lifebuoy weight="bold" className="h-5 w-5" /> },
     ] },
@@ -87,7 +92,6 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
   function links(items: (typeof sections)[number]['items']) {
     return items.map(item => (
       <HeaderLink key={item.href} documentNavigation={documentNavigation} href={item.href}
-        target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined}
         aria-current={pathname === item.href ? 'page' : undefined} onClick={closeMenu}
         className="flex min-h-11 gap-3 rounded-md p-3 text-left transition-colors hover:bg-site-surface-muted aria-[current=page]:bg-site-surface-muted">
         <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-site-text text-site-bg">{item.icon}</span>
@@ -98,7 +102,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
   }
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-50 w-full border-b border-site-border/70 bg-site-bg/95 backdrop-blur-2xl"
+    <header ref={headerRef} className={`sticky top-0 w-full border-b border-site-border/70 bg-site-bg/95 backdrop-blur-2xl ${mobileOpen || section ? "z-[70]" : "z-50"}`}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) closeMenu(); }}>
       <a href="#main-content" className="skip-link">{t('skipContent')}</a>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
@@ -115,7 +119,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
                   {group.label}<CaretDown aria-hidden="true" weight="bold" className={`h-3.5 w-3.5 ${open ? 'rotate-180' : ''}`} />
                 </button>
                 <div id={`header-${group.id}`} hidden={!open} className="absolute left-0 top-full w-[22rem] pt-3">
-                  <div className="rounded-lg border border-site-border bg-site-surface p-2 shadow-[0_24px_70px_-32px_var(--site-surface-shadow)]">{links(group.items)}</div>
+                  <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-lg border border-site-border bg-site-surface p-2 shadow-[0_24px_70px_-32px_var(--site-surface-shadow)]">{links(group.items)}</div>
                 </div>
               </div>;
             })}

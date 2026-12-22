@@ -8,6 +8,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 Read `DESIGN.md` before changing UI, navigation, or interactions. Reuse its implemented components and tokens, run the relevant review checklist, and document deliberate exceptions in that guide. Do not restore the homepage “Можливості” shortcut in the global header.
 
+## Plum and Blym artwork
+
+Before drawing, editing or animating Plum (Плюм) or Blym (Блим, Містер Зірочка), review all drawing rules in [Плюм і Блим · Довідник](https://www.figma.com/design/NXpk4jTf5PvCHKg7Z1pDqa/Untitled?node-id=70-2793). Use the [Figma components](https://www.figma.com/design/NXpk4jTf5PvCHKg7Z1pDqa/Untitled?node-id=70-6402) as models. Frame 04 is historical. If Figma is unavailable, consult the PlanIt app repository’s `docs/characters/README.md` and both SVG sheets. Before delivery, compare the rendered artwork at narrow and wide widths against the references, including facial details, proportions, colours, limb connections and layer order. Check animation extremes, contacts and the loop seam. Correct mismatches and report what you verified.
+
 ## Website copy and localization
 
 This is the website about the PlanIt app, not the app. It speaks to a visitor deciding whether to try PlanIt, so it may sell, but plainly and honestly.

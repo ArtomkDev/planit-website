@@ -37,6 +37,8 @@ export const localeRedirectScript = `
     }
   }
 
-  window.location.replace("/" + (locale || "uk") + window.location.search + window.location.hash);
+  var matchPath = /^([/](?:download|orbit|characters|status|updates))[/]?$/.exec(window.location.pathname);
+  var path = matchPath ? matchPath[1] : "";
+  window.location.replace("/" + (locale || "uk") + path + window.location.search + window.location.hash);
 })();
 `;

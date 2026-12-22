@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { publishedPages } from "@/content/pages";
 import { breadcrumbJsonLd, createPageMetadata, webPageJsonLd } from "@/lib/seo";
 import { APP_URL } from "@/lib/site";
@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ContentPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
+  const nav = await getTranslations("Navigation");
   const { page, text } = getPage(locale, slug);
   const path = `/${slug}`;
   const schema = webPageJsonLd({ locale, path, name: text.title, description: text.description, dateModified: page.updatedAt });
@@ -42,7 +43,10 @@ export default async function ContentPage({ params }: { params: Promise<{ locale
           {section.paragraphs.map((paragraph, paragraphIndex) => <p key={paragraphIndex} className="mt-4 leading-8 text-site-muted">{paragraph}</p>)}
         </section>
       ))}
-      <a href={APP_URL} className="mt-10 inline-flex min-h-12 items-center justify-center rounded-xl bg-site-text px-6 py-3 font-bold text-site-bg">{locale === "uk" ? "Відкрити PlanIt у браузері" : "Open PlanIt in your browser"}</a>
+      <div className="mt-10 flex flex-wrap gap-3">
+        <a href={APP_URL} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-site-text px-6 py-3 font-bold text-site-bg hover:opacity-85">{nav("openApp")}</a>
+        <Link href={`/${locale}/download`} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-site-border-strong bg-site-surface px-6 py-3 font-bold hover:border-brand-strong">{nav("download")}</Link>
+      </div>
     </article>
   );
 }

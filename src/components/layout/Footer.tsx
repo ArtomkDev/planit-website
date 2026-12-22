@@ -3,22 +3,58 @@
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
-import { AndroidRobotLogo } from "@/components/ui/BrandIcons";
+import { AndroidRobotLogo, AppleBrandLogo } from "@/components/ui/BrandIcons";
 import { Wordmark } from "@/components/ui/Wordmark";
 import { useState, useRef } from "react";
 
-import { PLAY_MARKET_URL } from "@/lib/site";
+import { APP_STORE_URL, PLAY_MARKET_URL, SUPPORT_URL } from "@/lib/site";
 
 export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; title: string }[] }) => {
   const tNav = useTranslations("Navigation");
   const tFooter = useTranslations("Footer");
+  const platform = useTranslations("Platforms.items");
   const locale = useLocale();
+  const stores = [
+    { label: platform("android.button"), href: PLAY_MARKET_URL, Icon: AndroidRobotLogo },
+    { label: platform("ios.button"), href: APP_STORE_URL, Icon: AppleBrandLogo },
+  ];
+  const groups = [
+    {
+      title: tFooter("product"),
+      links: [
+        { href: `/${locale}`, title: tNav("home") },
+        { href: `/${locale}#features`, title: tNav("features") },
+        { href: `/${locale}#platforms`, title: tNav("platforms") },
+        { href: `/${locale}/download`, title: tNav("download") },
+        { href: `/${locale}/orbit`, title: tNav("orbit") },
+        { href: `/${locale}/characters`, title: tNav("characters") },
+        { href: `/${locale}/updates`, title: tNav("updates") },
+        ...contentLinks,
+      ],
+    },
+    {
+      title: tNav("supportSection"),
+      links: [
+        { href: `/${locale}#faq`, title: tNav("faq") },
+        { href: `/${locale}/status`, title: tNav("status") },
+        { href: SUPPORT_URL, title: tNav("support") },
+        { href: "https://www.paddle.com/legal/refund-policy", title: tNav("refunds") },
+      ],
+    },
+    {
+      title: tFooter("legal"),
+      links: ["privacy", "terms", "delete", "cookies", "licenses"].map(kind => ({
+        href: `/${locale}/wiki/${kind}`, title: tNav(kind),
+      })),
+      preferences: true,
+    },
+  ];
   const reduceMotion = useReducedMotion();
   const currentYear = new Date().getFullYear();
 
   const backgroundText = ["P", "l", "a", "n", "I", "t", "."];
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  
+
   // Створюємо масив посилань на HTML-елементи кожної букви
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
@@ -52,7 +88,7 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
     <footer
       onPointerMove={reduceMotion ? undefined : handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative z-10 mt-auto w-full overflow-hidden border-t border-site-border bg-site-bg pb-8 pt-24"
+      className="relative z-10 mt-auto w-full overflow-hidden border-t border-site-border bg-site-bg pb-8 pt-12 md:pt-20"
     >
       {/* Задній шар з великими буквами */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center">
@@ -80,76 +116,51 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
       </div>
 
       {/* Передній шар з контентом (Матове скло) */}
-      <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-12 px-6 md:gap-24">
-        
-        <div className="grid grid-cols-1 gap-12 rounded-3xl bg-site-surface/90 p-5 sm:p-8 shadow-[0_24px_70px_-48px_var(--site-surface-shadow)] ring-1 ring-site-border/70 backdrop-blur-md md:grid-cols-12 lg:gap-8">
-          
-          <div className="flex flex-col gap-6 md:col-span-6 lg:col-span-5">
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-8 px-6 md:gap-12">
+
+        <div className="grid grid-cols-2 gap-x-4 gap-y-8 rounded-3xl bg-site-surface/90 p-5 sm:p-8 shadow-[0_24px_70px_-48px_var(--site-surface-shadow)] ring-1 ring-site-border/70 backdrop-blur-md md:grid-cols-3 md:gap-8 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
+
+          <div className="col-span-full flex flex-col gap-4 lg:col-span-1">
             <Link href={`/${locale}`} className="w-fit text-4xl font-black tracking-tight text-site-text transition-opacity hover:opacity-75">
               <Wordmark />
             </Link>
             <p className="max-w-sm text-sm font-medium leading-relaxed text-site-muted md:text-base">
               {tFooter("description")}
             </p>
-            <div className="mt-2 flex items-center gap-3">
-              <motion.a
-                whileHover={{ scale: 1.05, y: -2 }}
-                whileTap={{ scale: 0.95 }}
-                href={PLAY_MARKET_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={tFooter("status")}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-site-border bg-site-surface-muted text-site-muted transition-colors hover:border-site-border-strong hover:bg-site-surface"
-              >
-                <AndroidRobotLogo className="h-5 w-5" />
-              </motion.a>
+            <div className="flex flex-wrap items-center gap-2">
+              {stores.map(({ href, label, Icon }) => (
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-site-border bg-site-surface-muted px-3 text-sm font-bold transition-colors hover:border-brand-strong hover:text-brand-strong">
+                  <Icon className="size-5" />
+                  {label}
+                </a>
+              ))}
             </div>
           </div>
 
-          <div className="flex flex-col gap-6 md:col-span-3 lg:col-span-2 lg:col-start-8">
-            <h2 className="text-sm font-bold tracking-tight text-site-text md:text-base">{tFooter("product")}</h2>
-            <nav aria-label={tFooter("product")} className="flex flex-col gap-1 text-sm font-medium text-site-muted">
-              <Link href={`/${locale}`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
-                {tNav("home")}
-              </Link>
-              <Link href={`/${locale}#features`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
-                {tNav("features")}
-              </Link>
-              <Link href={`/${locale}#platforms`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
-                {tNav("platforms")}
-              </Link>
-              {contentLinks.map(link => <Link key={link.href} href={link.href} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">{link.title}</Link>)}
-            </nav>
-          </div>
-
-          <div className="flex flex-col gap-6 md:col-span-3 lg:col-span-2">
-            <h2 className="text-sm font-bold tracking-tight text-site-text md:text-base">{tFooter("legal")}</h2>
-            <nav aria-label={tFooter("legal")} className="flex flex-col gap-1 text-sm font-medium text-site-muted">
-              <Link href={`/${locale}/wiki/privacy`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
-                {tNav("privacy")}
-              </Link>
-              <Link href={`/${locale}/wiki/terms`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
-                {tNav("terms")}
-              </Link>
-              <Link href={`/${locale}/wiki/delete`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
-                {tNav("delete")}
-              </Link>
-              <Link href={`/${locale}/wiki/cookies`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
-                {tNav("cookies")}
-              </Link>
-              <Link href={`/${locale}/wiki/licenses`} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
-                {tNav("licenses")}
-              </Link>
-              <button type="button" onClick={() => window.dispatchEvent(new Event("planit:cookie-preferences"))} className="flex min-h-11 w-fit items-center text-left transition-colors hover:text-brand-strong">
-                {tFooter("cookieSettings")}
-              </button>
-            </nav>
-          </div>
+          {groups.map(group => (
+            <div key={group.title} className="min-w-0 last:col-span-full md:last:col-span-1">
+              <h2 className="text-sm font-bold tracking-tight text-site-text md:text-base">{group.title}</h2>
+              <nav aria-label={group.title} className="mt-3 flex flex-col gap-1 text-sm font-medium text-site-muted [overflow-wrap:anywhere]">
+                {group.links.map(link => (
+                  <Link key={link.href} href={link.href} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
+                    {link.title}
+                  </Link>
+                ))}
+                {group.preferences && (
+                  <button type="button" onClick={() => window.dispatchEvent(new Event("planit:cookie-preferences"))}
+                    className="flex min-h-11 w-fit items-center text-left transition-colors hover:text-brand-strong [@media(scripting:none)]:hidden">
+                    {tFooter("cookieSettings")}
+                  </button>
+                )}
+              </nav>
+            </div>
+          ))}
         </div>
 
         {/* Нижня панель */}
-        <div className="flex w-full flex-col items-center justify-between gap-6 pt-2 text-sm font-medium text-site-soft md:flex-row">
-          <div className="max-w-xl text-center md:text-left">
+        <div className="text-sm font-medium text-site-soft">
+          <div className="max-w-4xl leading-6">
             <p>© {currentYear} Artomk · PlanIt</p>
             <p className="mt-2 text-sm leading-6 text-site-soft">
               {tFooter("androidTrademarks")}{" "}
@@ -167,14 +178,6 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
               })}
             </p>
           </div>
-          <a
-            href={PLAY_MARKET_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-11 items-center gap-2.5 rounded-full border border-site-border bg-site-surface-muted px-3 py-1.5 transition-colors hover:border-brand/45 hover:text-brand-strong"
-          >
-            <span className="tracking-wide">{tFooter("status")}</span>
-          </a>
         </div>
       </div>
     </footer>

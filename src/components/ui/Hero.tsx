@@ -1,17 +1,17 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "@phosphor-icons/react";
-import { useTranslations } from "next-intl";
+import { ArrowRight, DownloadSimple } from "@phosphor-icons/react";
+import { useLocale, useTranslations } from "next-intl";
 import { FloatingSchedule } from "@/components/ui/FloatingSchedule";
-import { AndroidRobotLogo } from "@/components/ui/BrandIcons";
 import { PixelDisplay } from "@/components/ui/PixelDisplay";
 import { AccentRule } from "@/components/ui/AccentRule";
 
-import { APP_URL, PLAY_MARKET_URL } from "@/lib/site";
+import { APP_URL } from "@/lib/site";
 
 export function Hero() {
   const t = useTranslations("Hero");
+  const locale = useLocale();
   const reduceMotion = useReducedMotion();
 
   return (
@@ -29,7 +29,7 @@ export function Hero() {
             transition: { staggerChildren: 0.1 },
           },
         }}
-        className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-6 pb-16 pt-24 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,.94fr)] lg:gap-20 lg:pb-20 lg:pt-28"
+        className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-6 pb-16 pt-12 sm:pt-20 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,.94fr)] lg:gap-20 lg:pb-20 lg:pt-28"
       >
         <div className="hero-copy w-full min-w-0 max-w-[610px] text-left">
           <motion.div
@@ -37,7 +37,7 @@ export function Hero() {
               hidden: { opacity: 0, y: 20 },
               visible: { opacity: 1, y: 0 },
             }}
-            className="mb-6"
+            className="mb-4 sm:mb-6"
           >
             <span className="inline-flex max-w-full items-center gap-3 text-[13px] font-bold uppercase leading-relaxed tracking-[0.1em] text-site-muted">
               <AccentRule />
@@ -63,7 +63,7 @@ export function Hero() {
               hidden: { opacity: 0, y: 18 },
               visible: { opacity: 1, y: 0 },
             }}
-            className="mt-6 max-w-lg text-pretty text-lg leading-8 text-site-muted"
+            className="mt-4 max-w-lg text-pretty text-lg leading-8 sm:mt-6 text-site-muted"
           >
             {t("description")}
           </motion.p>
@@ -73,7 +73,7 @@ export function Hero() {
               hidden: { opacity: 0, y: 18 },
               visible: { opacity: 1, y: 0 },
             }}
-            className="mt-8 flex flex-col items-start justify-start gap-3 sm:flex-row sm:flex-wrap"
+            className="mt-6 flex flex-col items-start sm:mt-8 justify-start gap-3 sm:flex-row sm:flex-wrap"
           >
             <motion.a
               href={APP_URL}
@@ -86,21 +86,19 @@ export function Hero() {
               <ArrowRight size={19} weight="bold" />
             </motion.a>
             <motion.a
-              href={PLAY_MARKET_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`/${locale}/download`}
               whileHover={reduceMotion ? undefined : { y: -3, scale: 1.015 }}
               whileTap={reduceMotion ? undefined : { scale: 0.98 }}
               transition={{ type: "spring", stiffness: 320, damping: 24 }}
               className="inline-flex w-full items-center justify-center gap-2 rounded-[14px] border border-site-border-strong bg-site-surface/78 px-6 py-3.5 font-bold text-site-text shadow-sm backdrop-blur-md transition-colors hover:border-brand/35 hover:bg-site-surface sm:w-auto"
             >
-              <AndroidRobotLogo className="h-[19px] w-[19px]" />
+              <DownloadSimple size={19} weight="bold" aria-hidden="true" />
               {t("ctaSecondary")}
             </motion.a>
           </motion.div>
         </div>
 
-        <div className="w-full">
+        <div className="w-full [@media(scripting:none)]:hidden">
           <FloatingSchedule />
         </div>
       </motion.div>

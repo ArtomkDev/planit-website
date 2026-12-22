@@ -13,11 +13,24 @@ async function loadModule(path) {
   new Function('exports','require','module','process',outputText)(compiledModule.exports,createRequire(resolve(path)),compiledModule,process);
   return compiledModule.exports;
 }
-const { buildLocaleUrl, resolveSiteUrl } = await loadModule('src/lib/site.ts');
+const { buildLocaleUrl, resolveSiteUrl, mobileStoreUrl } = await loadModule('src/lib/site.ts');
 const { createMarketingEvent, dispatchMarketingEvent } = await loadModule('src/lib/marketing-events.ts');
 const { getReadableCardStyle, contrastRatio } = await loadModule('src/lib/card-contrast.ts');
 const { createConsentGate, analyticsOnlyConsent, deniedConsent, isAnalyticsPage } = await loadModule('src/lib/analytics-consent.ts');
 const { parseCookiePreference } = await loadModule('src/lib/cookie-preferences.ts');
+
+test('download chooses the PlanIt store for a phone or iPad and leaves desktop visitors on the page', () => {
+  const apple = 'https://apps.apple.com/app/id6844766017';
+  const play = 'https://play.google.com/store/apps/details?id=com.artomk.planit';
+  const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) Version/17.0 Safari/605.1.15';
+  assert.equal(mobileStoreUrl('Mozilla/5.0 (Linux; Android 14; Pixel 8)', 5), play);
+  assert.equal(mobileStoreUrl('Mozilla/5.0 (iPhone; CPU iPhone OS 17_2 like Mac OS X)', 5), apple);
+  assert.equal(mobileStoreUrl('Mozilla/5.0 (iPad; CPU OS 16_4 like Mac OS X)', 5), apple);
+  assert.equal(mobileStoreUrl(mac, 5), apple);
+  assert.equal(mobileStoreUrl(mac, 0), null);
+  assert.equal(mobileStoreUrl('Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 10), null);
+  assert.equal(mobileStoreUrl('', 0), null);
+});
 
 test('website identity uses the production domain and rejects ambiguous configured origins', () => {
   assert.equal(resolveSiteUrl(), 'https://planitflow.com');

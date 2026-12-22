@@ -14,6 +14,15 @@ test('preview serves entry, metadata, document redirects, and real 404 status', 
     });
     const get = path => fetch('http://127.0.0.1:4174'+path, {redirect:'manual'});
     for (const path of ['/','/uk','/en','/favicon.ico','/icon.png','/apple-icon.png','/opengraph-image','/uk/opengraph-image','/en/opengraph-image','/robots.txt','/sitemap.xml','/manifest.webmanifest','/release.json']) assert.equal((await get(path)).status,200,path);
+    const status = await get('/api/status');
+    assert.equal(status.headers.get('cache-control'), 'no-store');
+    const summary = await status.json();
+    if (summary) {
+      assert.equal(status.status, 200);
+      assert.deepEqual(summary.checks.map(check => check.id), ['website','web','auth','schedules','storage']);
+      assert.doesNotMatch(JSON.stringify(summary), /apiKey|@|https?:/);
+    } else assert.equal(status.status, 503);
+    assert.equal((await get('/.firebase/service-checks.json')).status, 404);
     const {hosting}=JSON.parse(await readFile('firebase.json','utf8'));
     const manifest=JSON.parse(await readFile('out/content/legal/manifest.json','utf8'));
     for (const [locale,localized] of Object.entries(manifest.locales)) {
