@@ -2,6 +2,9 @@
 
 import {
   Atom,
+  ArrowRight,
+  ChatText,
+  Swap,
   Calculator,
   CalendarDots,
   CaretDown,
@@ -12,60 +15,21 @@ import {
   Plus,
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
-import { ChoiceList, DemoFrame, SettingsGroup } from "./DemoPrimitives";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SubjectPattern } from "@/components/ui/SubjectPattern";
+import { ASSISTANT_URL } from "@/lib/site";
+import { type DemoRenderProps, ChoiceList, DemoFrame, SettingsGroup } from "./DemoPrimitives";
 import styles from "./features.module.css";
-
-// Same pattern as LessonCard: 38px cells in a checkerboard, sized to cover the widest
-// single-column demo (about 700px) and a task with several wrapped lines.
-const PATTERN_COLUMNS = 20;
-const PATTERN_ROWS = 6;
-const patternCells = Array.from({ length: PATTERN_COLUMNS * PATTERN_ROWS }, (_, index) =>
-  (Math.floor(index / PATTERN_COLUMNS) + (index % PATTERN_COLUMNS)) % 2 === 0,
-);
 
 type DemoTask = {
   id: number;
+  source?: "homework" | "lab";
   subject: string;
   text: string;
   schedule: "main" | "exams";
   completed: boolean;
   time: string;
 };
-const initialTasks: DemoTask[] = [
-  {
-    id: 1,
-    subject: "math",
-    text: "mathTask",
-    schedule: "main",
-    completed: false,
-    time: "09:00 – 10:30",
-  },
-  {
-    id: 2,
-    subject: "informatics",
-    text: "codeTask",
-    schedule: "main",
-    completed: false,
-    time: "10:40 – 12:10",
-  },
-  {
-    id: 3,
-    subject: "physics",
-    text: "physicsTask",
-    schedule: "main",
-    completed: true,
-    time: "12:20 – 13:50",
-  },
-  {
-    id: 4,
-    subject: "math",
-    text: "examTask",
-    schedule: "exams",
-    completed: false,
-    time: "09:00 – 10:30",
-  },
-];
 const taskAppearance: Record<
   string,
   { colors: string; Icon: typeof Calculator }
@@ -81,17 +45,57 @@ const taskAppearance: Record<
   physics: { colors: "linear-gradient(125deg, #b91c1c, #ea580c)", Icon: Atom },
 };
 
-export function TasksDemo() {
+export function TasksDemo({ render }: DemoRenderProps) {
   const t = useTranslations("Features.ui");
-  const [tasks, setTasks] = useState(() =>
-    initialTasks.map((task) => ({ ...task, text: t(task.text) })),
-  );
+  const hero = useTranslations("Hero");
+  const examples = useTranslations("Hero.examples");
+  const [example, setExample] = useState<"homework" | "lab">("homework");
+  function initialTasks(): DemoTask[] {
+    const samples = (["homework", "lab"] as const).flatMap((source, index) =>
+      (["first", "second"] as const).map((key, part): DemoTask => ({
+        id: index * 2 + part + 1,
+        source,
+        subject: source === "homework" ? "math" : "physics",
+        text: examples(`${source}.${key}`),
+        schedule: "main",
+        completed: false,
+        time: source === "homework" ? "09:00 – 10:30" : "12:20 – 13:50",
+      })));
+    return [...samples, {
+      id: 5, subject: "math", text: t("examTask"), schedule: "exams", completed: false, time: "09:00 – 10:30",
+    }];
+  }
+  const [tasks, setTasks] = useState(initialTasks);
   const [schedule, setSchedule] = useState<"main" | "exams">("main");
   const [filterOpen, setFilterOpen] = useState(false);
   const [editing, setEditing] = useState<DemoTask | null>(null);
   const [status, setStatus] = useState("");
   const addButton = useRef<HTMLButtonElement>(null);
+  const filterButton = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const taskText = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const field = taskText.current;
+    if (!field || CSS.supports("field-sizing", "content")) return;
+    // Keep the whole draft in the page flow in browsers without field-sizing.
+    const resize = () => {
+      field.style.height = "auto";
+      field.style.height = field.scrollHeight + field.offsetHeight - field.clientHeight + "px";
+    };
+    resize();
+    field.addEventListener("input", resize);
+    let width = field.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (field.clientWidth === width) return;
+      width = field.clientWidth;
+      resize();
+    });
+    observer.observe(field);
+    return () => {
+      observer.disconnect();
+      field.removeEventListener("input", resize);
+    };
+  }, [editing?.id]);
   const returnToTask = useRef<number | null>(null);
   useEffect(() => {
     if (editing || returnToTask.current === null) return;
@@ -103,10 +107,11 @@ export function TasksDemo() {
     returnToTask.current = editing?.id ?? null;
     setEditing(null);
   }
-  const visibleTasks = tasks.filter((task) => task.schedule === schedule);
+  const visibleTasks = tasks.filter((task) => task.schedule === schedule && (!task.source || task.source === example));
   const pending = visibleTasks.filter((task) => !task.completed).length;
   function reset() {
-    setTasks(initialTasks.map((task) => ({ ...task, text: t(task.text) })));
+    setTasks(initialTasks());
+    setExample("homework");
     setSchedule("main");
     setEditing(null);
     setFilterOpen(false);
@@ -124,7 +129,40 @@ export function TasksDemo() {
     setStatus(t("saved"));
   }
 
-  return (
+  function day(task: DemoTask) {
+    return task.source ? examples(`${task.source}.day`) : t("tuesday");
+  }
+  const preview = (
+    <div data-demo="assistant" className={styles.message}>
+      <div className={styles.sender}>
+        {examples("groupChat")}
+        <button type="button" className={`planit-press ${styles.another}`} data-requires-script="" disabled={!!editing}
+          onClick={() => {
+            setExample(example === "homework" ? "lab" : "homework");
+            setSchedule("main");
+            setStatus("");
+            setFilterOpen(false);
+          }}>
+          <Swap size={18} weight="bold" aria-hidden="true" />{examples("another")}
+        </button>
+      </div>
+      <p aria-live="polite" aria-atomic="true">
+        {examples.rich(`${example}.request`, {
+          date: chunks => <mark>{chunks}</mark>,
+          task: chunks => <strong>{chunks}</strong>,
+        })}
+      </p>
+    </div>
+  );
+  const action = (
+    <>
+      <p className={styles.requirements}>{hero("assistant.note")}</p>
+      <a href={ASSISTANT_URL} className="planit-press">
+        <ChatText size={18} weight="fill" aria-hidden="true" />{hero("tryAssistant")}<ArrowRight size={16} aria-hidden="true" />
+      </a>
+    </>
+  );
+  const editor = (
     <DemoFrame
       title={t(
         editing
@@ -209,13 +247,14 @@ export function TasksDemo() {
             </label>
             <p className={`${styles.help} ${styles.expanded}`}>
               <Clock size={14} className="inline mr-1" />
-              {t("tuesday")} · {editing.time}
+              {day(editing)} · {editing.time}
             </p>
           </SettingsGroup>
           <SettingsGroup title={t("taskText")}>
             <label className={styles.expanded}>
               <span className={styles.status}>{t("taskText")}</span>
               <textarea
+                ref={taskText}
                 className={styles.input}
                 autoFocus
                 value={editing.text}
@@ -237,7 +276,9 @@ export function TasksDemo() {
             </div>
             <button
               type="button"
+              ref={filterButton}
               className={styles.filterButton}
+              onKeyDown={event => { if (event.key === "Escape") setFilterOpen(false); }}
               aria-expanded={filterOpen}
               onClick={() => setFilterOpen(!filterOpen)}
             >
@@ -247,15 +288,24 @@ export function TasksDemo() {
             </button>
           </div>
           {filterOpen && (
-            <ChoiceList
-              label={t("scheduleFilter")}
-              options={[t("mySchedule"), t("examSchedule")]}
-              value={t(schedule === "main" ? "mySchedule" : "examSchedule")}
-              onChange={(value) => {
-                setSchedule(value === t("mySchedule") ? "main" : "exams");
+            <div onKeyDown={event => {
+              if (event.key === "Escape") {
                 setFilterOpen(false);
-              }}
-            />
+                filterButton.current?.focus();
+              }
+            }}>
+              <ChoiceList
+                label={t("scheduleFilter")}
+                options={[t("mySchedule"), t("examSchedule")]}
+                value={t(schedule === "main" ? "mySchedule" : "examSchedule")}
+                onChange={(value) => {
+                  setSchedule(value === t("mySchedule") ? "main" : "exams");
+                  setFilterOpen(false);
+                  setStatus("");
+                  filterButton.current?.focus();
+                }}
+              />
+            </div>
           )}
           <div ref={list} className={styles.taskList}>
             {visibleTasks.map((task) => {
@@ -270,11 +320,7 @@ export function TasksDemo() {
                     <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/20" />
                   )}
                   {!task.completed && (
-                    <div className={styles.taskPattern} aria-hidden="true">
-                      {patternCells.map((hasIcon, index) => (
-                        <span key={index}>{hasIcon && <Icon size={18} />}</span>
-                      ))}
-                    </div>
+                    <SubjectPattern icon={Icon} className={styles.taskPattern} />
                   )}
                   <button
                     type="button"
@@ -299,14 +345,12 @@ export function TasksDemo() {
                   </button>
                   <div className={styles.taskCopy}>
                     <h5>{t(task.subject)}</h5>
+                    <p>{task.text}</p>
                     {!task.completed && (
-                      <>
-                        <p>{task.text}</p>
-                        <span className={styles.taskMeta}>
-                          <Clock size={12} />
-                          {t("tuesday")} · {task.time}
-                        </span>
-                      </>
+                      <span className={styles.taskMeta}>
+                        <Clock size={12} />
+                        {day(task)} · {task.time}
+                      </span>
                     )}
                   </div>
                   <button
@@ -330,4 +374,5 @@ export function TasksDemo() {
       )}
     </DemoFrame>
   );
+  return render({ preview, editor, action });
 }

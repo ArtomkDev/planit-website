@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUp } from "@phosphor-icons/react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
 import { AndroidRobotLogo, AppleBrandLogo } from "@/components/ui/BrandIcons";
@@ -60,6 +61,7 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
 
   // Точне відстеження мишки по реальних координатах букв
   const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== "mouse") return;
     const mouseX = e.clientX;
     let foundIndex = null;
 
@@ -88,7 +90,7 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
     <footer
       onPointerMove={reduceMotion ? undefined : handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className="relative z-10 mt-auto w-full overflow-hidden border-t border-site-border bg-site-bg pb-8 pt-12 md:pt-20"
+      className="relative z-10 mt-auto w-full overflow-hidden border-t border-site-border bg-site-bg pb-8 pt-8 md:pt-14"
     >
       {/* Задній шар з великими буквами */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center">
@@ -102,7 +104,7 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
               animate={{
                 y: hoveredIndex === index ? "-8%" : "0%",
               }}
-              transition={{ type: "spring", stiffness: 400, damping: 10 }}
+              transition={{ type: "spring", stiffness: 340, damping: 31 }}
               className={`inline-block cursor-default transition-colors duration-300 ${
                 hoveredIndex === index
                   ? "text-brand"
@@ -116,14 +118,19 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
       </div>
 
       {/* Передній шар з контентом (Матове скло) */}
-      <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-8 px-6 md:gap-12">
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 md:gap-8">
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-8 rounded-3xl bg-site-surface/90 p-5 sm:p-8 shadow-[0_24px_70px_-48px_var(--site-surface-shadow)] ring-1 ring-site-border/70 backdrop-blur-md md:grid-cols-3 md:gap-8 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-3xl bg-site-surface/90 p-5 sm:p-8 shadow-[0_24px_70px_-48px_var(--site-surface-shadow)] ring-1 ring-site-border/70 backdrop-blur-md md:grid-cols-3 md:gap-8 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
 
           <div className="col-span-full flex flex-col gap-4 lg:col-span-1">
-            <Link href={`/${locale}`} className="w-fit text-4xl font-black tracking-tight text-site-text transition-opacity hover:opacity-75">
-              <Wordmark />
-            </Link>
+            <div className="flex items-center justify-between gap-3">
+              <Link href={`/${locale}`} className="inline-flex min-h-11 items-center text-3xl font-black tracking-tight text-site-text hover:opacity-75">
+                <Wordmark />
+              </Link>
+              <a href="#main-content" className="header-icon inline-flex shrink-0" aria-label={tFooter("top")} title={tFooter("top")}>
+                <ArrowUp size={19} weight="bold" aria-hidden="true" />
+              </a>
+            </div>
             <p className="max-w-sm text-sm font-medium leading-relaxed text-site-muted md:text-base">
               {tFooter("description")}
             </p>
@@ -136,14 +143,25 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
                 </a>
               ))}
             </div>
+            <svg aria-hidden="true" data-ink="" viewBox="0 0 300 150" fill="none" strokeLinecap="round" strokeLinejoin="round" className="overflow-visible mt-auto w-full max-w-72 max-lg:hidden">
+              <mask id="plane-trail" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="150">
+                <path className="plane-trail" d="M6 138C64 146 124 132 126 88C127 50 74 48 74 84C74 124 194 131 239 78" pathLength="1" stroke="#fff" strokeWidth="3.5" />
+              </mask>
+              <path mask="url(#plane-trail)" d="M6 138C64 146 124 132 126 88C127 50 74 48 74 84C74 124 194 131 239 78" stroke="var(--brand-strong)" strokeWidth="2.5" strokeDasharray="1 9" />
+              <g className="plane">
+                <path d="M214 66L290 18L262 98L243 73Z" fill="#fffdf7" stroke="#8a8798" strokeWidth="1.5" />
+                <path d="M243 73L290 18L236 101Z" fill="var(--brand)" stroke="#8a8798" strokeWidth="1.5" />
+                <path d="M228 62L272 34M236 66L276 36" stroke="#3a55c9" strokeOpacity=".5" strokeWidth="1.5" />
+              </g>
+            </svg>
           </div>
 
           {groups.map(group => (
             <div key={group.title} className="min-w-0 last:col-span-full md:last:col-span-1">
               <h2 className="text-sm font-bold tracking-tight text-site-text md:text-base">{group.title}</h2>
-              <nav aria-label={group.title} className="mt-3 flex flex-col gap-1 text-sm font-medium text-site-muted [overflow-wrap:anywhere]">
+              <nav aria-label={group.title} className="mt-2 flex flex-col text-sm font-medium text-site-muted [overflow-wrap:anywhere]">
                 {group.links.map(link => (
-                  <Link key={link.href} href={link.href} className="flex min-h-11 w-fit items-center transition-colors hover:text-brand-strong">
+                  <Link key={link.href} href={link.href} prefetch={false} className="flex min-h-11 min-w-11 w-fit items-center transition-colors hover:text-brand-strong">
                     {link.title}
                   </Link>
                 ))}

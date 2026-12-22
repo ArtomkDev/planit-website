@@ -1,0 +1,39 @@
+[
+  {
+    "id": "standard",
+    "premium": false,
+    "pictures": [
+      "hideAndSeek",
+      "loop",
+      "paperBoat"
+    ]
+  },
+  {
+    "id": "worlds",
+    "premium": false,
+    "pictures": [
+      "frog",
+      "sakura",
+      "honeybee",
+      "koi"
+    ]
+  },
+  {
+    "id": "winter",
+    "premium": false,
+    "pictures": [
+      "fox",
+      "rocket",
+      "headphones"
+    ]
+  },
+  {
+    "id": "glass",
+    "premium": true,
+    "pictures": [
+      "jellyfish",
+      "vinyl",
+      "flyingSaucer"
+    ]
+  }
+]

@@ -13,7 +13,7 @@ import styles from "./features.module.css";
 
 // Keep each demo's draft in one place while the showcase arranges its two views.
 export type DemoRenderProps = {
-  render: (parts: { editor: ReactNode; preview?: ReactNode }) => ReactNode;
+  render: (parts: { editor: ReactNode; preview?: ReactNode; action?: ReactNode }) => ReactNode;
 };
 
 // Palette from PlanIt/src/config/themes.js; these demos mirror its settings UI.
@@ -58,7 +58,7 @@ export function DemoFrame({
           <span>{t("resetShort")}</span>
         </button>
       </div>
-      <div className={styles.screenBody} role="region" aria-label={title} tabIndex={0}>{children}</div>
+      <div className={styles.screenBody} data-demo-body="">{children}</div>
       <div className={styles.screenFooter}>
         <span role="status" className={status ? styles.feedback : styles.status}>{status}</span>
         {action}

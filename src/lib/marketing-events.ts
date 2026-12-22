@@ -1,10 +1,10 @@
 const eventValues = {
   cta_click: {
-    platform: ["web", "android"],
-    placement: ["header", "top", "features", "everyday", "platforms", "get-started", "footer"],
+    platform: ["web", "android", "ios"],
+    placement: ["header", "top", "faq", "features", "everyday", "platforms", "get-started", "footer"],
   },
-  demo_interaction: { feature: ["lesson", "tasks", "schedule", "appearance"] },
-  faq_open: { question: ["free", "price", "trial", "account", "start", "offline", "ios", "reminders", "sharing", "files", "demo", "privacy"] },
+  demo_interaction: { feature: ["lesson", "tasks", "schedule", "appearance", "scan", "assistant", "week", "orbit", "reminder"] },
+  faq_open: { question: ["free", "scan", "assistant", "price", "trial", "account", "start", "offline", "ios", "reminders", "sharing", "files", "demo", "privacy"] },
 } as const;
 
 export type MarketingEventName = keyof typeof eventValues;

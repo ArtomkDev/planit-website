@@ -11,6 +11,7 @@ export function resolveSiteUrl(value?: string) {
 
 export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_BASE_URL);
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || siteConfig.appOrigin;
+export const ASSISTANT_URL = new URL("/assistant", APP_URL).href;
 export const APP_STORE_URL = "https://apps.apple.com/app/id6844766017";
 export const PLAY_MARKET_URL = "https://play.google.com/store/apps/details?id=com.artomk.planit";
 export const SUPPORT_URL = "mailto:planit.app.support@gmail.com";

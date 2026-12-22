@@ -48,6 +48,16 @@ test('root export redirects visitors before displaying content, keeps crawlers o
   for (const locale of locales) assert.ok(!(await readFile(`out/${locale}.html`, 'utf8')).includes('id="planit-locale-redirect"'), 'explicit locale URLs must stay on their selected locale');
 });
 
+test('the exported dictionary only includes account deletion messages on the deletion page', async () => {
+  for (const locale of locales) {
+    const { AccountDeletion } = JSON.parse(await readFile(`src/i18n/locales/${locale}.json`, 'utf8'));
+    for (const path of ['', '/orbit', '/download', '/getting-started', '/characters', '/updates', '/status', '/auth/action', ...kinds.map(kind => '/wiki/' + kind)]) {
+      const html = await readFile(`out/${locale}${path}.html`, 'utf8');
+      assert.equal(html.includes(AccountDeletion.errors.credentials), path === '/wiki/delete', locale + path);
+    }
+  }
+});
+
 test('global header only contains destinations, with equivalent mobile links', async () => {
   for (const locale of locales) {
     const html=await readRoute('/'+locale);
@@ -58,7 +68,7 @@ test('global header only contains destinations, with equivalent mobile links', a
     assert.equal([...header.replace(/<noscript>[\s\S]*?<\/noscript>/g, "").matchAll(new RegExp(`href="/${locale}/getting-started"`,'g'))].length,2,'getting started is reachable from desktop and mobile navigation');
     for (const kind of kinds) assert.equal([...header.matchAll(new RegExp(`href="/${locale}/wiki/${kind}"`,'g'))].length,2,kind+' desktop and mobile');
     for (const id of ['features','feature-lesson','feature-appearance','feature-tasks','feature-schedule','platforms']) assert.ok(html.includes(`id="${id}"`));
-    const demos = html.match(/<section id="features"[\s\S]*?<details[\s\S]*?<\/details>/)?.[0];
+    const demos = html.match(/<section id="features"[\s\S]*?<nav [\s\S]*?<\/nav>/)?.[0];
     for (const id of ['lesson', 'tasks', 'schedule', 'appearance']) assert.ok(demos?.includes(`href="#feature-${id}"`));
     assert.ok(!header.includes('href="#feature-'));
   }
@@ -171,7 +181,10 @@ test('both locales expose native FAQ answers and truthful application metadata i
     assert.match(faq,locale==='uk'?/1,99 USD на місяць/:/USD 1[.]99 a month/);
     assert.match(faq,locale==='uk'?/лише у вебверсії.*застосунках для iOS та Android/:/subscribe only on the web.*iOS or Android app yet/);
     assert.ok(html.includes('href="https://www.paddle.com/legal/refund-policy"'));
-    assert.equal([...faq.matchAll(/<details\b/g)].length,12);
+    assert.equal([...faq.matchAll(/<details\b/g)].length,14);
+    assert.ok(faq.includes(`href="/${locale}/getting-started#scan"`));
+    assert.ok(faq.includes('href="https://app.planitflow.com/assistant"'));
+    assert.match(faq, locale === 'uk' ? /3 відповіді безкоштовно або 25/ : /3 replies per 24 hours for free or 25/);
     for (const match of faq.matchAll(/<details\b[\s\S]*?<\/details>/g)) {
       assert.match(match[0],/<summary\b[\s\S]*?<\/summary>/);
       assert.match(match[0],/<p\b[^>]*>[^<]+<\/p>/);
@@ -384,7 +397,7 @@ test('Orbit keeps localized entry links, billing terms and the web checkout visi
     assert.match(hero, locale === 'uk' ? /лише у вебверсії.*iOS та Android/ : /only on the web.*iOS or Android/);
     assert.ok(hero.includes('href="https://app.planitflow.com/orbit"'));
     const { Orbit: copy, Platforms } = JSON.parse(await readFile('src/i18n/locales/' + locale + '.json', 'utf8'));
-    const table = main.match(/<table\b[\s\S]*?<\/table>/)[0];
+    const table = main.match(/<table id="plans"[\s\S]*?<\/table>/)[0];
     const rows = new Map([...table.matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map(([row]) => {
       const [label, ...values] = [...row.matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)]
         .map(([, cell]) => cell.replace(/<[^>]*>/g, '').trim());

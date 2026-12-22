@@ -10,13 +10,12 @@ import { NextIntlClientProvider } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
 import { Header } from "@/components/layout/Header";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
-import enMessages from "@/i18n/locales/en.json";
-import ukMessages from "@/i18n/locales/uk.json";
+import { saveLocalePreference } from "@/lib/locale-preference";
+import type dictionary from "@/i18n/locales/en.json";
 import styles from "./GlobalNotFound.module.css";
 
-const copy = { uk: ukMessages.NotFound, en: enMessages.NotFound } as const;
-
-type Locale = keyof typeof copy;
+type Locale = "uk" | "en";
+type Messages = Record<Locale, Pick<typeof dictionary, "Navigation" | "NotFound">>;
 
 const localeChangeEvent = "planit:404-locale-change";
 
@@ -55,8 +54,31 @@ function getClientLocale(): Locale {
   return window.navigator.language.toLowerCase().startsWith("en") ? "en" : "uk";
 }
 
-function NotFoundContent({ locale }: { locale: Locale }) {
-  const content = copy[locale];
+const digits = {
+  4: ["#..#.", "#..#.", "#..#.", "#####", "...#.", "...#.", "...#."],
+  0: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+};
+const pixels = ([4, 0, 4] as const).flatMap((digit, index) =>
+  digits[digit].flatMap((row, y) => [...row].flatMap((cell, x) => cell === "#" ? [[x + index * 6, y]] : [])));
+// The last digit has lost a few squares.
+const loose = [[17.6, 0.4, 14], [19, 2.2, -12], [18.4, 5.1, 22], [20.4, 4, 8], [20.9, 6.3, -20]];
+const missing = new Set(["15,0", "16,3", "15,6"]);
+
+function PixelCode() {
+  return (
+    <svg aria-hidden="true" viewBox="-4 0 26 7.4" className={styles.code}>
+      {pixels.filter(([x, y]) => !missing.has(`${x},${y}`)).map(([x, y]) => <rect key={`${x},${y}`} x={x} y={y} width=".88" height=".88" />)}
+      {loose.map(([x, y, turn], index) => (
+        <g key={index} transform={`rotate(${turn} ${x} ${y})`}>
+          <rect className={styles.loose} style={{ animationDelay: `${index * 70}ms` }} x={x} y={y} width=".88" height=".88" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function NotFoundContent({ locale, messages }: { locale: Locale; messages: Messages }) {
+  const content = messages[locale].NotFound;
   const homeHref = `/${locale}`;
 
   function goBack() {
@@ -77,13 +99,7 @@ function NotFoundContent({ locale }: { locale: Locale }) {
     const normalizedPath = pathWithoutLocales === "/" ? "" : pathWithoutLocales;
     const nextUrl = `/${targetLocale}${normalizedPath}${window.location.search}${window.location.hash}`;
 
-    try {
-      window.localStorage.setItem("planit:locale", targetLocale);
-      document.cookie = `NEXT_LOCALE=${targetLocale}; path=/; max-age=31536000; SameSite=Lax`;
-    } catch {
-      // The URL remains enough to retain the selected locale.
-    }
-
+    saveLocalePreference(targetLocale);
     window.history.replaceState(window.history.state, "", nextUrl);
     window.dispatchEvent(new Event(localeChangeEvent));
   }
@@ -96,12 +112,10 @@ function NotFoundContent({ locale }: { locale: Locale }) {
       />
 
       <main id="main-content" tabIndex={-1} className={styles.main}>
-        <div aria-hidden className={styles.backgroundCode}>
-          404
-        </div>
+        <div aria-hidden className={`${styles.grid} squared-fade`} />
 
         <section className={styles.content}>
-          <p className={styles.eyebrow}>{content.eyebrow}</p>
+          <PixelCode />
           <h1 className={styles.title}>{content.title}</h1>
           <p className={styles.description}>{content.description}</p>
 
@@ -115,7 +129,7 @@ function NotFoundContent({ locale }: { locale: Locale }) {
               />
             </a>
             <noscript>
-              <Link className={styles.secondaryAction} href="/en" lang="en">{copy.en.languageHome}</Link>
+              <Link className={styles.secondaryAction} href="/en" lang="en">{messages.en.NotFound.languageHome}</Link>
             </noscript>
             <button
               data-requires-script
@@ -133,13 +147,12 @@ function NotFoundContent({ locale }: { locale: Locale }) {
   );
 }
 
-export function GlobalNotFoundClient() {
+export function GlobalNotFoundClient({ messages }: { messages: Messages }) {
   const locale = useSyncExternalStore(
     subscribeToLocale,
     getClientLocale,
     getServerLocale,
   );
-  const messages = locale === "uk" ? ukMessages : enMessages;
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -148,12 +161,12 @@ export function GlobalNotFoundClient() {
   return (
     <NextIntlClientProvider
       key={locale}
-      messages={messages}
+      messages={messages[locale]}
       locale={locale}
       timeZone="Europe/Kyiv"
     >
       <ThemeProvider>
-        <NotFoundContent locale={locale} />
+        <NotFoundContent locale={locale} messages={messages} />
       </ThemeProvider>
     </NextIntlClientProvider>
   );

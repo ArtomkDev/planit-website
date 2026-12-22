@@ -10,8 +10,10 @@ import {
   type LegalDocumentKind,
 } from "@/content/legal-documents";
 import { LegalCalendarIcon, LegalDocumentIcon, LegalSupportArrow } from "./LegalIcons";
+import { DocumentSections } from "./DocumentSections";
 import { LegalVersion } from "./LegalVersion";
 import { renderLegalHtml } from "./render-legal";
+import { Ink } from "@/components/motion/Ink";
 import styles from "./LegalDocument.module.css";
 import { SUPPORT_URL } from "@/lib/site";
 import { AccountDeletionPanel } from "./AccountDeletionPanel";
@@ -45,14 +47,14 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
     return (
       <Link
         key={documentKind}
+        prefetch={false}
         href={`/${locale}/wiki/${documentKind}`}
         aria-current={isActive ? "page" : undefined}
-        className={`group relative flex min-h-11 w-full items-start gap-3 rounded-[6px] p-3 text-left transition-colors ${
+        className={`group relative flex min-h-11 w-full items-start gap-3 rounded-xl p-3 text-left transition-colors ${
           isActive ? "bg-site-text text-site-bg" : "text-site-muted hover:bg-site-surface-muted hover:text-site-text"
         }`}
       >
-        {isActive && <span aria-hidden="true" className="absolute inset-y-3 left-0 w-0.5 rounded-full bg-brand" />}
-        <span aria-hidden="true" className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] ${
+        <span aria-hidden="true" className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
           isActive ? "bg-site-bg/10" : "bg-site-surface-muted"
         }`}>
           <LegalDocumentIcon kind={documentKind} className="h-5 w-5" weight="bold" />
@@ -77,14 +79,14 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
 
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-56 border-b border-site-border/70 bg-[linear-gradient(180deg,color-mix(in_srgb,var(--brand)_8%,transparent),transparent_72%)]"
+        className="squared-fade pointer-events-none absolute inset-x-0 top-0 -z-10 h-80"
       />
 
       <div className={styles.wikiLayout}>
         <aside className={styles.wikiSidebar}>
-          <div className="rounded-[8px] border border-site-border bg-site-surface/88 p-2 shadow-[0_18px_60px_-42px_var(--site-surface-shadow)] backdrop-blur-xl">
+          <div className="rounded-3xl border border-site-border bg-site-surface p-2 shadow-[0_18px_60px_-42px_var(--site-surface-shadow)]">
             <div className="hidden px-3 pb-3 pt-2 lg:block">
-              <p className="text-xs font-bold uppercase tracking-[0.1em] text-site-muted">
+              <p className="text-sm font-semibold text-site-muted">
                 {tDoc("eyebrow")}
               </p>
               <h2 className="mt-1 text-2xl font-black tracking-tight text-site-text">
@@ -95,7 +97,7 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
               {documentLinks}
             </nav>
             <details data-document-navigation className="group lg:hidden">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-[6px] px-3 py-2 text-base font-bold text-site-text marker:content-none [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-3 py-2 text-base font-bold text-site-text marker:content-none [&::-webkit-details-marker]:hidden">
                 {tDoc("navigation")}
                 <span aria-hidden="true" className="text-2xl font-normal text-brand-strong group-open:rotate-45">+</span>
               </summary>
@@ -111,21 +113,15 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
           tabIndex={-1}
           className={`${styles.wikiContent} min-w-0 scroll-mt-28`}
         >
-          <header className="mb-6 rounded-[8px] border border-site-border bg-site-surface/86 p-5 shadow-[0_20px_70px_-48px_var(--site-surface-shadow)] backdrop-blur-xl sm:p-7 lg:p-8">
-            {kind !== "delete" && <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-[8px] border border-site-border bg-site-surface-muted text-site-muted shadow-[0_18px_46px_-38px_var(--site-surface-shadow)]">
-              <LegalDocumentIcon
-                kind={kind}
-                className="h-7 w-7"
-                weight="duotone"
-              />
-            </div>}
+          <header className={`${styles.cover} mb-3 p-5 sm:p-7 lg:p-8`}>
+            {kind !== "delete" && <LegalDocumentIcon kind={kind} className={styles.coverIcon} weight="duotone" />}
             <h1 lang={document.locale} className="text-balance text-4xl font-black tracking-tight text-site-text sm:text-5xl lg:text-6xl">
               {document.title}
             </h1>
             {kind === "delete" && <AccountDeletionPanel locale={document.locale} />}
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-start gap-2 rounded-xl border border-site-border bg-site-surface-muted px-3 py-2 text-sm leading-6 text-site-muted">
-                <LegalCalendarIcon className="mt-1 h-4 w-4 shrink-0 text-site-muted" />
+                <LegalCalendarIcon className="mt-1 h-4 w-4 shrink-0 text-brand-strong" />
                 <span>
                   <strong lang={document.locale}>{document.effectiveDateLabel}</strong>{" "}
                   <time lang={document.locale} dateTime={document.effectiveDate}>
@@ -137,29 +133,25 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
             </div>
             <LegalVersion kind={kind} locale={document.locale} sha256={document.sha256} />
           </header>
+          <DocumentSections />
           <article lang={document.locale} className={styles.prose} dangerouslySetInnerHTML={{ __html: html }} />
 
-          <div className="relative mt-6 overflow-hidden rounded-[8px] border border-site-border bg-site-surface p-8 text-center shadow-[0_24px_90px_-58px_var(--site-surface-shadow)] sm:p-10">
-            <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-brand/10 via-transparent to-transparent" />
-            <div className="pointer-events-none absolute -left-16 -top-16 z-0 h-48 w-48 rounded-[42%_58%_68%_32%/44%_52%_48%_56%] bg-brand-teal opacity-20 blur-[42px] mix-blend-multiply dark:mix-blend-screen" />
-            <div className="pointer-events-none absolute -bottom-20 -right-16 z-0 h-56 w-56 rounded-[56%_44%_36%_64%/50%_46%_54%_50%] bg-brand-pink opacity-20 blur-[48px] mix-blend-multiply dark:mix-blend-screen" />
-            <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center">
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400">
-                {tDoc("supportLabel")}
-              </p>
-              <p className="mt-3 text-2xl font-black tracking-tight text-site-text sm:text-3xl">
-                {tDoc("support")}
-              </p>
-              <a
-                href={SUPPORT_URL}
-                className="group mt-7 inline-flex items-center justify-center gap-3 rounded-full bg-site-text px-7 py-4 text-sm font-black text-site-bg shadow-[0_18px_48px_-26px_var(--site-surface-shadow)] transition-transform hover:-translate-y-0.5"
-              >
+          <div className={styles.support}>
+            <div>
+              <p className="text-balance text-2xl font-black tracking-tight text-site-text sm:text-3xl">{tDoc("support")}</p>
+              <a href={SUPPORT_URL} className="group mt-5 inline-flex min-h-12 items-center gap-3 rounded-2xl bg-site-text px-5 py-3 font-bold text-site-bg hover:underline">
                 {tDoc("supportAction")}
-                <LegalSupportArrow
-                  className="h-4 w-4 text-brand transition-transform group-hover:translate-x-1"
-                />
+                <LegalSupportArrow className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </a>
             </div>
+            <svg aria-hidden="true" data-ink="" viewBox="0 0 220 150" fill="none" strokeLinecap="round" strokeLinejoin="round">
+              <g className={styles.letter}>
+                <path fill="#fffdf7" stroke="#cfcbc0" d="M47 8l122-5 3 92-122 5z" />
+                <Ink stroke="#3a55c9" strokeWidth="2.5" d="M64 24c9-5 14 4 23-1s15 3 24-1 13 2 20 0M65 38c12-4 19 3 31-1s18 2 27-1 14 2 26 0M65 52c8-4 15 3 24-1s13 2 19 0" at={760} total={900} />
+              </g>
+              <path fill="var(--brand)" d="M24 58l86 48 86-48v84H24z" />
+              <path stroke="#222238" strokeOpacity=".45" strokeWidth="2" d="M24 142l64-48M196 142l-64-48M24 58l86 48 86-48" />
+            </svg>
           </div>
         </div>
       </div>

@@ -1,9 +1,14 @@
+import { ChoiceStrip } from "@/components/ui/ChoiceStrip";
+import { ClientMessages } from "@/components/i18n/ClientMessages";
+import { OrbitPlan } from "@/components/ui/OrbitPlan";
 import { ArrowDown, ArrowRight, Check, Minus } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CharacterScene } from "@/components/ui/CharacterScene";
+import { AskNote } from "@/components/ui/AskNote";
 import { FAQItem } from "@/components/ui/FAQ";
+import { Ink } from "@/components/motion/Ink";
 import { createPageMetadata } from "@/lib/seo";
 import { APP_URL } from "@/lib/site";
 
@@ -12,15 +17,15 @@ type Props = { params: Promise<{ locale: string }> };
 const features = ["week", "focus", "cloud"] as const;
 
 const rows = [
+  ["monthly", "free", "price"],
+  ["assistant", "freeAI", "orbitAI"],
+  ["scans", "freeScans", "orbitScans"],
+  ["plans", "one", "unlimited"],
   ["replan", "no", "yes"],
   ["storage", "small", "large"],
-  ["assistant", "freeAI", "orbitAI"],
-  ["monthly", "free", "price"],
-  ["plans", "one", "unlimited"],
   ["file", "fileSize", "fileSize"],
   ["changes", "five", "five"],
   ["bulk", "no", "yes"],
-  ["scans", "freeScans", "orbitScans"],
   ["timer", "yes", "yes"],
   ["urgency", "yes", "yes"],
   ["checklists", "yes", "yes"],
@@ -44,8 +49,12 @@ const rows = [
   ["widgets", "yes", "yes"],
 ] as const;
 
+const highlights = new Set(["monthly", "assistant", "scans", "plans", "replan", "storage"]);
+
 const questions = ["planning", "ai", "trial", "payment", "methods", "cancel", "refund", "files", "style"] as const;
 const heading = "text-balance text-3xl font-black tracking-tight sm:text-4xl md:text-5xl";
+const columns = "mt-12 px-2 md:mt-20 lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-x-14";
+const aside = "lg:sticky lg:top-28 lg:self-start";
 const textLink = "inline-flex min-h-11 items-center font-semibold text-brand-strong underline underline-offset-4";
 const orbitUrl = new URL("/orbit", APP_URL).href;
 
@@ -83,7 +92,7 @@ export default async function OrbitPage({ params }: Props) {
           <p className="mt-4 font-bold text-brand-teal sm:mt-5">{t("trial")}</p>
           <p className="mt-1 text-pretty text-sm leading-5 text-white/90 sm:leading-6">{t("availability")}</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 sm:mt-6">
-            <a href={orbitUrl} className="inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-brand-teal px-5 py-3 text-center text-sm font-bold text-[#102825] sm:text-base transition-colors hover:bg-white focus-visible:outline-white">
+            <a href={orbitUrl} className="planit-press inline-flex min-h-13 items-center justify-center gap-2 rounded-2xl bg-brand-teal px-5 py-3 text-center text-sm font-bold text-[#102825] sm:text-base transition-colors hover:bg-white focus-visible:outline-white">
               {t("open")}<ArrowRight aria-hidden="true" weight="bold" size={20} className="shrink-0" />
             </a>
             <a href="#compare" className="inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline focus-visible:outline-white">
@@ -93,23 +102,39 @@ export default async function OrbitPage({ params }: Props) {
         </div>
       </header>
 
-      <section className="mt-14 px-2 md:mt-20">
+      <ClientMessages locale={locale} namespaces={["Orbit", "Navigation", "DecorativeCards"]}>
+        <OrbitPlan />
+      </ClientMessages>
+      <section className="mt-12 px-2">
         <h2 className={heading}>{t("features")}</h2>
-        <div className="mt-7 grid gap-8 md:grid-cols-3 md:gap-5">
+        <div className="mt-6 grid gap-6 md:grid-cols-3 md:gap-5">
           {features.map((id) => (
-            <div key={id}>
+            <div key={id} className="overflow-hidden rounded-3xl border border-site-border bg-site-surface">
               <CharacterScene src={`/images/orbit/${id}.svg`} version={id === "focus" ? 3 : 2} alt="" width={360} height={180} className="w-full rounded-3xl" />
-              <h3 className="mt-5 text-2xl font-bold tracking-tight">{t(`${id}.title`)}</h3>
-              <p className="mt-2 max-w-prose text-pretty leading-7 text-site-muted">{t(`${id}.body`)}</p>
+              <h3 className="mt-4 px-5 text-2xl font-bold tracking-tight">{t(`${id}.title`)}</h3>
+              <p className="mt-2 max-w-prose text-pretty px-5 pb-5 leading-6 text-site-muted">{t(`${id}.body`)}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <div className="mx-auto max-w-4xl px-2">
-        <section id="compare" className="mt-16 scroll-mt-24 md:mt-24">
-          <h2 id="compare-title" className={heading}>{t("comparison")}</h2>
-          <table aria-labelledby="compare-title" className="mt-8 w-full table-fixed text-center text-sm [overflow-wrap:anywhere] max-[360px]:text-[13px] sm:text-base">
+        <section id="compare" className={`${columns} scroll-mt-24`}>
+          <div className={aside}>
+          <h2 id="compare-title" className={`${heading} lg:text-[2.6rem] lg:leading-[1.08]`}>{t("comparison")}</h2>
+          <p className="mt-4 max-w-prose text-pretty leading-7 text-site-muted">{t("compareIntro")}</p>
+          </div>
+          <div className="min-w-0 lg:[&>.choice-strip]:mt-1">
+          <ChoiceStrip
+            name="comparison"
+            legend={t("view")}
+            controls="plans"
+            choices={[
+              { value: "highlights", label: t("highlights") },
+              { value: "onlyDifferences", label: t("onlyDifferences") },
+              { value: "all", label: t("all") },
+            ]}
+          />
+          <table id="plans" aria-labelledby="compare-title" className="mt-3 w-full table-fixed text-center text-sm [overflow-wrap:anywhere] max-[360px]:text-[13px] sm:text-base">
             <thead className="sticky top-[var(--header-height)] z-10 bg-site-bg shadow-[0_1px_var(--site-border)]">
               <tr>
                 <th scope="col" className="w-[46%] py-4 text-left sm:w-1/2">{t("feature")}</th>
@@ -119,7 +144,7 @@ export default async function OrbitPage({ params }: Props) {
             </thead>
             <tbody>
               {rows.map(([key, free, paid]) => (
-                <tr key={key} className="border-t border-site-border last:[&>td:last-child]:rounded-b-2xl">
+                <tr key={key} data-highlight={highlights.has(key) || undefined} data-equal={free === paid || undefined} className="border-t border-site-border last:[&>td:last-child]:rounded-b-2xl">
                   <th scope="row" className="py-4 pr-2 text-left font-medium">{t(key, { platforms })}</th>
                   {[free, paid].map((value, column) => (
                     <td key={column} className={column ? "bg-brand-soft px-1 py-4 font-bold text-brand-strong" : "px-1 py-4 text-site-muted"}>
@@ -130,18 +155,42 @@ export default async function OrbitPage({ params }: Props) {
                             ? <Check aria-hidden="true" className="mx-auto" weight="bold" size={22} />
                             : <Minus aria-hidden="true" className="mx-auto" size={20} />}
                         </>
+                      ) : key === "monthly" && column ? (
+                        <span data-ink="" className="relative inline-block">
+                          {t(value)}
+                          <svg aria-hidden="true" viewBox="0 0 120 50" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="absolute -inset-x-4 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+2rem)]">
+                            <Ink d="M88 6C50-3 6 6 5 26C4 45 50 49 80 44C114 38 124 18 100 9C82 2 52 3 34 9" at={250} total={760} vectorEffect="non-scaling-stroke" />
+                          </svg>
+                        </span>
                       ) : t(value)}
+                      {(key === "assistant" || key === "scans") && (
+                        <span aria-hidden="true" className="mx-auto mt-2 block h-1.5 w-4/5 overflow-hidden rounded-full bg-site-border">
+                          <span className={`block h-full rounded-full ${column ? "bg-brand-strong" : "bg-site-muted"}`}
+                            style={{ width: `${100 * Number(t(value)) / Number(t(paid))}%` }} />
+                        </span>
+                      )}
                     </td>
                   ))}
                 </tr>
               ))}
             </tbody>
           </table>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <a href={orbitUrl} className="planit-press inline-flex min-h-12 items-center gap-2 rounded-2xl bg-site-text px-5 py-3 text-sm font-bold text-site-bg sm:text-base">
+              {t("open")}<ArrowRight aria-hidden="true" weight="bold" size={18} className="shrink-0" />
+            </a>
+            <a href={APP_URL} className={textLink}>{t("continueFree")}</a>
+          </div>
+          </div>
         </section>
 
-        <section className="mt-16 md:mt-24">
-          <h2 className={heading}>{t("billing")}</h2>
-          <div className="mt-8 divide-y divide-site-border border-y border-site-border">
+        <section className={columns}>
+          <div className={aside}>
+            <h2 className={`${heading} lg:text-[2.6rem] lg:leading-[1.08]`}>{t("billing")}</h2>
+            <div className="mt-12 max-lg:hidden"><AskNote /></div>
+          </div>
+          <div>
+          <div className="mt-8 lg:mt-2 divide-y divide-site-border border-y border-site-border">
             {questions.map((id) => (
               <FAQItem key={id} group="orbit-faq" item={id} question={t(`questions.${id}.question`)} answer={t(`questions.${id}.answer`)}>
                 {id === "refund" && <a className={textLink} href="https://paddle.net/">{t("support")}</a>}
@@ -156,8 +205,9 @@ export default async function OrbitPage({ params }: Props) {
           <a href={orbitUrl} className="mt-6 inline-flex min-h-13 items-center gap-2 rounded-2xl bg-site-text px-5 py-3 text-center text-sm font-bold text-site-bg sm:text-base">
             {t("open")}<ArrowRight aria-hidden="true" weight="bold" size={20} className="shrink-0" />
           </a>
+          <div className="mt-10 lg:hidden"><AskNote /></div>
+          </div>
         </section>
-      </div>
     </article>
   );
 }

@@ -9,7 +9,7 @@
     "licenses": "Third-Party Licenses",
     "productSection": "Product",
     "gettingStarted": "Getting started",
-    "gettingStartedDescription": "Set up your schedule in a few steps.",
+    "gettingStartedDescription": "Scan a schedule or turn a message into tasks.",
     "documentsSection": "Documents",
     "status": "PlanIt status",
     "faq": "FAQ",
@@ -36,16 +36,18 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "globalNavigation": "Main navigation",
-    "switchLanguage": "Перемкнути на українську",
+    "switchLanguage": "UK — Перемкнути на українську",
     "skipContent": "Skip to content",
     "characters": "Plum and Blym",
     "charactersDescription": "Meet the mapmaking cat and Mr. Star.",
     "orbit": "PlanIt Orbit",
-    "orbitDescription": "Subscription features and pricing.",
+    "orbitDescription": "Rescheduling, AI limits and pricing.",
     "updates": "Release history",
     "updatesDescription": "What’s new in PlanIt for iOS and Android."
   },
   "Status": {
+    "jumpConnection": "Connection",
+    "jumpReleases": "Versions",
     "description": "Check whether the PlanIt website and web app respond from your device. See the mobile app versions listed on the App Store and Google Play.",
     "scope": "Every 5 minutes, this computer checks whether PlanIt services respond.",
     "website": "Website",
@@ -110,7 +112,9 @@
         "title": "Current class on the Lock Screen",
         "body": "See how much time is left in class on your Lock Screen and choose several schedules for reminders. This release also improves iPhone widgets and app icon previews."
       }
-    }
+    },
+    "all": "All",
+    "choose": "Show releases by platform"
   },
   "SectionNavigation": {
     "label": "Homepage sections",
@@ -121,11 +125,8 @@
     "start": "Get started"
   },
   "Hero": {
-    "badge": "For school and university",
-    "title1": "Classes and tasks",
-    "title2": "on your phone and the web",
-    "description": "Plan your classes, keep notes with each class and share your schedule with classmates.",
-    "ctaPrimary": "Try in your browser",
+    "badge": "AI in the web app, ages 18+",
+    "ctaPrimary": "Try for free",
     "ctaSecondary": "Download",
     "preview": {
       "eyebrow": "Today",
@@ -179,36 +180,79 @@
         }
       }
     },
-    "guest": "Start as a guest without an account."
+    "trial": "7 days, no card",
+    "examples": {
+      "label": "PlanIt examples",
+      "scan": "Photo",
+      "assistant": "AI assistant",
+      "week": "Full week",
+      "source": "Photo · Monday",
+      "draft": "Draft",
+      "tasks": "Check off a task",
+      "open": "Open the AI assistant",
+      "another": "Next example",
+      "homework": {
+        "request": "For maths on <date>Friday</date>, <task>solve problems 1–8</task> and <task>review derivatives</task>.",
+        "first": "Solve problems 1–8",
+        "second": "Review derivatives",
+        "day": "Fri"
+      },
+      "lab": {
+        "request": "For <date>Wednesday’s</date> physics lab, <task>plot the graph</task> and <task>write the conclusion</task>.",
+        "first": "Plot the graph",
+        "second": "Write the conclusion",
+        "day": "Wed"
+      },
+      "how": "How to scan",
+      "rescan": "Sample PDF",
+      "secondSource": "PDF · Wednesday",
+      "groupChat": "Class group chat",
+      "showPhoto": "Sample photo"
+    },
+    "weekBadge": "Weekly schedule",
+    "tryAssistant": "Open AI assistant",
+    "scan": {
+      "line1": "Turn a photo or PDF",
+      "line2": "into a schedule",
+      "description": "<scan>PlanIt reads class times and rooms. </scan>The <assistant>AI assistant</assistant> turns a message from your class chat into tasks.",
+      "note": "Scan as a guest. You approve each AI request."
+    },
+    "assistant": {
+      "line1": "Turn a message",
+      "line2": "into tasks",
+      "description": "Paste a classmate’s message. Review the tasks and due dates the assistant picks out.",
+      "note": "Available in the web app for ages 18 and up. Verify your account and approve each AI request."
+    },
+    "week": {
+      "line1": "Where’s your",
+      "line2": "next class?",
+      "description": "Pick a day to see your classes, rooms and breaks.",
+      "note": "Build a schedule without an account."
+    }
   },
   "Features": {
-    "badge": "PlanIt features",
-    "title": "Try setting up a schedule.",
-    "description": "Change a class time, add a task or pick a subject color. Changes in these demos won’t affect your own schedule.",
+    "badge": "Try the examples",
+    "title": "Try a sample schedule",
     "openApp": "Open the full web app",
     "lesson": {
-      "label": "Classes",
-      "title": "Every class in its place.",
-      "description": "Time, teacher, room, and repeat settings — for a whole subject or a single class.",
-      "hint": "Try changing the class type or time."
+      "label": "Class",
+      "hint": "Change the class type once or for the whole course.",
+      "title": "The lecture is a practical now"
     },
     "appearance": {
-      "label": "Appearance",
-      "title": "Recognize subjects at a glance.",
-      "description": "Colors, gradients and icons for each subject.",
-      "hint": "Pick a color or icon to see it on the class card."
+      "label": "Style",
+      "hint": "Blend two colours or put a picture on the card.",
+      "title": "How would you dress up maths?"
     },
     "tasks": {
-      "label": "Tasks",
-      "title": "Tasks beside their classes.",
-      "description": "Link tasks to classes, filter by schedule, and collapse completed work.",
-      "hint": "Complete a task or add one of your own."
+      "label": "Assistant",
+      "hint": "The AI assistant picks out tasks and due dates from a classmate’s message.",
+      "title": "One message, two tasks"
     },
     "schedule": {
-      "label": "Settings",
-      "title": "Times that match your school.",
-      "description": "Set classes, breaks, week cycles, and reminders. Class times update automatically.",
-      "hint": "Change the class duration and the times update."
+      "label": "Times",
+      "hint": "Change the length of a class or a break and see when the day ends.",
+      "title": "What time you’re done"
     },
     "ui": {
       "reset": "Reset demo",
@@ -262,12 +306,36 @@
       "beforeMinutes": "{minutes} min before class",
       "minutes": "{count} min",
       "reminderDemoHint": "Allow notifications on Android or iPhone to get reminders.",
-      "cardColor": "Card color",
+      "cardColor": "Card style",
       "cardPreview": "Subject card",
-      "appearanceHint": "Choose a color or gradient for this subject’s cards.",
       "color": "Color",
       "gradient": "Gradient",
       "gradientSettings": "Gradient settings",
+      "picture": "Picture",
+      "previousPicture": "Previous picture",
+      "nextPicture": "Next picture",
+      "orbitOnly": "Orbit only",
+      "picturePacks": {
+        "standard": "Essentials",
+        "worlds": "World",
+        "winter": "Winter Orbit",
+        "glass": "Liquid Glass"
+      },
+      "pictures": {
+        "hideAndSeek": "Hide and seek",
+        "loop": "Loop",
+        "paperBoat": "Paper boat",
+        "fox": "Fox",
+        "frog": "Frog",
+        "jellyfish": "Jellyfish",
+        "vinyl": "Vinyl record",
+        "flyingSaucer": "Flying saucer",
+        "rocket": "Rocket",
+        "sakura": "Cherry blossom",
+        "honeybee": "Honeybee",
+        "headphones": "Ghost with headphones",
+        "koi": "Koi"
+      },
       "firstColor": "Color 1",
       "secondColor": "Color 2",
       "angle": "Angle",
@@ -328,72 +396,32 @@
       "minutesRequired": "Enter the number of minutes.",
       "minutesInteger": "Enter a whole number of minutes.",
       "durationRange": "Enter a class length of 5 to 240 minutes.",
-      "pauseRange": "Enter a break of 0 to 120 minutes."
+      "pauseRange": "Enter a break of 0 to 120 minutes.",
+      "spectrum": "Saturation and brightness",
+      "saturation": "Saturation",
+      "brightness": "Brightness",
+      "hue": "Hue",
+      "hex": "HEX",
+      "lessonDetails": "Room, teacher and repeats",
+      "scheduleDetails": "Cycle, reminders and tasks"
     },
-    "startLabel": "How to get started with PlanIt",
-    "start": {
-      "create": {
-        "title": "Add your schedule",
-        "description": "Create your own or import a copy with a code."
-      },
-      "organize": {
-        "title": "Keep things together",
-        "description": "Add classes, tasks and the materials you need."
-      },
-      "use": {
-        "title": "Use it every day",
-        "description": "Check your day at a glance. Sign in to sync across devices."
-      }
-    },
-    "jump": "Jump to a demo"
+    "jump": "Choose a demo",
+    "noScript": "Enable JavaScript to edit the examples.",
+    "orbit": "Orbit"
   },
   "AppShowcase": {
-    "badge": "Additional features",
-    "title": "What else it can do.",
-    "items": {
-      "sharing": {
-        "title": "Share with a code or link",
-        "description": "This is a sample code. Ask a classmate for a code or link to save a copy of their schedule."
-      },
-      "exports": {
-        "title": "A file to print or edit",
-        "description": "Print your schedule or save it as a spreadsheet to edit later."
-      },
-      "reminders": {
-        "title": "Reminders at the right time",
-        "description": "Get reminders before class on {platforms}. Reminders aren’t available in the web app."
-      },
-      "materials": {
-        "title": "Materials beside their class",
-        "description": "Keep photos, PDFs, files and links with their class or task."
-      },
-      "widgets": {
-        "title": "Widgets for {platforms}",
-        "description": "Check your schedule on your phone’s home screen."
-      },
-      "sync": {
-        "title": "One schedule on every device",
-        "description": "Sign in and your schedules sync. If two devices disagree, you choose which version to keep."
-      }
-    },
+    "title": "Reminds you about class, keeps your notes",
     "preview": {
-      "example": "Example",
       "sharing": {
-        "label": "Schedule code",
-        "caption": "Opens in the app or a browser",
+        "label": "Sample schedule code",
         "regenerate": "Generate a new example code",
         "copy": "Copy code",
         "copied": "Copied",
         "copyError": "Could not copy the code",
-        "currentCode": "Current code: {code}"
-      },
-      "exports": {
-        "label": "Export formats",
-        "caption": "Share with classmates who don’t use PlanIt"
-      },
-      "reminders": {
-        "label": "Reminder → class starts",
-        "caption": "Time to head to class"
+        "currentCode": "Current code: {code}",
+        "sender": "Class rep",
+        "message": "This term’s schedule is in PlanIt. Code:",
+        "reply": "Got it, thanks!"
       },
       "materials": {
         "file": "Class notes.pdf",
@@ -402,13 +430,16 @@
       "widgets": {
         "today": "Today",
         "subject": "Higher mathematics"
-      },
-      "sync": {
-        "local": "Device",
-        "cloud": "Cloud",
-        "both": "Keep both copies"
       }
-    }
+    },
+    "phone": "Widget and reminders for {platforms}",
+    "alarm": "Class reminder",
+    "before": "{minutes} min early",
+    "room": "Room 204",
+    "share": "Share a schedule with classmates",
+    "how": "How to use a code",
+    "materials": "Notes attached to each class",
+    "sync": "Sign in to see your files and schedule on all your devices."
   },
   "Download": {
     "scan": "Scan with your phone’s camera to open the app store.",
@@ -437,7 +468,7 @@
       },
       "web": {
         "title": "Web App",
-        "description": "Open your schedule on a computer. Sign in to see your changes on your phone too.",
+        "description": "Turn a photo or PDF into a schedule and messages into tasks. You must be 18 or older and approve each AI request.",
         "button": "Open Web App",
         "status": "No install"
       }
@@ -445,9 +476,11 @@
     "mobile": "iPhone and Android"
   },
   "CTA": {
-    "title": "Set up your schedule in a few minutes.",
-    "description": "Create a schedule or get a copy with a code. Start for free without an account.",
-    "button": "Try in your browser"
+    "title": "Start with your class schedule",
+    "button": "Try in your browser",
+    "share": "Share PlanIt",
+    "copied": "Link copied",
+    "copy": "Copy this link to PlanIt"
   },
   "Footer": {
     "product": "Product",
@@ -455,7 +488,8 @@
     "androidTrademarks": "Android and Google Play are trademarks of Google LLC.",
     "androidAttribution": "The <source>Android robot</source> is reproduced or modified from work created and shared by Google and used according to terms described in the <license>Creative Commons 3.0 Attribution License</license>.",
     "cookieSettings": "Cookie preferences",
-    "description": "PlanItflow is the official PlanIt website. Class schedule, tasks and materials in one app."
+    "description": "PlanItflow is the official PlanIt website. Class schedule, tasks and materials in one app.",
+    "top": "Back to top"
   },
   "Privacy": {
     "title": "Privacy Policy",
@@ -481,7 +515,7 @@
   },
   "CookieConsent": {
     "title": "Cookies and analytics",
-    "description": "Necessary browser storage keeps PlanIt working. Optional Firebase Analytics helps us improve PlanIt and turns on only with your consent.",
+    "description": "Your browser stores essential site settings. We only use Firebase Analytics with your consent.",
     "details": "Cookie details",
     "necessaryTitle": "Necessary",
     "necessaryDescription": "Security and preferences",
@@ -512,7 +546,6 @@
     "loadError": "We couldn’t check for updates. You can still read the version dated above.",
     "retry": "Try again",
     "version": "Version",
-    "supportLabel": "PlanIt support",
     "summaries": {
       "privacy": "Data and privacy",
       "cookies": "Browser storage and your choices",
@@ -533,7 +566,11 @@
     "tableHint": "Swipe sideways or use the ← and → keys to see all columns.",
     "tableLabel": "Table {number}",
     "newVersion": "A new version of this document is available.",
-    "refresh": "Reload page"
+    "refresh": "Reload page",
+    "sections": "Document sections",
+    "filter": "Find a section",
+    "empty": "No matching sections. Try another word.",
+    "close": "Close section list"
   },
   "DecorativeCards": {
     "subjects": [
@@ -751,29 +788,57 @@
       "start": "Create your first schedule"
     }
   },
+  "OrbitChat": {
+    "title": "Tell your schedule what to change",
+    "body": "The AI assistant drafts the changes, then you check and save them. Replies every 24 hours: {free} for free, {orbit} with Orbit. For ages 18 and over.",
+    "link": "Try Orbit without a card",
+    "examples": "Example requests",
+    "example": "Example",
+    "schedule": "My schedule",
+    "placeholder": "Write a message…",
+    "hello": "What should I change?",
+    "thinking": "Preparing changes…",
+    "ready": "Review the changes before saving.",
+    "file": "Lab manual.pdf",
+    "style": {
+      "chip": "Decorate",
+      "request": "Decorate my schedule with pictures",
+      "answer": "Picked 3 pictures."
+    },
+    "move": {
+      "chip": "Move",
+      "request": "Move maths from Wednesday to Friday",
+      "answer": "I’ll move maths to Friday."
+    },
+    "attach": {
+      "chip": "Add a file",
+      "request": "Attach the lab manual to physics",
+      "answer": "I’ll add the file to physics."
+    }
+  },
   "Orbit": {
     "title": "PlanIt Orbit — subscription features and pricing",
     "description": "Compare free PlanIt with Orbit. Save unlimited weekly plans, store up to 500 MB in the cloud and try Orbit for 7 days without a card.",
-    "intro": "Rework your week, prepare for exams and keep more study materials in the cloud.",
+    "intro": "Orbit finds time for tasks between classes. You also get more AI assistant replies and ten times the file storage.",
     "price": "USD 1.99",
     "period": "a month, tax included",
     "renewal": "Paid subscriptions renew monthly until you cancel.",
     "trial": "Try it for 7 days. No card, no automatic charge.",
-    "availability": "You can start a trial or subscribe only on the web. Neither option is available in the iOS or Android app yet.",
+    "availability": "Start a trial or subscribe only on the web. On iOS or Android, sign in to the same account.",
     "open": "Open Orbit in the web app",
     "compareLink": "Compare plans",
     "features": "What you get with Orbit",
     "week": {
       "title": "Weekly planning",
-      "body": "When a class moves, find new time for your tasks. See what fits before each deadline and undo the last change to your plan."
+      "body": "See what fits before your deadline and undo the last change if needed."
     },
     "focus": {
       "title": "Study time",
-      "body": "Start the timer from a study block. See how you spend your study time in detailed reports."
+      "body": "Start a timer from your plan and see how much time you spent on each subject compared with your estimate."
     },
     "cloud": {
       "title": "Room for your notes",
-      "body": "Orbit gives you ten times the space for notes, slides and photos. Open them on any device signed in to your account."
+      "body": "Orbit gives you ten times the cloud storage for notes, photos of the board and slides."
     },
     "comparison": "Compare plans",
     "feature": "Feature",
@@ -832,8 +897,8 @@
         "answer": "You can save one weekly plan every seven days for free. Previews don’t count. When you sign in, the limit applies across devices and you need an internet connection to save. Guests can save one local plan per device every seven days. Orbit has no limit on weekly plans."
       },
       "ai": {
-        "question": "How do AI limits work?",
-        "answer": "The table shows the standard AI assistant limits. The assistant requires a verified account, and its 24-hour window starts with the first completed response. AI features require separate consent and are available to people aged 18 and over. Cloud scans count separately from the first submission, with limits for both your account and device. Guests get 3 attempts per device every 24 hours. Service errors don’t use an attempt."
+        "question": "When do AI limits reset?",
+        "answer": "The assistant requires a verified account. Its 24-hour window starts with the first completed reply. Scan limits apply to both account and device from the first upload. Guests get 3 attempts per device every 24 hours. Service errors don’t use a scan attempt."
       },
       "style": {
         "question": "Will I keep my theme when Orbit ends?",
@@ -864,12 +929,43 @@
     "pictures": "Class card pictures",
     "freePictures": "10",
     "orbitPictures": "13",
-    "ads": "No banner ads on iOS and Android"
+    "ads": "No banner ads on iOS and Android",
+    "onlyDifferences": "Differences",
+    "compareIntro": "The free plan includes AI too. You must be 18 or older and approve each request in the web app. The assistant requires a verified account.",
+    "demo": {
+      "title": "English got moved",
+      "body": "Orbit finds another time for your essay. Before you import a new schedule, it shows what changed.",
+      "day": "Tuesday",
+      "sample": "Sample plan",
+      "free": "Free",
+      "lesson": "English class",
+      "task": "Write an essay",
+      "before": "English at 14:00, essay at 15:00",
+      "after": "English at 15:00, essay moved to 16:00",
+      "move": "Move class to 15:00",
+      "reset": "Restore original plan",
+      "examples": "Orbit examples",
+      "plan": "Weekly plan",
+      "compare": "Class changes",
+      "monday": "Monday",
+      "sampleChanges": "Sample import",
+      "change": "Class",
+      "current": "Before",
+      "incoming": "After",
+      "room": "Room",
+      "start": "Start time",
+      "review": "When you apply the update, linked tasks move with the class."
+    },
+    "view": "Features to compare",
+    "highlights": "Highlights",
+    "all": "All",
+    "continueFree": "Start for free"
   },
   "FAQ": {
     "orbitLink": "Compare the free plan and Orbit",
     "badge": "Before you get started",
-    "title": "What to know about PlanIt.",
+    "title": "Common questions",
+    "ask": "Can’t find your question?",
     "support": "Contact support",
     "privacyLink": "Privacy policy",
     "items": {
@@ -902,8 +998,8 @@
         "answer": "No. You get your own copy. After changes, the author can share a new one. Tasks and cloud attachments are not shared."
       },
       "files": {
-        "question": "Which files can I attach? Can I import a schedule from a photo?",
-        "answer": "Attach photos, PDFs, other files and links to classes and tasks. On the web, people aged 18 and over can give separate consent to use AI to read a schedule from a photo or PDF. Check the classes before saving. Enter classes manually or import a copy with a code. You can export a schedule as PDF, Word, Excel, CSV or plain text."
+        "question": "Can I attach files and export my schedule?",
+        "answer": "Yes. Attach photos, PDFs, other files and links to classes and tasks. Export a schedule as PDF, Word, Excel, CSV or plain text."
       },
       "demo": {
         "question": "Will the website demos change my schedule?",
@@ -920,16 +1016,37 @@
       "trial": {
         "question": "Will I be charged after the trial?",
         "answer": "No. The 7-day trial requires no card and ends without a charge. A paid subscription starts when you confirm payment and renews monthly until you cancel. Availability varies by country. Paddle shows the total including taxes before you pay."
+      },
+      "scan": {
+        "question": "Can I scan a photo or PDF without an account?",
+        "answer": "Yes. In the web app, guests aged 18 and up get 3 attempts per device every 24 hours. Give consent for each scan and check the classes and times before saving."
+      },
+      "assistant": {
+        "question": "Can I use the AI assistant without Orbit?",
+        "answer": "Yes. You get {free} replies per 24 hours for free or {paid} with Orbit. Sign in to a verified account in the web app. You must be 18 or older and give consent for each request."
       }
-    }
+    },
+    "more": "More questions about the app and privacy"
   },
   "Guide": {
     "price": "The basic plan is free. In the web app, you can try Orbit for 7 days without a card or subscribe for {price} a month.",
     "code": "Open PlanIt to import a schedule",
-    "create": "Create a schedule in the web app"
+    "create": "Create a schedule in the web app",
+    "scan": "I have a photo or PDF",
+    "scanAction": "Open the web app",
+    "conditions": "You can scan as a guest in the web app. You must be 18 or older and approve each AI request.",
+    "assistant": "Turn a message into tasks",
+    "assistantSteps": "Remove personal details and paste the message into the AI assistant. Review the tasks and dates before saving.",
+    "jump": "Ways to get started in PlanIt",
+    "photo": "Photo or PDF",
+    "byCode": "Use a code",
+    "manually": "By hand",
+    "scanFirst": "In the schedule list, select “Add from photo or file”.",
+    "scanFile": "Add a photo or PDF without student names or grades.",
+    "scanCheck": "Check the classes, times and rooms, then save.",
+    "chat": "From chat"
   },
   "NotFound": {
-    "eyebrow": "404 · Page not found",
     "title": "Page not found.",
     "description": "The page may have moved or the link may contain a typo. Go back or start again from the homepage.",
     "home": "Go home",
@@ -994,5 +1111,12 @@
       "noReceipt": "There’s no confirmation yet. Check again later or contact support.",
       "service": "Something went wrong. Try again or contact support."
     }
+  },
+  "Entry": {
+    "site": "PlanItflow · Official website",
+    "heading": "PlanIt study planner",
+    "description": "Class schedules, tasks and notes on iPhone, Android and the web.",
+    "language": "English",
+    "choose": "Language"
   }
 }

@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import { SITE_URL } from "@/lib/site";
 import { createPageMetadata } from "@/lib/seo";
 import { publishedPages } from "@/content/pages";
-import { NextIntlClientProvider } from "next-intl";
+import { ClientMessages } from "@/components/i18n/ClientMessages";
 import {
-  getMessages,
   getTranslations,
   setRequestLocale,
 } from "next-intl/server";
@@ -12,8 +11,8 @@ import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CookieConsent } from "@/components/ui/CookieConsent";
-import { LocalePreference } from "@/components/i18n/LocalePreference";
 import { FloatingSectionNavigation } from "@/components/ui/FloatingSectionNavigation";
+import { InkObserver } from "@/components/motion/InkObserver";
 import "../globals.css";
 
 const locales = ["uk", "en"] as const;
@@ -60,7 +59,6 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const messages = await getMessages();
 
   return (
     <html lang={locale} suppressHydrationWarning>
@@ -68,19 +66,19 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
       </head>
       <body suppressHydrationWarning className="flex min-h-screen flex-col bg-site-bg font-sans text-site-text antialiased selection:bg-brand/25 selection:text-site-text">
-        <NextIntlClientProvider messages={messages} locale={locale}>
+        <ClientMessages locale={locale} namespaces={["Navigation", "Footer", "SectionNavigation", "CookieConsent", "Platforms"]}>
           <ThemeProvider>
             <CookieConsent>
-              <LocalePreference />
               <Header />
               <main id="main-content" tabIndex={-1} className="flex-grow flex flex-col w-full relative z-10">
                 {children}
               </main>
               <Footer contentLinks={publishedPages.map(page => ({ href: `/${locale}/${page.slug}`, title: page.locales[locale === "uk" ? "uk" : "en"].title }))} />
               <FloatingSectionNavigation />
+              <InkObserver />
             </CookieConsent>
           </ThemeProvider>
-        </NextIntlClientProvider>
+        </ClientMessages>
       </body>
     </html>
   );

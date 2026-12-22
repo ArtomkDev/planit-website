@@ -5,10 +5,11 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useTranslations, useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, BookOpen, CaretDown, Certificate, ClockCounterClockwise, Cookie, DownloadSimple, FileText, Lifebuoy, List, PawPrint, Pulse, Question, RocketLaunch, ShieldCheck, Trash, X } from '@phosphor-icons/react';
+import { ArrowRight, BookOpen, Browser, CaretDown, Certificate, ClockCounterClockwise, Cookie, DownloadSimple, FileText, Lifebuoy, List, PawPrint, Pulse, Question, ShieldCheck, Trash, X } from '@phosphor-icons/react';
 import { OrbitBrandLogo } from '@/components/ui/BrandIcons';
 import { Wordmark } from '@/components/ui/Wordmark';
 import { APP_URL, SUPPORT_URL, buildLocaleUrl } from '@/lib/site';
+import { saveLocalePreference } from '@/lib/locale-preference';
 
 interface HeaderProps {
   onLocaleChange?: () => void;
@@ -36,7 +37,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
   const sections: { id: string; label: string; items: { href: string; label: string; description: string; icon: ReactNode }[] }[] = [
     { id: 'product', label: t('productSection'), items: [
       { href: `/${locale}/getting-started`, label: t('gettingStarted'), description: t('gettingStartedDescription'), icon: <BookOpen weight="bold" className="h-5 w-5" /> },
-      { href: APP_URL, label: t('openApp'), description: t('openAppDescription'), icon: <RocketLaunch weight="bold" className="h-5 w-5" /> },
+      { href: APP_URL, label: t('openApp'), description: t('openAppDescription'), icon: <Browser weight="bold" className="h-5 w-5" /> },
       { href: `/${locale}/download`, label: t('download'), description: t('downloadDescription'), icon: <DownloadSimple weight="bold" className="h-5 w-5" /> },
       { href: `/${locale}/orbit`, label: t('orbit'), description: t('orbitDescription'), icon: <OrbitBrandLogo className="h-6 w-6" /> },
       { href: `/${locale}/characters`, label: t('characters'), description: t('charactersDescription'), icon: <PawPrint weight="bold" className="h-5 w-5" /> },
@@ -86,6 +87,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
   function changeLocale(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    saveLocalePreference(targetLocale);
     window.location.assign(buildLocaleUrl(pathname, window.location.search, window.location.hash, targetLocale));
   }
 
@@ -93,21 +95,21 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
     return items.map(item => (
       <HeaderLink key={item.href} documentNavigation={documentNavigation} href={item.href}
         aria-current={pathname === item.href ? 'page' : undefined} onClick={closeMenu}
-        className="flex min-h-11 gap-3 rounded-md p-3 text-left transition-colors hover:bg-site-surface-muted aria-[current=page]:bg-site-surface-muted">
-        <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-site-text text-site-bg">{item.icon}</span>
+        className="flex min-h-11 items-center gap-3 rounded-2xl p-3 text-left transition-colors hover:bg-site-surface-muted aria-[current=page]:bg-brand-soft">
+        <span aria-hidden="true" className="mt-0.5 flex w-6 shrink-0 justify-center self-start text-brand-strong">{item.icon}</span>
         <span className="min-w-0"><span className="block text-base font-bold leading-6 text-site-text">{item.label}</span>
-          <span className="mt-1 block text-sm leading-6 text-site-muted">{item.description}</span></span>
+          <span className="mt-0.5 block text-sm leading-5 text-site-muted">{item.description}</span></span>
       </HeaderLink>
     ));
   }
 
   return (
-    <header data-site-header ref={headerRef} className={`sticky top-0 w-full border-b border-site-border/70 bg-site-bg/95 backdrop-blur-2xl ${mobileOpen || section ? "z-[70]" : "z-50"}`}
+    <header data-site-header ref={headerRef} className={`sticky top-0 w-full border-b border-site-border/70 bg-site-bg/90 backdrop-blur-xl ${mobileOpen || section ? "z-[70]" : "z-50"}`}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) closeMenu(); }}>
       <a href="#main-content" className="skip-link">{t('skipContent')}</a>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-8">
-          <HeaderLink documentNavigation={documentNavigation} href={`/${locale}`} className="text-2xl font-black tracking-tight text-site-text transition-opacity hover:opacity-75"><Wordmark /></HeaderLink>
+          <HeaderLink documentNavigation={documentNavigation} href={`/${locale}`} className="inline-flex min-h-11 items-center text-2xl font-black tracking-tight text-site-text transition-opacity hover:opacity-75"><Wordmark /></HeaderLink>
           <nav aria-label={t('globalNavigation')} className="hidden items-center gap-1 text-sm font-bold text-site-muted lg:flex">
             {sections.map(group => {
               const open = !mobileOpen && section === group.id;
@@ -115,11 +117,11 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
               return <div key={group.id} className="relative">
                 <button type="button" aria-expanded={open} aria-controls={`header-${group.id}`} data-active={active || undefined}
                   onClick={event => { triggerRef.current = event.currentTarget; setMenu({ pathname, section: open ? '' : group.id, mobile: false }); }}
-                  className="flex min-h-11 items-center gap-1.5 rounded-lg px-4 transition-colors hover:bg-site-surface-muted hover:text-site-text aria-expanded:bg-site-surface-muted aria-expanded:text-site-text data-[active=true]:text-brand-strong">
+                  className="flex min-h-11 items-center gap-1.5 rounded-2xl px-4 transition-colors hover:bg-site-surface-muted hover:text-site-text aria-expanded:bg-brand-soft aria-expanded:text-brand-strong data-[active=true]:text-brand-strong">
                   {group.label}<CaretDown aria-hidden="true" weight="bold" className={`h-3.5 w-3.5 ${open ? 'rotate-180' : ''}`} />
                 </button>
                 <div id={`header-${group.id}`} hidden={!open} className="absolute left-0 top-full w-[22rem] pt-3">
-                  <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-lg border border-site-border bg-site-surface p-2 shadow-[0_24px_70px_-32px_var(--site-surface-shadow)]">{links(group.items)}</div>
+                  <div className="max-h-[calc(100dvh-6rem)] menu-surface overflow-y-auto rounded-3xl border border-site-border bg-site-surface p-2 shadow-[0_24px_70px_-32px_var(--site-surface-shadow)]">{links(group.items)}</div>
                 </div>
               </div>;
             })}
@@ -139,20 +141,24 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
             onClick={() => setMenu({ pathname, section: '', mobile: !mobileOpen })}>{mobileOpen ? <X aria-hidden="true" size={22} /> : <List aria-hidden="true" size={22} />}</button>
         </div>
       </div>
-      <nav id="mobile-navigation" aria-label={t('globalNavigation')} hidden={!mobileOpen} className="absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-y border-site-border bg-site-surface px-4 py-3 shadow-lg lg:hidden">
+      <nav id="mobile-navigation" aria-label={t('globalNavigation')} hidden={!mobileOpen} className="menu-surface absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain rounded-b-3xl border-b border-site-border bg-site-surface px-4 py-3 shadow-lg lg:hidden">
         {sections.map(group => {
           const open = mobileOpen && section === group.id;
           return <div key={group.id} className="mx-auto max-w-xl border-b border-site-border last:border-0">
-            <button type="button" aria-expanded={open} aria-controls={`mobile-${group.id}`}
-              className="flex min-h-13 w-full items-center justify-between gap-2 rounded-lg px-3 text-base font-bold hover:bg-site-surface-muted aria-expanded:text-brand-strong"
+            <button type="button" data-active={group.items.some(item => item.href === pathname) || undefined} aria-expanded={open} aria-controls={`mobile-${group.id}`}
+              className="flex min-h-13 w-full items-center justify-between gap-2 rounded-2xl px-3 text-base font-bold hover:bg-site-surface-muted aria-expanded:text-brand-strong"
               onClick={() => setMenu({ pathname, section: open ? '' : group.id, mobile: true })}>
               {group.label}<CaretDown aria-hidden="true" size={18} weight="bold" className={open ? 'rotate-180' : ''} />
             </button>
-            <div id={`mobile-${group.id}`} hidden={!open} className="pb-2 [&_a]:items-center [&_a]:py-2 [&_a>span:last-child>span:last-child]:hidden">
+            <div id={`mobile-${group.id}`} hidden={!open} className="menu-surface pb-2 [&_a]:items-center [&_a]:py-2 [&_a>span:last-child>span:last-child]:hidden">
               {links(group.items)}
             </div>
           </div>;
         })}
+        <HeaderLink documentNavigation={documentNavigation} href={APP_URL} onClick={closeMenu}
+          className="planit-press mx-auto mt-3 flex min-h-12 max-w-xl items-center justify-center gap-2 rounded-2xl bg-site-text px-4 text-sm font-bold text-site-bg sm:hidden">
+          {t('openApp')}<ArrowRight size={18} weight="bold" aria-hidden="true" />
+        </HeaderLink>
       </nav>
     </header>
   );

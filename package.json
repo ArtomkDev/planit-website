@@ -33,6 +33,7 @@
     "audit:search": "node scripts/audit-search.mjs",
     "monitor": "node scripts/monitor.mjs",
     "monitor:once": "node scripts/monitor.mjs --once",
+    "pictures:sync": "node scripts/sync-class-pictures.mjs",
     "versions:sync": "node scripts/sync-store-versions.mjs",
     "site:update": "node scripts/site-update.mjs",
     "site:check": "node scripts/site-update.mjs --check",

@@ -2,13 +2,15 @@
 
 import { Bell, Check, CheckSquare, Stack } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import {
+  type DemoRenderProps,
   DemoFrame,
   DemoTabs,
   SettingRow,
   SettingsGroup,
 } from "./DemoPrimitives";
+import { FloatingSchedule, makeSlots } from "@/components/ui/FloatingSchedule";
 import styles from "./features.module.css";
 
 const initialSettings = {
@@ -20,7 +22,9 @@ const initialSettings = {
   autoLink: true,
 };
 
-export function ScheduleSettingsDemo() {
+const fallbackSlots = makeSlots({ start: 540, duration: 90, pause: 10 });
+
+export function ScheduleSettingsDemo({ render }: DemoRenderProps) {
   const t = useTranslations("Features.ui");
   const [draft, setDraft] = useState(initialSettings);
   const [saved, setSaved] = useState(initialSettings);
@@ -44,11 +48,13 @@ export function ScheduleSettingsDemo() {
   const crossesMidnight = !durationError && !pauseError && start + duration * 3 + pause * 2 >= 1440;
   const startError = !draft.start ? t("startRequired") : crossesMidnight ? t("invalidTiming") : undefined;
   const valid = !startError && !durationError && !pauseError;
-  function formatTime(value: number) {
-    return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
-  }
-
-  return (
+  const slots = useMemo(() => valid ? makeSlots({ start, duration, pause }) : null, [valid, start, duration, pause]);
+  const preview = (
+    <div data-demo="week" aria-hidden={!valid} inert={!valid}>
+      <FloatingSchedule slots={slots ?? fallbackSlots} />
+    </div>
+  );
+  const editor = (
     <DemoFrame
       title={t("scheduleSettings")}
       onReset={() => {
@@ -129,93 +135,79 @@ export function ScheduleSettingsDemo() {
         </label>
         {pauseError && <p id={`${id}-pause`} role="alert" className={styles.error}>{pauseError}</p>}
       </SettingsGroup>
-      <p className={styles.help}>{t("timingHint")}</p>
-      {valid && (
-        <SettingsGroup title={t("lessonTimes")}>
-          <div className={styles.slotList}>
-            {[0, 1, 2].map((index) => {
-              const lessonStart = start + index * (duration + pause);
-              return (
-                <div key={index}>
-                  <div className={styles.slot}>
-                    <span>{t("lessonNumber", { number: index + 1 })}</span>
-                    <strong>
-                      {formatTime(lessonStart)} –{" "}
-                      {formatTime(lessonStart + duration)}
-                    </strong>
-                  </div>
-                  {index < 2 && (
-                    <p className={styles.slotBreak}>
-                      {t("breakMinutes", { count: pause })}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
+      <div className={styles.slotList} aria-live="polite">
+        {slots?.map(({ start, end }, index) => (
+          <div key={index} className={styles.slot}>
+            <span>{t("lessonNumber", { number: index + 1 })}</span>
+            <strong>{start} – {end}</strong>
+          </div>
+        ))}
+      </div>
+      <details className={styles.moreSettings}>
+        <summary>{t("scheduleDetails")}</summary>
+        <SettingsGroup title={t("cycleWeeks")}>
+          <SettingRow Icon={Stack} label={t("weekCount")} value={draft.repeat} />
+          <div className={styles.expanded}>
+            <DemoTabs
+              label={t("weekCount")}
+              options={[1, 2, 3, 4].map((number) => ({
+                id: String(number),
+                label: String(number),
+              }))}
+              value={draft.repeat}
+              onChange={(repeat) => update({ repeat })}
+            />
           </div>
         </SettingsGroup>
-      )}
-      <SettingsGroup title={t("cycleWeeks")}>
-        <SettingRow Icon={Stack} label={t("weekCount")} value={draft.repeat} />
-        <div className={styles.expanded}>
-          <DemoTabs
-            label={t("weekCount")}
-            options={[1, 2, 3, 4].map((number) => ({
-              id: String(number),
-              label: String(number),
-            }))}
-            value={draft.repeat}
-            onChange={(repeat) => update({ repeat })}
+        <SettingsGroup title={t("reminders")}>
+          <SettingRow
+            Icon={Bell}
+            label={t("reminderMode")}
+            value={
+              draft.reminder === "off"
+                ? t("off")
+                : t("beforeMinutes", { minutes: draft.reminder })
+            }
           />
-        </div>
-      </SettingsGroup>
-      <SettingsGroup title={t("reminders")}>
-        <SettingRow
-          Icon={Bell}
-          label={t("reminderMode")}
-          value={
-            draft.reminder === "off"
-              ? t("off")
-              : t("beforeMinutes", { minutes: draft.reminder })
-          }
-        />
-        <div className={styles.expanded}>
-          <div className={styles.chips}>
-            {["off", "5", "10", "15", "30", "60"].map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={value === draft.reminder}
-                onClick={() => update({ reminder: value })}
-              >
-                {value === "off"
-                  ? t("off")
-                  : t("minutes", { count: Number(value) })}
-              </button>
-            ))}
+          <div className={styles.expanded}>
+            <div className={styles.chips}>
+              {["off", "5", "10", "15", "30", "60"].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={value === draft.reminder}
+                  onClick={() => update({ reminder: value })}
+                >
+                  {value === "off"
+                    ? t("off")
+                    : t("minutes", { count: Number(value) })}
+                </button>
+              ))}
+            </div>
+            <p className={styles.help}>{t("reminderDemoHint")}</p>
           </div>
-          <p className={styles.help}>{t("reminderDemoHint")}</p>
-        </div>
-      </SettingsGroup>
-      <SettingsGroup title={t("tasks")}>
-        <SettingRow
-          Icon={CheckSquare}
-          label={t("autoLink")}
-          value={t("autoLinkHint")}
-          trailing={
-            <button
-              type="button"
-              className={styles.switch}
-              role="switch"
-              aria-label={t("autoLink")}
-              aria-checked={draft.autoLink}
-              onClick={() => update({ autoLink: !draft.autoLink })}
-            >
-              <span />
-            </button>
-          }
-        />
-      </SettingsGroup>
+        </SettingsGroup>
+        <SettingsGroup title={t("tasks")}>
+          <SettingRow
+            Icon={CheckSquare}
+            label={t("autoLink")}
+            value={t("autoLinkHint")}
+            trailing={
+              <button
+                type="button"
+                className={styles.switch}
+                role="switch"
+                aria-label={t("autoLink")}
+                aria-checked={draft.autoLink}
+                onClick={() => update({ autoLink: !draft.autoLink })}
+              >
+                <span />
+              </button>
+            }
+          />
+        </SettingsGroup>
+      </details>
     </DemoFrame>
   );
+  return render({ preview, editor });
 }

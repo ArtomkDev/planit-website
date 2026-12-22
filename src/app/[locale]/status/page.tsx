@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowUpRight, ClockCounterClockwise, EnvelopeSimple } from "@phosphor-icons/react/ssr";
+import { ArrowUpRight, ClockCounterClockwise, DeviceMobile, EnvelopeSimple, WifiHigh } from "@phosphor-icons/react/ssr";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ClientMessages } from "@/components/i18n/ClientMessages";
 import { AccentRule } from "@/components/ui/AccentRule";
 import { AndroidRobotLogo, AppleBrandLogo } from "@/components/ui/BrandIcons";
 import versions from "@/content/store-versions.json";
@@ -28,16 +29,26 @@ export default async function StatusPage({ params }: Props) {
   ] as const;
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-6 py-14 md:py-20">
-      <span className="mb-4 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-brand-strong">
+    <article className="mx-auto w-full max-w-3xl px-6 py-8 md:py-14">
+      <span className="mb-4 inline-flex items-center gap-3 text-base font-bold text-brand-strong">
         <AccentRule />{t("Navigation.supportSection")}
       </span>
-      <h1 className="text-4xl font-black tracking-tight md:text-5xl">{t("Navigation.status")}</h1>
-      <ServerMonitor />
-      <h2 className="mt-10 text-2xl font-bold tracking-tight [@media(scripting:none)]:hidden">{t("Status.device")}</h2>
-      <p className="mt-2 text-sm leading-6 text-site-muted [@media(scripting:none)]:hidden">{t("Status.deviceScope")}</p>
-      <ConnectionCheck />
-      <h2 className="mt-10 text-2xl font-bold tracking-tight">{t("Status.releases")}</h2>
+      <h1 className="page-title">{t("Navigation.status")}</h1>
+      <nav aria-label={t("Navigation.status")} className="mt-5 flex flex-wrap gap-2">
+        <a className="section-link [@media(scripting:none)]:hidden" href="#connection">
+          <WifiHigh aria-hidden="true" className="text-brand-strong" weight="bold" size={18} />{t("Status.jumpConnection")}
+        </a>
+        <a className="section-link" href="#releases">
+          <DeviceMobile aria-hidden="true" className="text-brand-strong" weight="bold" size={18} />{t("Status.jumpReleases")}
+        </a>
+      </nav>
+      <ClientMessages locale={locale} namespaces={["Status", "Platforms"]}>
+        <ServerMonitor />
+        <h2 id="connection" className="mt-10 text-2xl font-bold tracking-tight [@media(scripting:none)]:hidden">{t("Status.device")}</h2>
+        <p className="mt-2 text-sm leading-6 text-site-muted [@media(scripting:none)]:hidden">{t("Status.deviceScope")}</p>
+        <ConnectionCheck />
+      </ClientMessages>
+      <h2 id="releases" className="mt-10 text-2xl font-bold tracking-tight">{t("Status.releases")}</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {stores.map(({ platform, href, Logo }) => {
           const release = versions.history.find(item => item.platform === platform && item.version === versions[platform]);

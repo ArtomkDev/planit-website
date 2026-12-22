@@ -22,6 +22,7 @@ import {
   SettingRow,
   SettingsGroup,
 } from "./DemoPrimitives";
+import { inkAt } from "@/components/motion/Ink";
 import styles from "./features.module.css";
 
 type ExpandedField =
@@ -97,6 +98,11 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
         : t("beforeMinutes", { minutes: draft.reminder });
 
   const preview = (
+    <>
+    <div aria-hidden="true" data-ink="" className={`taped ink-drop ${styles.change}`}>
+      <strong>{t("chemistry")}, 09:00</strong>
+      <span><del>{t("lecture")}</del> <ins className="ink-write" style={inkAt(1050, 560)}>{t("practice")}</ins></span>
+    </div>
     <LessonPreview
       lesson={{
         subjectName: draft.subject,
@@ -113,6 +119,7 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
         timeEnd: draft.end || "—",
       }}
     />
+    </>
   );
   const editor = (
     <DemoFrame
@@ -274,124 +281,127 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
           />
         )}
       </SettingsGroup>
-      <SettingsGroup title={t("location")}>
-        <SettingRow
-          Icon={MapPin}
-          label={t("room")}
-          value={draft.room}
-          expanded={expanded === "room"}
-          onClick={() => toggle("room")}
-        />
-        {expanded === "room" && (
-          <div className={styles.expanded}>
-            <label className={styles.help}>
-              {t("room")}
-              <input
-                className={styles.input}
-                value={draft.room}
-                maxLength={40}
-                onChange={(event) => update({ room: event.target.value })}
-              />
-            </label>
-          </div>
-        )}
-      </SettingsGroup>
-      <SettingsGroup title={t("people")}>
-        <SettingRow
-          Icon={User}
-          label={t("teacher")}
-          value={draft.teacher}
-          expanded={expanded === "teacher"}
-          onClick={() => toggle("teacher")}
-        />
-        {expanded === "teacher" && (
-          <ChoiceList
-            label={t("teacher")}
-            options={[t("teacherName"), t("secondTeacher"), t("thirdTeacher")]}
-            value={draft.teacher}
-            onChange={(teacher) => {
-              update({ teacher });
-              setExpanded(null);
-            }}
+      <details className={styles.moreSettings}>
+        <summary>{t("lessonDetails")}</summary>
+        <SettingsGroup title={t("location")}>
+          <SettingRow
+            Icon={MapPin}
+            label={t("room")}
+            value={draft.room}
+            expanded={expanded === "room"}
+            onClick={() => toggle("room")}
           />
-        )}
-      </SettingsGroup>
-      <SettingsGroup title={t("repeat")}>
-        <SettingRow
-          Icon={CalendarDots}
-          label={t("when")}
-          value={repeatValue}
-          expanded={expanded === "repeat"}
-          onClick={() => toggle("repeat")}
-        />
-        {expanded === "repeat" && (
-          <div className={styles.expanded}>
-            <DemoTabs
-              label={t("repeat")}
-              options={[
-                { id: "all", label: t("everyWeek") },
-                { id: "selected", label: t("chooseWeeks") },
-              ]}
-              value={draft.weeks.length === 2 ? "all" : "selected"}
-              onChange={(mode) =>
-                update({ weeks: mode === "all" ? [1, 2] : [1] })
-              }
+          {expanded === "room" && (
+            <div className={styles.expanded}>
+              <label className={styles.help}>
+                {t("room")}
+                <input
+                  className={styles.input}
+                  value={draft.room}
+                  maxLength={40}
+                  onChange={(event) => update({ room: event.target.value })}
+                />
+              </label>
+            </div>
+          )}
+        </SettingsGroup>
+        <SettingsGroup title={t("people")}>
+          <SettingRow
+            Icon={User}
+            label={t("teacher")}
+            value={draft.teacher}
+            expanded={expanded === "teacher"}
+            onClick={() => toggle("teacher")}
+          />
+          {expanded === "teacher" && (
+            <ChoiceList
+              label={t("teacher")}
+              options={[t("teacherName"), t("secondTeacher"), t("thirdTeacher")]}
+              value={draft.teacher}
+              onChange={(teacher) => {
+                update({ teacher });
+                setExpanded(null);
+              }}
             />
-            <p className={styles.help}>{t("cycleWeeks")}</p>
-            <div className={styles.chips}>
-              {[1, 2].map((week) => (
-                <button
-                  key={week}
-                  type="button"
-                  aria-label={t("week", { number: week })}
-                  aria-pressed={draft.weeks.includes(week)}
-                  onClick={() => {
-                    if (draft.weeks.includes(week) && draft.weeks.length === 1)
-                      return;
-                    update({
-                      weeks: draft.weeks.includes(week)
-                        ? draft.weeks.filter((value) => value !== week)
-                        : [...draft.weeks, week].sort(),
-                    });
-                  }}
-                >
-                  {week}
-                </button>
-              ))}
+          )}
+        </SettingsGroup>
+        <SettingsGroup title={t("repeat")}>
+          <SettingRow
+            Icon={CalendarDots}
+            label={t("when")}
+            value={repeatValue}
+            expanded={expanded === "repeat"}
+            onClick={() => toggle("repeat")}
+          />
+          {expanded === "repeat" && (
+            <div className={styles.expanded}>
+              <DemoTabs
+                label={t("repeat")}
+                options={[
+                  { id: "all", label: t("everyWeek") },
+                  { id: "selected", label: t("chooseWeeks") },
+                ]}
+                value={draft.weeks.length === 2 ? "all" : "selected"}
+                onChange={(mode) =>
+                  update({ weeks: mode === "all" ? [1, 2] : [1] })
+                }
+              />
+              <p className={styles.help}>{t("cycleWeeks")}</p>
+              <div className={styles.chips}>
+                {[1, 2].map((week) => (
+                  <button
+                    key={week}
+                    type="button"
+                    aria-label={t("week", { number: week })}
+                    aria-pressed={draft.weeks.includes(week)}
+                    onClick={() => {
+                      if (draft.weeks.includes(week) && draft.weeks.length === 1)
+                        return;
+                      update({
+                        weeks: draft.weeks.includes(week)
+                          ? draft.weeks.filter((value) => value !== week)
+                          : [...draft.weeks, week].sort(),
+                      });
+                    }}
+                  >
+                    {week}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        )}
-      </SettingsGroup>
-      <SettingsGroup title={t("reminders")}>
-        <SettingRow
-          Icon={Bell}
-          label={t("reminderMode")}
-          value={reminderValue}
-          expanded={expanded === "reminder"}
-          onClick={() => toggle("reminder")}
-        />
-        {expanded === "reminder" && (
-          <div className={styles.expanded}>
-            <div className={styles.chips}>
-              {["default", "off", "5", "10", "15", "30", "60"].map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={draft.reminder === value}
-                  onClick={() => update({ reminder: value })}
-                >
-                  {value === "default"
-                    ? t("default")
-                    : value === "off"
-                      ? t("off")
-                      : t("minutes", { count: Number(value) })}
-                </button>
-              ))}
+          )}
+        </SettingsGroup>
+        <SettingsGroup title={t("reminders")}>
+          <SettingRow
+            Icon={Bell}
+            label={t("reminderMode")}
+            value={reminderValue}
+            expanded={expanded === "reminder"}
+            onClick={() => toggle("reminder")}
+          />
+          {expanded === "reminder" && (
+            <div className={styles.expanded}>
+              <div className={styles.chips}>
+                {["default", "off", "5", "10", "15", "30", "60"].map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={draft.reminder === value}
+                    onClick={() => update({ reminder: value })}
+                  >
+                    {value === "default"
+                      ? t("default")
+                      : value === "off"
+                        ? t("off")
+                        : t("minutes", { count: Number(value) })}
+                  </button>
+                ))}
+              </div>
+              <p className={styles.help}>{t("reminderDemoHint")}</p>
             </div>
-            <p className={styles.help}>{t("reminderDemoHint")}</p>
-          </div>
-        )}
-      </SettingsGroup>
+          )}
+        </SettingsGroup>
+      </details>
     </DemoFrame>
   );
   return render({ editor, preview });

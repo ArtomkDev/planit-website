@@ -88,8 +88,14 @@ export function CookieConsent({ children }: { children: ReactNode }) {
       window.localStorage.setItem(storageKey, JSON.stringify({ choice: next, version: 1, updatedAt: new Date().toISOString() }));
     } catch { /* Keep the choice for this session. */ }
     if (!preferencesOpen) {
-      const primary = document.querySelector<HTMLElement>("#top a");
-      primary?.focus();
+      const primary = document.querySelector<HTMLElement>("[data-hero-actions] a");
+      // On a phone the introduction may be a full screen above the cookie notice.
+      const target = primary && primary.getBoundingClientRect().top >= 64
+        ? primary : document.getElementById("features-title");
+      requestAnimationFrame(() => {
+        target?.focus({ preventScroll: true });
+        target?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      });
     }
     setChoice(next);
     close();
@@ -113,9 +119,7 @@ export function CookieConsent({ children }: { children: ReactNode }) {
       }
     }}>
     <div className="flex items-center gap-3">
-      <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-brand-soft text-brand">
-        <Cookie size={24} weight="duotone" />
-      </span>
+      <Cookie aria-hidden="true" size={28} weight="duotone" className="shrink-0 -rotate-12 text-brand-strong" />
       <h2 id="cookie-consent-title" className="min-w-0 flex-1 text-base sm:text-lg font-black leading-tight tracking-tight text-site-text">{t("title")}</h2>
       {preferencesOpen && <button type="button" onClick={close} aria-label={t("close")} className="-mr-1.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-site-muted hover:bg-site-surface-muted">
         <X aria-hidden="true" size={18} weight="bold" />
@@ -155,7 +159,7 @@ export function CookieConsent({ children }: { children: ReactNode }) {
   </aside>;
 
   return (
-    <FirstVisit.Provider value={!preferencesOpen && panel ? <div className="mt-6 max-w-lg">{panel}</div> : null}>
+    <FirstVisit.Provider value={!preferencesOpen && panel ? <div className="first-visit mx-auto mt-8 max-w-5xl lg:mt-2">{panel}</div> : null}>
       {children}
       {preferencesOpen && (
         <dialog ref={dialog} aria-labelledby="cookie-consent-title" onCancel={close}

@@ -9,8 +9,6 @@ export interface BentoCardProps {
   children: ReactNode;
   className?: string;
   contentClassName?: string;
-  colorPrimary?: string;
-  colorSecondary?: string;
   spotlightColor?: string;
   pattern?: ReactNode;
 }
@@ -19,8 +17,6 @@ export const BentoCard = ({
   children,
   className,
   contentClassName,
-  colorPrimary = "rgba(99, 102, 241, 0.12)",
-  colorSecondary = "rgba(168, 85, 247, 0.12)",
   spotlightColor = "rgba(99, 102, 241, 0.15)",
   pattern,
 }: BentoCardProps) => {
@@ -37,8 +33,8 @@ export const BentoCard = ({
   const smoothTiltX = useSpring(tiltX, { stiffness: 150, damping: 20 });
   const smoothTiltY = useSpring(tiltY, { stiffness: 150, damping: 20 });
 
-  const rotateX = useTransform(smoothTiltY, [-0.5, 0.5], ["8deg", "-8deg"]);
-  const rotateY = useTransform(smoothTiltX, [-0.5, 0.5], ["-8deg", "8deg"]);
+  const rotateX = useTransform(smoothTiltY, [-0.5, 0.5], ["2deg", "-2deg"]);
+  const rotateY = useTransform(smoothTiltX, [-0.5, 0.5], ["-2deg", "2deg"]);
 
   const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
     if (!ref.current || reduceMotion) return;
@@ -76,26 +72,14 @@ export const BentoCard = ({
       onMouseEnter={handleMouseEnter}
       variants={fadeInUp}
       style={{ rotateX: reduceMotion ? 0 : rotateX, rotateY: reduceMotion ? 0 : rotateY, transformStyle: "preserve-3d" }}
-      whileHover={reduceMotion ? undefined : { scale: 1.02 }}
+      whileHover={reduceMotion ? undefined : { y: -2 }}
       className={cn(
-        "relative rounded-[2.5rem] flex flex-col group group/card perspective-1000 transform-gpu shadow-[0_18px_48px_-38px_var(--site-surface-shadow)] hover:shadow-[0_30px_60px_-24px_var(--site-surface-shadow)] transition-shadow duration-500",
+        "relative rounded-[1.75rem] flex flex-col group group/card perspective-1000 transform-gpu shadow-[0_18px_48px_-38px_var(--site-surface-shadow)] hover:shadow-[0_30px_60px_-24px_var(--site-surface-shadow)] transition-shadow duration-500",
         className
       )}
     >
-      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[2.5rem] border border-site-border/85 bg-site-surface/82 backdrop-blur-2xl transition-colors duration-500 group-hover/card:border-site-border-strong">
-        <div className="absolute inset-0 opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 overflow-hidden z-0">
-          <div
-            className="absolute -top-[100%] -left-[100%] w-[300%] h-[300%] blur-[140px] opacity-60 mix-blend-normal dark:mix-blend-lighten motion-safe:animate-spin [animation-duration:30s]"
-            style={{
-              background: `conic-gradient(from 0deg at 50% 50%, ${colorPrimary} 0%, transparent 20%, ${colorSecondary} 50%, transparent 80%, ${colorPrimary} 100%)`,
-            }}
-          />
-          <div
-            className="absolute -bottom-[50%] -right-[50%] w-[200%] h-[200%] blur-[120px] opacity-50 mix-blend-normal dark:mix-blend-lighten motion-safe:animate-spin [animation-duration:25s] [animation-direction:reverse]"
-            style={{
-              background: `radial-gradient(ellipse at center, ${colorSecondary} 0%, transparent 70%)`,
-            }}
-          />
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[1.75rem] border border-site-border/85 bg-site-surface/82 backdrop-blur-2xl transition-colors duration-500 group-hover/card:border-site-border-strong">
+        <div className="absolute inset-0 opacity-0 group-hover/card:opacity-100 transition-opacity duration-200 overflow-hidden z-0">
           <motion.div
             className="absolute inset-0 z-10 opacity-80"
             style={{ background: spotlight }}

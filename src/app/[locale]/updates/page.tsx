@@ -1,3 +1,4 @@
+import { ChoiceStrip } from "@/components/ui/ChoiceStrip";
 import { ArrowUpRight, Pulse } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -22,32 +23,41 @@ export default async function UpdatesPage({ params }: Props) {
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-6 py-14 md:py-20">
-      <span className="mb-4 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-widest text-brand-strong">
+    <article className="mx-auto w-full max-w-3xl px-6 py-8 md:py-14">
+      <span className="mb-4 inline-flex items-center gap-3 text-base font-bold text-brand-strong">
         <AccentRule />{t("Navigation.productSection")}
       </span>
-      <h1 className="text-4xl font-black tracking-tight md:text-5xl">{t("Navigation.updates")}</h1>
+      <h1 className="page-title">{t("Navigation.updates")}</h1>
       <p className="mt-4 leading-7 text-site-muted">{t("Updates.intro")}</p>
-      <ol className="mt-8">
+      <ChoiceStrip
+        name="releases"
+        legend={t("Updates.choose")}
+        controls="release-list"
+        choices={[
+          { value: "all", label: t("Updates.all") },
+          { value: "ios", label: t("Platforms.items.ios.title") },
+          { value: "android", label: t("Platforms.items.android.title") },
+        ]}
+      />
+      <ol id="release-list" className="mt-6 grid gap-4">
         {versions.history.map(({ platform, version, date }) => {
           const key = platform + "_" + version.replaceAll(".", "_");
           const note = `Updates.notes.${key}`;
           const Logo = platform === "ios" ? AppleBrandLogo : AndroidRobotLogo;
           return (
-            <li key={key} className="relative flex gap-4 pb-8 last:pb-0 sm:gap-6">
-              <div aria-hidden="true" className="absolute top-12 bottom-0 left-6 w-px bg-site-border in-[li:last-child]:hidden" />
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-site-border bg-site-surface">
-                <Logo className="size-6" />
-              </span>
-              <div className="min-w-0 grow">
-                <div className="flex flex-col gap-x-4 gap-y-1 sm:flex-row sm:items-center sm:justify-between">
-                  <h2 className="text-xl font-bold">{t(`Platforms.items.${platform}.title`)} {version}</h2>
+            <li key={key} data-platform={platform} className="release" data-ink="">
+              <div className="rounded-3xl border border-site-border bg-site-surface p-5 pb-3 sm:p-6 sm:pb-4">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  <h2 className="flex items-center gap-2.5 text-xl font-bold">
+                    <Logo aria-hidden="true" className={`size-6 shrink-0 ${platform === "android" ? "text-brand-teal-strong" : ""}`} />
+                    {t(`Platforms.items.${platform}.title`)} {version}
+                  </h2>
                   <time className="text-sm font-medium text-site-muted" dateTime={date}>{dates.format(new Date(date))}</time>
                 </div>
-                {t.has(`${note}.title`) && <h3 className="mt-3 text-lg font-bold">{t(`${note}.title`)}</h3>}
+                {t.has(`${note}.title`) && <h3 className="mt-4 text-lg font-bold">{t(`${note}.title`)}</h3>}
                 <p className="mt-1 leading-7 text-site-muted">{t.has(`${note}.body`) ? t(`${note}.body`) : t("Updates.more")}</p>
                 <a href={platform === "ios" ? APP_STORE_URL : PLAY_MARKET_URL} target="_blank" rel="noopener noreferrer"
-                  className="mt-1 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand-strong underline-offset-4 hover:underline">
+                  className="mt-2 inline-flex min-h-11 w-fit items-center gap-2 text-sm font-bold text-brand-strong underline-offset-4 hover:underline">
                   {t(`Platforms.items.${platform}.button`)}<ArrowUpRight aria-hidden="true" weight="bold" size={18} />
                 </a>
               </div>

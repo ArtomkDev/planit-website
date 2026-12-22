@@ -1,0 +1,125 @@
+.mark { overflow: visible; }
+.mark * { transform-box: view-box; }
+.body, .ring { transform-origin: 24px 24px; }
+.eyes { transition: transform 300ms ease-in-out; }
+.blink { transform-origin: 24px 22px; }
+.warm, .cool { transform-origin: 50px 50px; }
+.star { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; }
+.check { opacity: 0; transform-origin: 24px 24px; }
+/* The planet reads along while someone types. */
+[data-state="listening"] .eyes { transform: translate(0, 2.4px) scale(1.08); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .body { animation: float 4.3s ease-in-out infinite; }
+  .ring { animation: sway 4.3s ease-in-out infinite; }
+  .blink { animation: blink 5.2s linear infinite; }
+  .warm { animation: warm 12.3s linear infinite; }
+  .cool { animation: cool 18.5s linear infinite; }
+  [data-state="thinking"] .star { animation: near 3.2s linear infinite; }
+  [data-state="thinking"] .far { animation-name: far; }
+  [data-state="thinking"] .eyes { animation: look 3.2s linear infinite; }
+  [data-state="answered"] .body { animation: hop 650ms ease-out, float 4.3s ease-in-out 650ms infinite; }
+  [data-state="answered"] .check { animation: check 1010ms ease-in-out; }
+  [data-state="answered"] .eyes { animation: rest 1010ms ease-in-out; }
+}
+@keyframes float { 25% { transform: translateY(1.5px); } 75% { transform: translateY(-1.5px); } }
+@keyframes sway { 25% { transform: rotate(4deg); } 75% { transform: rotate(-4deg); } }
+@keyframes blink { 0%, 54%, 58%, 94%, 98%, 100% { transform: none; } 55.5%, 95.5% { transform: scaleY(.1); } }
+@keyframes warm {
+  from { transform: rotate(0deg) scale(-1, 1); }
+  50% { transform: rotate(180deg) scale(-1, 1.22); }
+  to { transform: rotate(360deg) scale(-1, 1); }
+}
+@keyframes cool {
+  from { transform: rotate(200deg) scaleY(1.25); }
+  50% { transform: rotate(20deg) scaleY(.75); }
+  to { transform: rotate(-160deg) scaleY(1.25); }
+}
+@keyframes hop {
+  16% { transform: translateY(1.5px) scale(1.03, .97); }
+  52% { transform: translateY(-4.8px) rotate(-2deg) scale(.91, 1.09); }
+}
+@keyframes check { 0%, 100% { opacity: 0; transform: scale(.8); } 22%, 77% { opacity: 1; transform: scale(1); } }
+@keyframes rest { 0%, 100% { opacity: 1; } 22%, 77% { opacity: 0; } }
+/* Sampled from the app: the star hurries behind the planet and lingers in front, the eyes follow. */
+@keyframes near {
+  0% { opacity: 1; transform: translate(21.1px, 2.1px) rotate(20deg) scale(0.88); }
+  4.167% { opacity: 1; transform: translate(18.6px, 3.5px) rotate(34deg) scale(0.92); }
+  8.333% { opacity: 1; transform: translate(15.2px, 4.6px) rotate(47deg) scale(0.95); }
+  12.5% { opacity: 1; transform: translate(11.5px, 5.3px) rotate(59deg) scale(0.97); }
+  16.67% { opacity: 1; transform: translate(7.7px, 5.8px) rotate(70deg) scale(0.99); }
+  20.83% { opacity: 1; transform: translate(3.8px, 6.1px) rotate(80deg) scale(1.00); }
+  25% { opacity: 1; transform: translate(0.0px, 6.2px) rotate(90deg) scale(1.00); }
+  29.17% { opacity: 1; transform: translate(-3.8px, 6.1px) rotate(100deg) scale(1.00); }
+  33.33% { opacity: 1; transform: translate(-7.7px, 5.8px) rotate(110deg) scale(0.99); }
+  37.5% { opacity: 1; transform: translate(-11.5px, 5.3px) rotate(121deg) scale(0.97); }
+  41.67% { opacity: 1; transform: translate(-15.2px, 4.6px) rotate(133deg) scale(0.95); }
+  45.83% { opacity: 1; transform: translate(-18.6px, 3.5px) rotate(146deg) scale(0.92); }
+  50% { opacity: 1; transform: translate(-21.1px, 2.1px) rotate(160deg) scale(0.88); }
+  54.17% { opacity: 1; transform: translate(-22.4px, 0.5px) rotate(176deg) scale(0.83); }
+  58.33% { opacity: 0; transform: translate(-22.0px, -1.4px) rotate(193deg) scale(0.78); }
+  62.5% { opacity: 0; transform: translate(-19.3px, -3.2px) rotate(211deg) scale(0.73); }
+  66.67% { opacity: 0; transform: translate(-14.5px, -4.7px) rotate(230deg) scale(0.68); }
+  70.83% { opacity: 0; transform: translate(-7.8px, -5.8px) rotate(250deg) scale(0.65); }
+  75% { opacity: 0; transform: translate(-0.0px, -6.2px) rotate(270deg) scale(0.64); }
+  79.17% { opacity: 0; transform: translate(7.8px, -5.8px) rotate(290deg) scale(0.65); }
+  83.33% { opacity: 0; transform: translate(14.5px, -4.7px) rotate(310deg) scale(0.68); }
+  87.5% { opacity: 0; transform: translate(19.3px, -3.2px) rotate(329deg) scale(0.73); }
+  91.67% { opacity: 0; transform: translate(22.0px, -1.4px) rotate(347deg) scale(0.78); }
+  95.83% { opacity: 1; transform: translate(22.4px, 0.5px) rotate(364deg) scale(0.83); }
+  100% { opacity: 1; transform: translate(21.1px, 2.1px) rotate(380deg) scale(0.88); }
+}
+@keyframes far {
+  0% { opacity: 0; transform: translate(21.1px, 2.1px) rotate(20deg) scale(0.88); }
+  4.167% { opacity: 0; transform: translate(18.6px, 3.5px) rotate(34deg) scale(0.92); }
+  8.333% { opacity: 0; transform: translate(15.2px, 4.6px) rotate(47deg) scale(0.95); }
+  12.5% { opacity: 0; transform: translate(11.5px, 5.3px) rotate(59deg) scale(0.97); }
+  16.67% { opacity: 0; transform: translate(7.7px, 5.8px) rotate(70deg) scale(0.99); }
+  20.83% { opacity: 0; transform: translate(3.8px, 6.1px) rotate(80deg) scale(1.00); }
+  25% { opacity: 0; transform: translate(0.0px, 6.2px) rotate(90deg) scale(1.00); }
+  29.17% { opacity: 0; transform: translate(-3.8px, 6.1px) rotate(100deg) scale(1.00); }
+  33.33% { opacity: 0; transform: translate(-7.7px, 5.8px) rotate(110deg) scale(0.99); }
+  37.5% { opacity: 0; transform: translate(-11.5px, 5.3px) rotate(121deg) scale(0.97); }
+  41.67% { opacity: 0; transform: translate(-15.2px, 4.6px) rotate(133deg) scale(0.95); }
+  45.83% { opacity: 0; transform: translate(-18.6px, 3.5px) rotate(146deg) scale(0.92); }
+  50% { opacity: 0; transform: translate(-21.1px, 2.1px) rotate(160deg) scale(0.88); }
+  54.17% { opacity: 0; transform: translate(-22.4px, 0.5px) rotate(176deg) scale(0.83); }
+  58.33% { opacity: 1; transform: translate(-22.0px, -1.4px) rotate(193deg) scale(0.78); }
+  62.5% { opacity: 1; transform: translate(-19.3px, -3.2px) rotate(211deg) scale(0.73); }
+  66.67% { opacity: 1; transform: translate(-14.5px, -4.7px) rotate(230deg) scale(0.68); }
+  70.83% { opacity: 1; transform: translate(-7.8px, -5.8px) rotate(250deg) scale(0.65); }
+  75% { opacity: 1; transform: translate(-0.0px, -6.2px) rotate(270deg) scale(0.64); }
+  79.17% { opacity: 1; transform: translate(7.8px, -5.8px) rotate(290deg) scale(0.65); }
+  83.33% { opacity: 1; transform: translate(14.5px, -4.7px) rotate(310deg) scale(0.68); }
+  87.5% { opacity: 1; transform: translate(19.3px, -3.2px) rotate(329deg) scale(0.73); }
+  91.67% { opacity: 1; transform: translate(22.0px, -1.4px) rotate(347deg) scale(0.78); }
+  95.83% { opacity: 0; transform: translate(22.4px, 0.5px) rotate(364deg) scale(0.83); }
+  100% { opacity: 0; transform: translate(21.1px, 2.1px) rotate(380deg) scale(0.88); }
+}
+@keyframes look {
+  0% { transform: translate(2.4px, -0.9px); }
+  4.167% { transform: translate(2.1px, -0.7px); }
+  8.333% { transform: translate(1.8px, -0.5px); }
+  12.5% { transform: translate(1.3px, -0.3px); }
+  16.67% { transform: translate(0.9px, -0.1px); }
+  20.83% { transform: translate(0.4px, 0.0px); }
+  25% { transform: translate(0.0px, 0.2px); }
+  29.17% { transform: translate(-0.4px, 0.3px); }
+  33.33% { transform: translate(-0.9px, 0.3px); }
+  37.5% { transform: translate(-1.3px, 0.4px); }
+  41.67% { transform: translate(-1.8px, 0.4px); }
+  45.83% { transform: translate(-2.1px, 0.4px); }
+  50% { transform: translate(-2.4px, 0.3px); }
+  54.17% { transform: translate(-2.6px, 0.1px); }
+  58.33% { transform: translate(-2.5px, -0.1px); }
+  62.5% { transform: translate(-2.2px, -0.4px); }
+  66.67% { transform: translate(-1.7px, -0.8px); }
+  70.83% { transform: translate(-0.9px, -1.1px); }
+  75% { transform: translate(-0.0px, -1.4px); }
+  79.17% { transform: translate(0.9px, -1.5px); }
+  83.33% { transform: translate(1.7px, -1.6px); }
+  87.5% { transform: translate(2.2px, -1.5px); }
+  91.67% { transform: translate(2.5px, -1.4px); }
+  95.83% { transform: translate(2.6px, -1.2px); }
+  100% { transform: translate(2.4px, -0.9px); }
+}

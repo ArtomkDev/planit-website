@@ -1,0 +1,4 @@
+interface:
+  display_name: "PlanIt Design"
+  short_description: "Дизайн, доступність і рух на сайті PlanIt"
+  default_prompt: "Застосуй $planit-design до сайту PlanIt, перевіривши перший екран, дії та рух в обох темах і мовах."

@@ -16,6 +16,7 @@ async function loadModule(path) {
 const { buildLocaleUrl, resolveSiteUrl, mobileStoreUrl } = await loadModule('src/lib/site.ts');
 const { createMarketingEvent, dispatchMarketingEvent } = await loadModule('src/lib/marketing-events.ts');
 const { getReadableCardStyle, contrastRatio } = await loadModule('src/lib/card-contrast.ts');
+const { fromHex, toHex, gradientAngle } = await loadModule('src/lib/demo-color.ts');
 const { createConsentGate, analyticsOnlyConsent, deniedConsent, isAnalyticsPage } = await loadModule('src/lib/analytics-consent.ts');
 const { parseCookiePreference } = await loadModule('src/lib/cookie-preferences.ts');
 
@@ -40,7 +41,9 @@ test('website identity uses the production domain and rejects ambiguous configur
 
 test('marketing events only accept known categories and never accept user content or URLs', () => {
   assert.deepEqual(createMarketingEvent('cta_click', {platform:'web', placement:'top'}), {name:'cta_click', parameters:{platform:'web', placement:'top'}});
-  assert.ok(createMarketingEvent('demo_interaction', {feature:'tasks'}));
+  for (const feature of ['tasks', 'scan', 'assistant', 'week', 'orbit', 'reminder']) {
+    assert.ok(createMarketingEvent('demo_interaction', {feature}));
+  }
   assert.ok(createMarketingEvent('faq_open', {question:'price'}));
   for (const [name, parameters] of [['cta_click',{platform:'web',placement:'top',email:'private@example.test'}],['demo_interaction',{feature:'My private class'}],['faq_open',{question:'https://example.test/token'}],['constructor',{}],['unknown',{}]]) assert.equal(createMarketingEvent(name,parameters),null);
 });
@@ -104,6 +107,25 @@ test('analytics is restricted to marketing homepages, excluding legal and accoun
   for (const route of ['/uk','/en','/uk/']) assert.equal(isAnalyticsPage(route),true);
   for (const route of ['/','/uk/wiki','/en/wiki/privacy','/uk/auth/action','/auth/action','/uk/missing']) assert.equal(isAnalyticsPage(route),false);
 });
+test('the spectrum preserves exact RGB colours, including the hue on grey and black', () => {
+  for (const hex of ['#000000','#ffffff','#808080','#990000','#ff0099','#abc123','#0131ad','#ffe0ae','#2afe00']) {
+    assert.equal(toHex(fromHex(hex)), hex);
+  }
+  assert.equal(fromHex('#000000', 150).h, 150);
+  assert.equal(fromHex('#ffffff', 240).h, 240);
+  assert.equal(toHex({ h: 360, s: 1, v: 1 }), '#ff0000');
+  assert.equal(toHex({ h: 180, s: 1, v: 1 }), '#00ffff');
+});
+
+test('the angle control attracts near quarter turns without losing the last degree', () => {
+  assert.equal(gradientAngle(45, false), 45);
+  assert.equal(gradientAngle(92, false), 90);
+  assert.ok(gradientAngle(95, false) < 95);
+  assert.equal(gradientAngle(174, true), 180);
+  assert.equal(gradientAngle(277, true), 277);
+  assert.equal(gradientAngle(359, true), 359);
+});
+
 test('card text remains readable across bright, dark, and mixed gradients', () => {
   const pairs = [['#4facfe','#00f2fe'],['#000000','#ffffff'],['#ec4899','#f97316'],['#3B82F6','#3B82F6'],['#111827','#111827']];
   const rgb = color => [1,3,5].map(offset => parseInt(color.slice(offset,offset+2),16));

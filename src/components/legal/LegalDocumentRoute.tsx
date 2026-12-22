@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClientMessages } from "@/components/i18n/ClientMessages";
 import { getTranslations } from "next-intl/server";
 import { breadcrumbJsonLd, createPageMetadata, webPageJsonLd } from "@/lib/seo";
 import {
@@ -41,7 +42,10 @@ export async function LegalDocumentRoute({
     <>
       <JsonLd data={webPageJsonLd({ locale, path, name: title, description, dateModified: document.effectiveDate })} />
       <JsonLd data={breadcrumbJsonLd(locale, [{ name: title, path }])} />
-      <LegalDocument locale={locale} kind={kind} />
+      <ClientMessages locale={locale} namespaces={kind === "delete"
+        ? ["LegalDocument", "AccountDeletion", "AuthAction"] : ["LegalDocument"]}>
+        <LegalDocument locale={locale} kind={kind} />
+      </ClientMessages>
     </>
   );
 }

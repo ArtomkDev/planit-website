@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { APP_URL, PLAY_MARKET_URL } from "@/lib/site";
+import { APP_URL, APP_STORE_URL, ASSISTANT_URL, PLAY_MARKET_URL } from "@/lib/site";
 import { isAnalyticsPage } from "@/lib/analytics-consent";
 import { parseCookiePreference } from "@/lib/cookie-preferences";
 import { createMarketingEvent, type MarketingEvent } from "@/lib/marketing-events";
@@ -13,8 +13,12 @@ export function MarketingAnalytics() {
   useEffect(() => {
     if (!isAnalyticsPage(pathname)) return;
     const seenDemos = new Set<string>();
-    const appHref = new URL(APP_URL).href;
-    const playHref = new URL(PLAY_MARKET_URL).href;
+    const destinations = new Map([
+      [new URL(APP_URL).href, "web"],
+      [ASSISTANT_URL, "web"],
+      [PLAY_MARKET_URL, "android"],
+      [APP_STORE_URL, "ios"],
+    ]);
 
     function hasConsent() {
       try {
@@ -34,7 +38,7 @@ export function MarketingAnalytics() {
       const target = event.target;
       const link = target.closest<HTMLAnchorElement>("a[href]");
       if (event.type === "click" && link) {
-        const platform = link.href === appHref ? "web" : link.href === playHref ? "android" : null;
+        const platform = destinations.get(link.href);
         if (platform) {
           const placement = link.closest("header") ? "header" : link.closest("footer") ? "footer" : link.closest("section[id]")?.id;
           record(createMarketingEvent("cta_click", { platform, placement: placement ?? "" }));
@@ -42,7 +46,7 @@ export function MarketingAnalytics() {
       }
       if (target.closest("button,input,select,textarea")) {
         const article = target.closest("article[id^='feature-']");
-        const feature = article?.id.replace("feature-", "");
+        const feature = target.closest<HTMLElement>("[data-demo]")?.dataset.demo ?? article?.id.replace("feature-", "");
         if (feature && !seenDemos.has(feature)) {
           const interaction = createMarketingEvent("demo_interaction", { feature });
           if (interaction) {

@@ -1,3 +1,4 @@
+import { ClientMessages } from "@/components/i18n/ClientMessages";
 import { Hero } from "@/components/ui/Hero";
 import { AppShowcase } from "@/components/ui/AppShowcase";
 import { Platforms } from "@/components/ui/Platforms";
@@ -15,6 +16,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("SEO.home");
+  const orbit = await getTranslations("Orbit");
   const faqItems = await getFaqItems();
   const url = localeUrl(locale);
   const application = {
@@ -57,14 +59,16 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <JsonLd data={faq} />
       <WebsiteIdentity />
       <MarketingAnalytics />
-      <Hero />
-      <div className="relative isolate flex w-full flex-col">
-        <FeatureShowcase />
-        <AppShowcase />
-        <Platforms />
-        <FAQ items={faqItems} />
-        <CallToAction />
-      </div>
+      <ClientMessages locale={locale} namespaces={["Hero", "Navigation", "DecorativeCards", "Features", "OrbitChat", "AppShowcase", "Platforms", "CTA"]}>
+        <Hero />
+        <div className="relative isolate flex w-full flex-col">
+          <FeatureShowcase replies={{ free: orbit("freeAI"), orbit: orbit("orbitAI") }} />
+          <AppShowcase />
+          <Platforms />
+          <FAQ items={faqItems} />
+          <CallToAction />
+        </div>
+      </ClientMessages>
     </div>
   );
 }

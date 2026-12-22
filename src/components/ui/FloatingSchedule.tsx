@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowCounterClockwise,
   Bell,
@@ -13,15 +13,24 @@ import {
   resolveLessonAppearance,
   type LessonData,
 } from "@/components/ui/LessonCard";
+import styles from "./FloatingSchedule.module.css";
 import { BreakCard } from "@/components/ui/BreakCard";
 
 const weekKeys = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
-const timeSlots = [
-  { start: "09:00", end: "10:30", startMins: 540, endMins: 630 },
-  { start: "10:40", end: "12:10", startMins: 640, endMins: 730 },
-  { start: "12:20", end: "13:50", startMins: 740, endMins: 830 },
-];
+type Timing = { start: number; duration: number; pause: number };
+
+export function makeSlots({ start, duration, pause }: Timing) {
+  const format = (minutes: number) =>
+    String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
+  return Array.from({ length: 3 }, (_, index) => {
+    const startMins = start + index * (duration + pause);
+    const endMins = startMins + duration;
+    return { startMins, endMins, start: format(startMins), end: format(endMins) };
+  });
+}
+
+type Slots = ReturnType<typeof makeSlots>;
 
 interface GeneratedLesson {
   id: string;
@@ -108,7 +117,7 @@ function createSeededRandom(seed: number) {
   };
 }
 
-function createSchedule(content: LocalizedContent, weekStartKey: string) {
+function createSchedule(content: LocalizedContent, weekStartKey: string, timeSlots: Slots) {
   const random = createSeededRandom(hashString(weekStartKey));
   const generatedSchedule: DaySchedule[] = [];
 
@@ -157,7 +166,7 @@ function createSchedule(content: LocalizedContent, weekStartKey: string) {
   return generatedSchedule;
 }
 
-function findAutomaticSelection(content: LocalizedContent, now: Date) {
+function findAutomaticSelection(content: LocalizedContent, now: Date, slots: Slots) {
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
   const scheduleCache = new Map<string, DaySchedule[]>();
 
@@ -170,7 +179,7 @@ function findAutomaticSelection(content: LocalizedContent, now: Date) {
     let schedule = scheduleCache.get(weekStartKey);
 
     if (!schedule) {
-      schedule = createSchedule(content, weekStartKey);
+      schedule = createSchedule(content, weekStartKey, slots);
       scheduleCache.set(weekStartKey, schedule);
     }
 
@@ -196,7 +205,7 @@ function findAutomaticSelection(content: LocalizedContent, now: Date) {
   } satisfies DaySelection;
 }
 
-export function FloatingSchedule() {
+export function FloatingSchedule({ slots }: { slots: Slots }) {
   const tHero = useTranslations("Hero.preview");
   const tCards = useTranslations("DecorativeCards");
   const locale = useLocale();
@@ -225,8 +234,8 @@ export function FloatingSchedule() {
 
   const todayKey = clock ? getDateKey(clock) : "";
   const automaticSelection = useMemo(
-    () => (clock ? findAutomaticSelection(localizedContent, clock) : null),
-    [clock, localizedContent],
+    () => (clock ? findAutomaticSelection(localizedContent, clock, slots) : null),
+    [clock, localizedContent, slots],
   );
   const activeManualSelection =
     manualSelection?.todayKey === todayKey ? manualSelection : null;
@@ -234,13 +243,13 @@ export function FloatingSchedule() {
   const weekStartKey = activeSelection?.weekStartKey ?? "";
   const weekDates = useMemo(() => getWeekDates(weekStartKey), [weekStartKey]);
   const schedule = useMemo(
-    () => (weekStartKey ? createSchedule(localizedContent, weekStartKey) : []),
-    [localizedContent, weekStartKey],
+    () => (weekStartKey ? createSchedule(localizedContent, weekStartKey, slots) : []),
+    [localizedContent, weekStartKey, slots],
   );
 
   if (!clock || !automaticSelection || !activeSelection || weekDates.length === 0) {
     return (
-      <div className="relative mx-auto min-h-[518px] w-full max-w-[460px] opacity-0" />
+      <div className="relative mx-auto min-h-[527px] w-full max-w-[460px] opacity-0 [@media(scripting:none)]:hidden" />
     );
   }
 
@@ -298,21 +307,20 @@ export function FloatingSchedule() {
 
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+      initial={reduceMotion ? false : { opacity: 0.82, y: 7 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{
-        duration: reduceMotion ? 0 : 0.65,
-        delay: reduceMotion ? 0 : 0.25,
+        duration: reduceMotion ? 0 : 0.18,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="relative mx-auto w-full max-w-[460px]"
+      className="@container/week relative mx-auto w-full max-w-[460px]"
     >
       <div className="overflow-hidden rounded-[28px] border border-zinc-200 bg-zinc-100 shadow-[0_24px_60px_-30px_rgba(15,23,42,.45)] dark:border-zinc-800 dark:bg-zinc-950 dark:shadow-[0_24px_60px_-30px_rgba(0,0,0,.9)]">
         <div className="border-b border-zinc-200 bg-white px-3 pb-2 pt-3 dark:border-zinc-800 dark:bg-zinc-950">
           <div className="flex min-h-8 items-center justify-between gap-2">
-            <div className="flex min-h-[30px] max-w-[42%] min-w-0 items-center rounded-[11px] border border-zinc-200 bg-zinc-50 px-2.5 dark:border-zinc-800 dark:bg-zinc-900">
-              <span className="mr-2 h-2 w-2 shrink-0 rounded-full bg-[#3B82F6]" />
-              <span className="truncate text-[13px] font-bold text-zinc-900 dark:text-white">
+            <div className="flex min-h-[30px] max-w-[42%] min-w-0 items-center rounded-[11px] border border-zinc-200 bg-zinc-50 px-2.5 @max-[350px]/week:px-1.5 dark:border-zinc-800 dark:bg-zinc-900">
+              <span className="mr-2 h-2 w-2 shrink-0 rounded-full bg-[#3B82F6] @max-[350px]/week:hidden" />
+              <span className="text-[13px] leading-4 text-balance font-bold text-zinc-900 dark:text-white">
                 {tHero("scheduleName")}
               </span>
             </div>
@@ -323,13 +331,13 @@ export function FloatingSchedule() {
               </span>
               <span
                 aria-hidden="true"
-                className="hidden h-[30px] w-[30px] shrink-0 items-center justify-center text-zinc-400 dark:text-zinc-600 sm:flex"
+                className="hidden h-[30px] w-[30px] shrink-0 items-center justify-center text-zinc-400 dark:text-zinc-600 @min-[400px]/week:flex"
               >
                 <CalendarBlank size={17} weight="bold" />
               </span>
               <span
                 aria-hidden="true"
-                className="relative hidden h-[30px] w-[30px] shrink-0 items-center justify-center text-zinc-400 dark:text-zinc-600 sm:flex"
+                className="relative hidden h-[30px] w-[30px] shrink-0 items-center justify-center text-zinc-400 dark:text-zinc-600 @min-[400px]/week:flex"
               >
                 <Bell size={17} weight="fill" />
                 <span className="absolute right-[5px] top-[5px] h-2 w-2 rounded-full border border-white bg-zinc-400 dark:border-zinc-950 dark:bg-zinc-600" />
@@ -352,7 +360,7 @@ export function FloatingSchedule() {
           </div>
 
           <div className="pt-1.5">
-            <div className="grid grid-cols-7 gap-0.5 rounded-[15px] border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+            <div className={`${styles.days} rounded-[15px] border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-900`}>
               {weekKeys.map((key, index) => {
                 const date = weekDates[index];
                 const isSelected = index === selectedDayIndex;
@@ -375,11 +383,11 @@ export function FloatingSchedule() {
                       isSelected
                         ? "bg-[#2563EB] text-white"
                         : isToday
-                          ? "bg-[#3B82F6]/10 text-[#2563EB] dark:text-[#60A5FA]"
-                          : "text-zinc-500 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                          ? "bg-[#3B82F6]/10 text-[#1D4ED8] dark:text-[#60A5FA]"
+                          : "text-zinc-600 hover:bg-zinc-200/60 dark:text-zinc-400 dark:hover:bg-zinc-800"
                     }`}
                   >
-                    <span className="text-[8px] font-extrabold uppercase leading-[10px] tracking-[.25px]">
+                    <span className="text-[10px] font-bold uppercase leading-3 tracking-[.25px]">
                       {tHero(`days.${key}`)}
                     </span>
                     <span
@@ -387,7 +395,7 @@ export function FloatingSchedule() {
                         isSelected
                           ? "text-white"
                           : isToday
-                            ? "text-[#2563EB] dark:text-[#60A5FA]"
+                            ? "text-[#1D4ED8] dark:text-[#60A5FA]"
                             : "text-zinc-900 dark:text-white"
                       }`}
                     >
@@ -407,15 +415,13 @@ export function FloatingSchedule() {
           </div>
         </div>
 
-        <div className="relative h-[412px] overflow-hidden p-4">
-          <AnimatePresence mode="wait">
+        <div className="relative min-h-[412px] p-4">
             <motion.div
               key={`${weekStartKey}-${selectedDayIndex}`}
-              initial={{ opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
+              initial={reduceMotion ? false : { opacity: 0.82, y: 7 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: reduceMotion ? 0 : 0.22,
+                duration: reduceMotion ? 0 : 0.16,
                 ease: [0.22, 1, 0.36, 1],
               }}
               className="relative z-10 flex w-full flex-col"
@@ -425,7 +431,7 @@ export function FloatingSchedule() {
                   <p className="text-lg font-semibold text-zinc-700 dark:text-zinc-300">
                     {tHero("emptyTitle")}
                   </p>
-                  <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-500">
+                  <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
                     {tHero("emptyHint")}
                   </p>
                 </div>
@@ -462,7 +468,7 @@ export function FloatingSchedule() {
                       lesson={mappedData}
                       className={index === lessons.length - 1 ? "mb-0" : ""}
                     />
-                    {index === dayBreakIndex && lessons[index + 1] && (
+                    {breakDuration > 0 && index === dayBreakIndex && lessons[index + 1] && (
                       <BreakCard
                         isVisible
                         isBreakNow={isBreakNow}
@@ -482,7 +488,6 @@ export function FloatingSchedule() {
                 );
               })}
             </motion.div>
-          </AnimatePresence>
         </div>
       </div>
     </motion.div>

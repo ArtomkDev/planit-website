@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import uk from "@/i18n/locales/uk.json";
+import en from "@/i18n/locales/en.json";
 import { SITE_URL } from "@/lib/site";
 import { INDEXABLE_ROBOTS, localeAlternates, localeUrl } from "@/lib/seo";
 import { WebsiteIdentity } from "@/components/metadata/WebsiteIdentity";
@@ -26,13 +28,16 @@ export default function EntryPage() {
   return (
     <>
       <WebsiteIdentity />
-      <main className="mx-auto max-w-2xl px-6 py-20 font-sans text-site-text">
-        <h1 className="text-4xl font-black">PlanIt — навчальний планер</h1>
-        <p className="mt-6 text-lg leading-8 text-site-muted">PlanItflow (planitflow.com) — офіційний сайт PlanIt. Розклад занять, завдання й матеріали разом: організуйте навчання у браузері та на Android.</p>
-        <p className="mt-4 text-lg leading-8 text-site-muted" lang="en">PlanItflow is the official website of PlanIt, a class schedule and study planner for students on the web and Android.</p>
-        <nav aria-label="Мова / Language" className="mt-8 flex flex-wrap gap-6">
-          <Link className="underline underline-offset-4" href="/uk" hrefLang="uk">Українська</Link>
-          <Link className="underline underline-offset-4" href="/en" hrefLang="en" lang="en">English — PlanIt class schedule and study planner</Link>
+      <main className="mx-auto flex min-h-svh max-w-2xl flex-col justify-center px-6 py-12 font-sans text-site-text">
+        <p className="mb-5 inline-flex items-center gap-3 text-sm font-bold text-brand-strong">
+          <span className="accent-rule" />{uk.Entry.site}
+        </p>
+        <h1 className="page-title">{uk.Entry.heading}</h1>
+        <p className="mt-5 text-lg leading-7 text-site-muted">{uk.Entry.description}</p>
+        <p className="mt-2 text-lg leading-7 text-site-muted" lang="en">{en.Entry.description}</p>
+        <nav aria-label={`${uk.Entry.choose} / ${en.Entry.choose}`} className="mt-7 grid gap-3 sm:grid-cols-2">
+          <Link className="planit-press rounded-2xl bg-site-text px-6 py-4 text-center font-bold text-site-bg" href="/uk" hrefLang="uk">{uk.Entry.language}</Link>
+          <Link className="planit-press rounded-2xl border border-site-border-strong bg-site-surface px-6 py-4 text-center font-bold" href="/en" hrefLang="en" lang="en">{en.Entry.language}</Link>
         </nav>
       </main>
     </>

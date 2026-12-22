@@ -111,7 +111,7 @@ function LocalMonitor() {
       <div className="mt-7 flex flex-wrap items-center justify-between gap-x-3">
         <h2 className="text-2xl font-bold tracking-tight">{t("services")}</h2>
         <button type="button" disabled={loading} onClick={() => { setLoading(true); setAttempt(value => value + 1); }}
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand-strong underline-offset-4 enabled:hover:underline disabled:opacity-60">
+          className="section-link disabled:opacity-60">
           <ArrowClockwise aria-hidden="true" weight="bold" size={18} className={loading ? "motion-safe:animate-spin" : ""} />
           {t(loading ? "checking" : "refresh")}
         </button>
@@ -122,13 +122,13 @@ function LocalMonitor() {
       </div>
       {summary && (
         <>
-          <dl className="mt-4 divide-y divide-site-border rounded-3xl border border-site-border bg-site-surface px-5 sm:px-6">
+          <dl className="mt-4 divide-y divide-site-border rounded-3xl border border-site-border bg-site-surface px-4 sm:px-6">
             {summary.checks.map(({ id, ms, state, passed, total }) => {
               const Icon = icons[id];
               const status = summary.stale ? "unknown" : state;
               return (
-                <div key={id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4">
-                  <dt className="flex w-full items-center gap-3 font-bold sm:w-auto">
+                <div key={id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
+                  <dt className="flex items-center gap-2 text-[15px] font-bold sm:gap-3 sm:text-base">
                     <Icon size={24} weight="duotone" aria-hidden="true" className="shrink-0 text-brand-strong" />
                     {t(`names.${id}`)}
                   </dt>

@@ -1,0 +1,141 @@
+/*
+ * Drawings behave like things on a desk: paper lands, tape sticks, a pen draws.
+ * Put data-ink on the drawing, one of these classes on each part and --at for its turn.
+ * InkObserver holds a drawing on its first frame until it scrolls into view.
+ */
+:root {
+  --ink-settle: cubic-bezier(.24, 1.32, .4, 1);
+  --ink-hand: cubic-bezier(.45, .05, .3, 1);
+  --ink-glide: cubic-bezier(.2, .8, .2, 1);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .ink-drop { animation: ink-drop 640ms var(--ink-settle) var(--at, 0ms) backwards; }
+  .ink-rise { animation: ink-rise 560ms var(--ink-glide) var(--at, 0ms) backwards; }
+  .ink-pop { animation: ink-pop 480ms var(--ink-settle) var(--at, 0ms) backwards; }
+  .ink-write { animation: ink-write var(--len, 460ms) var(--ink-hand) var(--at, 0ms) backwards; }
+  .ink-mark { animation: ink-mark var(--len, 420ms) var(--ink-hand) var(--at, 0ms) backwards; }
+  .ink-stroke { animation: ink-stroke var(--len, 400ms) var(--ink-hand) var(--at, 0ms) backwards; }
+  .ink-ring { transform-origin: 50% 0; animation: ink-ring 900ms ease-in-out var(--at, 0ms) backwards; }
+  .taped.ink-drop::before { animation: ink-stick 300ms var(--ink-glide) calc(var(--at, 0ms) + 420ms) backwards; }
+
+  .release[data-ink]::before { animation: ink-pop 480ms var(--ink-settle) backwards; }
+  .release[data-ink]::after { transform-origin: 0 0; animation: ink-grow 900ms var(--ink-hand) 200ms backwards; }
+
+  .plane { animation: plane-fly 2800ms linear 150ms backwards; }
+  .plane-trail { stroke-dasharray: 1; animation: plane-trail 2800ms linear 150ms backwards; }
+
+  [data-ink="off"], [data-ink="off"] *, [data-ink="off"]::before, [data-ink="off"]::after,
+  [data-ink="off"] *::before, [data-ink="off"] *::after { animation: none !important; }
+  [data-ink="wait"], [data-ink="wait"] *, [data-ink="wait"]::before, [data-ink="wait"]::after,
+  [data-ink="wait"] *::before, [data-ink="wait"] *::after { animation-play-state: paused !important; }
+}
+
+@keyframes ink-drop {
+  from { opacity: 0; transform: translateY(-26px) rotate(5deg) scale(1.07); }
+  45% { opacity: 1; }
+}
+@keyframes ink-rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes ink-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes ink-write { from { clip-path: inset(-20% 100% -20% -4%); } to { clip-path: inset(-20% -4%); } }
+@keyframes ink-mark { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
+@keyframes ink-stroke {
+  /* A round cap would leave a dot before the stroke begins. */
+  0% { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  1% { opacity: 1; }
+  100% { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@keyframes ink-stick { from { opacity: 0; transform: translateY(-9px) scaleX(.55); } }
+@keyframes ink-grow { from { transform: scaleY(0); } }
+@keyframes ink-ring {
+  15%, 45% { transform: rotate(16deg); }
+  30%, 60% { transform: rotate(-14deg); }
+  78% { transform: rotate(6deg); }
+}
+/* Sampled along the dotted curve in Footer. The curve ends at the plane's tail, on the line to its nose. */
+@keyframes plane-fly {
+  0% { opacity: 0; transform: translate(6.0px, 138.0px) rotate(417.3deg) translate(-239px, -78px); }
+  2.5% { transform: translate(10.8px, 138.6px) rotate(416.1deg) translate(-239px, -78px); }
+  5% { transform: translate(15.6px, 139.1px) rotate(414.9deg) translate(-239px, -78px); }
+  7.5% { opacity: 1; transform: translate(20.8px, 139.6px) rotate(413.6deg) translate(-239px, -78px); }
+  10% { transform: translate(26.4px, 139.9px) rotate(412.2deg) translate(-239px, -78px); }
+  12.5% { transform: translate(32.5px, 140.1px) rotate(410.6deg) translate(-239px, -78px); }
+  15% { transform: translate(39.3px, 140.1px) rotate(408.7deg) translate(-239px, -78px); }
+  17.5% { transform: translate(46.4px, 139.9px) rotate(406.6deg) translate(-239px, -78px); }
+  20% { transform: translate(54.7px, 139.3px) rotate(404.0deg) translate(-239px, -78px); }
+  22.5% { transform: translate(63.9px, 138.2px) rotate(400.8deg) translate(-239px, -78px); }
+  25% { transform: translate(73.8px, 136.3px) rotate(396.7deg) translate(-239px, -78px); }
+  27.5% { transform: translate(84.3px, 133.4px) rotate(391.5deg) translate(-239px, -78px); }
+  30% { transform: translate(95.4px, 129.0px) rotate(384.2deg) translate(-239px, -78px); }
+  32.5% { transform: translate(106.2px, 122.8px) rotate(374.1deg) translate(-239px, -78px); }
+  35% { transform: translate(116.1px, 113.7px) rotate(359.3deg) translate(-239px, -78px); }
+  37.5% { transform: translate(123.3px, 101.4px) rotate(340.0deg) translate(-239px, -78px); }
+  40% { transform: translate(126.0px, 86.9px) rotate(319.4deg) translate(-239px, -78px); }
+  42.5% { transform: translate(122.5px, 71.9px) rotate(290.9deg) translate(-239px, -78px); }
+  45% { transform: translate(111.3px, 61.1px) rotate(256.1deg) translate(-239px, -78px); }
+  47.5% { transform: translate(95.7px, 58.4px) rotate(223.0deg) translate(-239px, -78px); }
+  50% { transform: translate(81.3px, 65.0px) rotate(185.1deg) translate(-239px, -78px); }
+  52.5% { transform: translate(74.3px, 79.4px) rotate(147.4deg) translate(-239px, -78px); }
+  55% { transform: translate(77.4px, 95.0px) rotate(105.8deg) translate(-239px, -78px); }
+  57.5% { transform: translate(89.0px, 105.1px) rotate(79.0deg) translate(-239px, -78px); }
+  60% { transform: translate(103.2px, 111.0px) rotate(66.1deg) translate(-239px, -78px); }
+  62.5% { transform: translate(117.7px, 114.2px) rotate(58.3deg) translate(-239px, -78px); }
+  65% { transform: translate(132.2px, 115.7px) rotate(52.3deg) translate(-239px, -78px); }
+  67.5% { transform: translate(145.6px, 115.8px) rotate(47.6deg) translate(-239px, -78px); }
+  70% { transform: translate(158.2px, 114.9px) rotate(43.4deg) translate(-239px, -78px); }
+  72.5% { transform: translate(169.8px, 113.3px) rotate(39.4deg) translate(-239px, -78px); }
+  75% { transform: translate(180.8px, 110.9px) rotate(35.5deg) translate(-239px, -78px); }
+  77.5% { transform: translate(190.0px, 108.3px) rotate(31.9deg) translate(-239px, -78px); }
+  80% { transform: translate(198.9px, 105.2px) rotate(28.0deg) translate(-239px, -78px); }
+  82.5% { transform: translate(206.6px, 101.9px) rotate(24.3deg) translate(-239px, -78px); }
+  85% { transform: translate(212.9px, 98.7px) rotate(20.9deg) translate(-239px, -78px); }
+  87.5% { transform: translate(219.0px, 95.1px) rotate(17.1deg) translate(-239px, -78px); }
+  90% { transform: translate(223.9px, 91.8px) rotate(13.7deg) translate(-239px, -78px); }
+  92.5% { transform: translate(228.5px, 88.3px) rotate(10.1deg) translate(-239px, -78px); }
+  95% { transform: translate(232.5px, 84.8px) rotate(6.6deg) translate(-239px, -78px); }
+  97.5% { transform: translate(235.9px, 81.5px) rotate(3.3deg) translate(-239px, -78px); }
+  100% { transform: translate(239.0px, 78.0px) rotate(0.0deg) translate(-239px, -78px); }
+}
+@keyframes plane-trail {
+  0% { stroke-dashoffset: 1.000; }
+  2.5% { stroke-dashoffset: 0.989; }
+  5% { stroke-dashoffset: 0.977; }
+  7.5% { stroke-dashoffset: 0.965; }
+  10% { stroke-dashoffset: 0.951; }
+  12.5% { stroke-dashoffset: 0.937; }
+  15% { stroke-dashoffset: 0.921; }
+  17.5% { stroke-dashoffset: 0.903; }
+  20% { stroke-dashoffset: 0.883; }
+  22.5% { stroke-dashoffset: 0.861; }
+  25% { stroke-dashoffset: 0.838; }
+  27.5% { stroke-dashoffset: 0.811; }
+  30% { stroke-dashoffset: 0.783; }
+  32.5% { stroke-dashoffset: 0.753; }
+  35% { stroke-dashoffset: 0.721; }
+  37.5% { stroke-dashoffset: 0.687; }
+  40% { stroke-dashoffset: 0.651; }
+  42.5% { stroke-dashoffset: 0.615; }
+  45% { stroke-dashoffset: 0.577; }
+  47.5% { stroke-dashoffset: 0.539; }
+  50% { stroke-dashoffset: 0.500; }
+  52.5% { stroke-dashoffset: 0.461; }
+  55% { stroke-dashoffset: 0.423; }
+  57.5% { stroke-dashoffset: 0.385; }
+  60% { stroke-dashoffset: 0.349; }
+  62.5% { stroke-dashoffset: 0.313; }
+  65% { stroke-dashoffset: 0.279; }
+  67.5% { stroke-dashoffset: 0.247; }
+  70% { stroke-dashoffset: 0.217; }
+  72.5% { stroke-dashoffset: 0.189; }
+  75% { stroke-dashoffset: 0.162; }
+  77.5% { stroke-dashoffset: 0.139; }
+  80% { stroke-dashoffset: 0.117; }
+  82.5% { stroke-dashoffset: 0.097; }
+  85% { stroke-dashoffset: 0.079; }
+  87.5% { stroke-dashoffset: 0.063; }
+  90% { stroke-dashoffset: 0.049; }
+  92.5% { stroke-dashoffset: 0.035; }
+  95% { stroke-dashoffset: 0.023; }
+  97.5% { stroke-dashoffset: 0.011; }
+  100% { stroke-dashoffset: 0.000; }
+}

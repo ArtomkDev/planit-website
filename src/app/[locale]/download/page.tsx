@@ -1,7 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Platforms } from "@/components/ui/Platforms";
+import { AndroidScene, BrowserScene, PhoneReminderScene } from "@/components/ui/DeviceScenes";
+import { ClientMessages } from "@/components/i18n/ClientMessages";
 import { createPageMetadata } from "@/lib/seo";
 import { DownloadLink } from "./DownloadLink";
+import { ScheduleQr } from "./ScheduleQr";
 import { DownloadRedirect } from "./DownloadRedirect";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -19,8 +22,10 @@ export default async function DownloadPage({ params }: Props) {
   return (
     <>
       <DownloadRedirect />
-      <Platforms pageTitle={t("title")}>
-        <DownloadLink />
+      <Platforms pageTitle={t("title")} scenes={{ android: <AndroidScene />, web: <BrowserScene />, ios: <PhoneReminderScene /> }}>
+        <ClientMessages locale={locale} namespaces={["Download"]}>
+          <DownloadLink><ScheduleQr label={t("codeAlt")} /></DownloadLink>
+        </ClientMessages>
       </Platforms>
     </>
   );

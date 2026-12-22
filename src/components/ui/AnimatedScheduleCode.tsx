@@ -112,7 +112,8 @@ export function AnimatedScheduleCode() {
         interactionRef.current.focus = false;
         syncRef.current();
       }}>
-      <button type="button" className={styles.refresh} onClick={regenerate} aria-label={t("regenerate")} aria-describedby={currentCodeId} title={t("regenerate")}>
+      <noscript><span className="font-mono text-2xl font-bold">{INITIAL_SCHEDULE_CODE}</span></noscript>
+      <button data-requires-script="" type="button" className={styles.refresh} onClick={regenerate} aria-label={`${currentCode} — ${t("regenerate")}`} title={t("regenerate")}>
         <span ref={codeRef} aria-hidden="true" className={`${styles.code} font-mono text-2xl font-bold`} data-schedule-code="">
           {glyphs.map((glyph, index) => (
             <span key={index} className={styles.character}>
@@ -125,7 +126,7 @@ export function AnimatedScheduleCode() {
         <ArrowsClockwise size={16} aria-hidden="true" />
       </button>
       <span id={currentCodeId} className="sr-only">{t("currentCode", { code: currentCode })}</span>
-      <div className={styles.copyWrap}>
+      <div data-requires-script="" className={styles.copyWrap}>
         <button type="button" className={styles.copy} onClick={copyCode} aria-label={t("copy")} aria-describedby={currentCodeId} title={t("copy")}>
           {copyStatus === "copied" ? <Check size={20} weight="bold" aria-hidden="true" /> : <Copy size={20} aria-hidden="true" />}
         </button>

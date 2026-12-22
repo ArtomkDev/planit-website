@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthActionClient } from "@/components/auth/AuthActionClient";
+import { ClientMessages } from "@/components/i18n/ClientMessages";
 import styles from "@/components/auth/AuthAction.module.css";
 import { SUPPORT_URL } from "@/lib/site";
 import { PRIVATE_ROBOTS } from "@/lib/seo";
@@ -53,7 +54,9 @@ export default async function AuthActionPage({ params }: AuthActionPageProps) {
           </section>
         }
       >
-        <AuthActionClient />
+        <ClientMessages locale={locale} namespaces={["AuthAction"]}>
+          <AuthActionClient />
+        </ClientMessages>
       </Suspense>
     </>
   );

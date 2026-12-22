@@ -1,0 +1,43 @@
+/* Two sheets tucked behind the class they belong to. */
+.materials {
+  position: relative;
+  max-width: 340px;
+  width: 100%;
+  margin-inline: auto;
+  padding-top: 128px;
+}
+.notes, .photo {
+  position: absolute;
+  top: 4px;
+  color: #222238;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 10px 22px -10px #11112659, 0 0 0 1px #dedbd2;
+  transition: translate 260ms cubic-bezier(.22, 1, .36, 1), rotate 260ms cubic-bezier(.22, 1, .36, 1);
+}
+.notes {
+  left: 3%;
+  width: 49%;
+  height: 158px;
+  padding: 14px 12px;
+  rotate: -4deg;
+  border-radius: 5px;
+  background: repeating-linear-gradient(90deg, transparent 0 11px, #20244810 11px 12px), repeating-linear-gradient(transparent 0 11px, #20244810 11px 12px), #fffdf7;
+}
+.notes > svg:first-child { position: absolute; top: -14px; right: -3px; color: #8755c4; rotate: -24deg; }
+.notes > svg:last-child { margin-top: 6px; color: #3a55c9; }
+.photo {
+  right: 3%;
+  width: 45%;
+  height: 152px;
+  padding: 7px;
+  rotate: 5deg;
+  background: #fff;
+  text-align: center;
+}
+.photo svg { margin-bottom: 4px; }
+.pinned { position: relative; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .materials:hover .notes { translate: -3px -9px; rotate: -6deg; }
+  .materials:hover .photo { translate: 3px -9px; rotate: 7deg; }
+}

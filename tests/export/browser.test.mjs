@@ -66,14 +66,49 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
 
   for (const locale of ['uk', 'en']) {
     const messages = JSON.parse(await readFile('src/i18n/locales/' + locale + '.json', 'utf8'));
+    await scenario('legacy links keep the selected language, query and fragment', locale, async (p, base) => {
+      const other = locale === 'uk' ? 'en' : 'uk';
+      await open(p, '/' + other + '?src=help#assistant');
+      await p.locator('#cookie-consent-title').waitFor();
+      await p.locator('header a[hreflang="' + locale + '"]').click();
+      await p.waitForURL(site + base + '?src=help#assistant');
+      await checkTarget(p, 'assistant');
+      const manifest = p.waitForResponse(site + '/content/legal/manifest.json');
+      await p.goto(site + '/privacy');
+      await p.waitForURL(site + '/en/wiki/privacy');
+      await manifest;
+      assert.equal(await p.evaluate(() => localStorage.getItem('planit:locale')), locale);
+      await p.goto(site + '/wiki/index.html?src=help#ads');
+      await p.waitForURL(site + base + '/wiki/terms?src=help#ads');
+      await p.locator('#ads').waitFor();
+    });
+
     await scenario('first visit, keyboard, cookie controls and mobile support', locale, async (p, base) => {
       await open(p, base + '#features');
       const panel = p.locator('#cookie-consent-title');
       await panel.waitFor();
       await checkTarget(p, 'features');
       await p.evaluate(() => scrollTo(0, 0));
-      const links = p.locator('#top a:not(aside a)');
+      const links = p.locator('[data-hero-actions] a');
+      const orbit = p.locator('#top a[href="' + base + '/orbit"]');
+      const assistant = p.locator('#top a[href="#assistant"]');
       assert.equal(await links.count(), 2);
+      assert.ok((await orbit.innerText()).includes(messages.Hero.trial));
+      assert.ok((await assistant.innerText()).includes(messages.Hero.examples.assistant));
+      for (const viewport of [{ width: 320, height: 640 }, view, { width: 1366, height: 650 }]) {
+        await p.setViewportSize(viewport);
+        // Measure all three targets in the same layout frame after rotation.
+        const [action, chat, row] = await p.evaluate(() =>
+          ['[data-hero-actions] a', '#top a[href="#assistant"]', '#top a[href$="/orbit"]']
+            .map(selector => document.querySelector(selector).getBoundingClientRect().toJSON()));
+        assert.ok(chat.height >= 44 && chat.y + chat.height <= action.y + 1, JSON.stringify({ viewport, chat, row }));
+        assert.ok(Math.abs(row.x - action.x) < 1 && row.y > action.y + action.height);
+        assert.ok(row.x + row.width <= viewport.width && row.y + row.height <= viewport.height);
+        assert.ok(await orbit.evaluate(el => [...el.children].every(child => {
+          const box = child.getBoundingClientRect();
+          return box.height <= 32 && Math.abs(box.top + box.height / 2 - (el.getBoundingClientRect().top + el.clientHeight / 2)) < 1;
+        })));
+      }
       for (const viewport of [view, { width: 375, height: 667 }, { width: 720, height: 450 }]) {
         await p.setViewportSize(viewport);
         for (const link of await links.all()) {
@@ -120,16 +155,282 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       await p.locator('[data-faq="price"] summary').click();
       await p.locator('[data-faq="price"] a').click();
       await p.waitForURL(site + base + '/orbit#compare');
-      const rows = p.locator('#compare tbody tr');
+      await p.locator('#compare label').last().click();
+      const rows = p.locator('#compare tbody tr:visible');
       assert.equal(await rows.count(), 30);
       await rows.nth(15).evaluate(el => el.scrollIntoView());
       const rect = await p.locator('#compare thead').boundingBox();
       assert.ok(rect.y >= 63 && rect.y <= 66);
       await open(p, base + '/getting-started');
       assert.ok((await p.locator('main').innerText()).includes(messages.Orbit.price));
-      assert.equal(await p.locator('main section a[href="https://app.planitflow.com"]').count(), 2);
+      assert.equal(await p.locator('main section a[href="https://app.planitflow.com"]').count(), 3);
+      await p.locator('main nav a[href="#assistant"]').click();
+      await checkTarget(p, 'assistant');
+      await p.locator('#assistant a[href="https://app.planitflow.com/assistant"]').waitFor();
       await p.locator('main a[href$="/orbit#compare"]').waitFor();
     }, { hasTouch: true });
+
+    await scenario('schedule scan, assistant drafts, week and plan differences', locale, async (p, base) => {
+      const copy = messages.Hero.examples;
+      await open(p, base);
+      const preview = p.locator('#hero-example');
+      assert.equal(await p.locator('#features article:visible').count(), 4);
+      await p.locator('#cookie-consent-title').waitFor();
+      await preview.getByText(copy.draft).waitFor();
+      assert.equal(await preview.getByRole('link', { name: copy.how }).getAttribute('href'), base + '/getting-started#scan');
+      const photo = preview.getByRole('button', { name: copy.rescan });
+      const originalHeight = (await preview.boundingBox()).height;
+      await photo.press('Enter');
+      await preview.getByText(copy.secondSource).waitFor();
+      assert.equal((await preview.boundingBox()).height, originalHeight);
+      await preview.getByText(messages.DecorativeCards.subjects[4], { exact: true }).last().waitFor();
+      await preview.getByRole('button', { name: copy.showPhoto }).press('Space');
+      await preview.getByText(copy.source).waitFor();
+      await p.locator('#top a[href="#assistant"]').press('Enter');
+      await checkTarget(p, 'feature-tasks');
+      const assistant = p.locator('#feature-tasks');
+      await assistant.getByText(copy.homework.first, { exact: true }).waitFor();
+      const task = assistant.getByRole('checkbox').first();
+      await task.press('Space');
+      assert.equal(await task.getAttribute('aria-checked'), 'true');
+      await assistant.getByText(copy.homework.first, { exact: true }).waitFor();
+      await assistant.getByRole('button', { name: copy.another }).press('Enter');
+      assert.equal(await task.getAttribute('aria-checked'), 'false');
+      await assistant.getByText(copy.lab.second, { exact: true }).waitFor();
+      assert.equal(await assistant.locator('a').getAttribute('href'), 'https://app.planitflow.com/assistant');
+      await p.locator('#top a[href="#week"]').press('Enter');
+      await checkTarget(p, 'feature-schedule');
+      assert.equal(new URL(p.url()).hash, '#week');
+      const days = p.locator('[data-demo="week"] button[aria-pressed]');
+      await days.first().waitFor();
+      assert.equal(await days.count(), 7);
+      for (const width of [320, 360, 375, 390, 768]) {
+        await p.setViewportSize({ width, height: 740 });
+        assert.ok(await days.evaluateAll(list => list.every(el =>
+          el.offsetWidth >= 44 && el.offsetHeight >= 44)), 'week buttons at ' + width);
+      }
+      await p.setViewportSize(view);
+      await days.last().click();
+      assert.equal(await days.last().getAttribute('aria-pressed'), 'true');
+      await days.nth(await days.first().getAttribute("aria-current") ? 1 : 0).click();
+      await p.locator('#feature-schedule input[type=number]').first().fill('60');
+      await p.locator('[data-demo="week"]').getByText('10:10 - 11:10', { exact: true }).waitFor();
+      await p.locator('#feature-schedule').getByRole('button', { name: messages.Features.ui.cancel }).click();
+      await p.locator('[data-demo="week"]').getByText('10:40 - 12:10', { exact: true }).waitFor();
+      await preview.getByText(copy.draft).waitFor();
+      const plan = p.locator('#orbit-plan');
+      await p.locator('#features a[href="#orbit-plan"]').press('Enter');
+      await checkTarget(p, 'orbit-plan');
+      const chat = messages.OrbitChat;
+      const phase = value => plan.locator('[data-phase="' + value + '"]').waitFor();
+      await phase('done');
+      const chatHeight = (await plan.boundingBox()).height;
+      for (const id of ['move', 'attach', 'style']) {
+        const button = plan.getByRole('button', { name: chat[id].chip, exact: true });
+        await button.press('Enter');
+        assert.equal(await button.getAttribute('aria-pressed'), 'true');
+        await plan.getByRole('status').getByText(chat[id].answer).waitFor();
+        assert.equal((await plan.boundingBox()).height, chatHeight);
+      }
+      await checkAccessibility(p);
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
+      await plan.getByRole('button', { name: chat.move.chip, exact: true }).click();
+      await phase('typing');
+      await phase('thinking');
+      await phase('done');
+      assert.equal((await plan.boundingBox()).height, chatHeight);
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.locator('#top a[href="' + base + '/orbit"]').click();
+      await p.waitForURL(site + base + '/orbit');
+      await plan.getByRole('button').press('Space');
+      await plan.getByText(messages.Orbit.demo.after).waitFor();
+      const movedHeight = (await plan.boundingBox()).height;
+      const changes = plan.getByRole('radio', { name: messages.Orbit.demo.compare });
+      await changes.press('Space');
+      const difference = plan.getByRole('table');
+      await difference.waitFor();
+      assert.equal((await plan.boundingBox()).height, movedHeight);
+      assert.deepEqual(await difference.locator('tbody td').allTextContents(), ['204', '310', '10:40', '12:20']);
+      await checkAccessibility(p);
+      await changes.press('ArrowLeft');
+      await plan.getByText(messages.Orbit.demo.after).waitFor();
+      await plan.getByRole('button').click();
+      await plan.getByText(messages.Orbit.demo.before).waitFor();
+      await p.locator('#compare a[href="https://app.planitflow.com/orbit"]').waitFor();
+      await p.locator('#compare a[href="https://app.planitflow.com"]').waitFor();
+      const filter = p.getByRole('radio', { name: messages.Orbit.onlyDifferences, exact: true });
+      const showAll = p.getByRole('radio', { name: messages.Orbit.all, exact: true });
+      const rows = p.locator('#plans tbody tr:visible');
+      assert.equal(await rows.count(), 6);
+      await showAll.press('Space');
+      const all = await rows.count();
+      assert.equal(all, 30);
+      await filter.press('Space');
+      assert.equal(await rows.count(), 19);
+      assert.deepEqual(await rows.evaluateAll(list => list.filter(row =>
+        row.cells[1].textContent === row.cells[2].textContent).map(row => row.innerText)), []);
+      await p.getByText(messages.Orbit.assistant, { exact: true }).waitFor();
+      await showAll.press('Space');
+      assert.equal(await rows.count(), all);
+    });
+
+    await scenario('phone preview, extra questions and explicit sharing', locale, async (p, base) => {
+      await p.addInitScript(() => {
+        Object.defineProperty(navigator, 'share', { value: async ({url}) => { window.shared = url; } });
+      });
+      await open(p, base + '?utm_source=preview#assistant');
+      await p.locator('#feature-tasks a[href="https://app.planitflow.com/assistant"]').waitFor();
+      await p.locator('#cookie-consent-title').waitFor();
+      await p.locator('#everyday [aria-pressed]').first().click();
+      await p.locator('#everyday button[aria-pressed=true]').filter({hasText: /10/}).waitFor();
+      assert.match(await p.locator('#everyday [role=status]').first().innerText(), /08:50/);
+      assert.equal(await p.locator('#faq details:visible').count(), 6);
+      await p.locator('[data-more-faq]').press('Space');
+      await p.locator('[data-faq="files"] summary').click();
+      await p.locator('[data-faq="files"] p').waitFor();
+      assert.equal(await p.evaluate(() => window.shared), undefined);
+      await p.locator('#get-started button').click();
+      assert.equal(await p.evaluate(() => window.shared), 'https://planitflow.com' + base + '#assistant');
+    });
+
+    await scenario('colour spectrum and continuous page with no nested demo scrolling', locale, async (p, base) => {
+      const copy = messages.Features.ui;
+      await open(p, base + '#feature-appearance');
+      await p.locator('#cookie-consent-title').waitFor();
+      await checkTarget(p, 'feature-appearance');
+      const frame = p.locator('#feature-appearance');
+      const plane = frame.locator('[data-spectrum]');
+      const hex = frame.locator('input[type=text]');
+      const press = name => frame.getByRole('button', { name, exact: true }).click();
+      for (const viewport of [view, { width: 1366, height: 650 }]) {
+        await p.setViewportSize(viewport);
+        assert.equal(await p.locator('[data-demo-body]:visible').count(), 4);
+        assert.deepEqual(await p.locator('#features *, #hero-example *').evaluateAll(elements =>
+          elements.filter(el => el.clientHeight && el.scrollHeight > el.clientHeight + 1 &&
+            ['scroll','auto'].includes(getComputedStyle(el).overflowY)).map(el => el.className)), []);
+      }
+      assert.equal(await frame.getByRole('button', { name: copy.pictures.sakura, exact: true }).getAttribute('aria-pressed'), 'true');
+      await press(copy.gradient);
+      assert.equal(await hex.inputValue(), '#990000');
+      await plane.click();
+      assert.notEqual(await hex.inputValue(), '#990000');
+      await plane.locator('input').first().press('Home');
+      await plane.locator('input').last().press('End');
+      assert.equal(await hex.inputValue(), '#FFFFFF');
+      await press(copy.secondColor);
+      assert.equal(await hex.inputValue(), '#FF0099');
+      await hex.fill('00ff00');
+      await hex.press('Enter');
+      assert.equal(await hex.inputValue(), '#00FF00');
+      const hue = frame.getByRole('slider', { name: copy.secondColor + ' · ' + copy.hue });
+      await hue.press('Shift+ArrowRight');
+      assert.equal(await hue.inputValue(), '130');
+      await frame.getByRole('slider', { name: copy.angle }).press('End');
+      await press(copy.save);
+      await press(copy.firstColor);
+      await hex.fill('#123456');
+      await press(copy.cancel);
+      assert.equal(await hex.inputValue(), '#FFFFFF');
+      await press(copy.color);
+      await hex.fill('#00FFFF');
+      await press(copy.gradient);
+      assert.equal(await hex.inputValue(), '#FFFFFF');
+      await press(copy.picture);
+      const pictures = frame.locator('[data-count] button');
+      assert.equal(await pictures.count(), 13);
+      assert.ok(await pictures.locator('img').evaluateAll(async images => {
+        await Promise.all(images.map(image => { image.loading = 'eager'; return image.decode(); }));
+        return images.every(image => image.complete);
+      }));
+      await press(copy.pictures.frog);
+      await press(copy.save);
+      await press(copy.nextPicture);
+      assert.equal(await frame.getByRole('button', { name: copy.pictures.sakura, exact: true }).getAttribute('aria-pressed'), 'true');
+      await press(copy.cancel);
+      assert.equal(await frame.getByRole('button', { name: copy.pictures.frog, exact: true }).getAttribute('aria-pressed'), 'true');
+      await checkAccessibility(p);
+      await press(copy.reset);
+      assert.equal(await frame.getByRole('button', { name: copy.pictures.sakura, exact: true }).getAttribute('aria-pressed'), 'true');
+      await press(copy.gradient);
+      assert.equal(await hex.inputValue(), '#990000');
+      await checkAccessibility(p);
+    });
+
+    await scenario('task cards stay editable, keyboard labels and duration errors', locale, async (p, base) => {
+      const copy = messages.Features.ui;
+      await open(p, base);
+      const demo = id => p.locator('#features a[href="#feature-' + id + '"]');
+      assert.equal(await p.locator('#features article:visible').count(), 4);
+      await p.locator('#cookie-consent-title').waitFor();
+      await p.locator('#feature-appearance').getByRole('button', { name: copy.gradient, exact: true }).click();
+      const presets = p.locator('[data-presets] button');
+      await presets.nth(2).click();
+      assert.equal(await presets.nth(2).getAttribute('aria-pressed'), 'true');
+      await demo('tasks').click();
+      await p.waitForURL(site + base + '#feature-tasks');
+      const tasks = p.locator('#feature-tasks');
+      const byName = (parent, name) => parent.getByRole('button', { name, exact: true });
+      const check = tasks.getByRole('checkbox').first();
+      await check.press('Space');
+      assert.equal(await check.getAttribute('aria-checked'), 'true');
+      await byName(tasks, copy.reset).click();
+      assert.equal(await check.getAttribute('aria-checked'), 'false');
+      await byName(tasks, copy.addTask).click();
+      assert.equal(await byName(tasks, copy.save).isDisabled(), true);
+      const field = tasks.locator('textarea');
+      await field.fill('Calculus 25 '.repeat(80));
+      assert.ok(await field.evaluate(el => el.clientHeight >= el.scrollHeight - 1));
+      const draft = 'Calculus 25';
+      await tasks.locator('textarea').fill(draft);
+      await byName(tasks, copy.save).click();
+      await tasks.getByText(draft, { exact: true }).waitFor();
+      await demo('lesson').press('Enter');
+      await p.locator('#feature-lesson').waitFor();
+      await p.goBack();
+      await tasks.getByText(draft, { exact: true }).waitFor();
+      await byName(tasks, copy.reset).click();
+      assert.equal(await tasks.getByText(draft, { exact: true }).count(), 0);
+      await demo('schedule').click();
+      const schedule = p.locator('#feature-schedule');
+      const duration = schedule.locator('input[type=number]').first();
+      const saved = await duration.inputValue();
+      await duration.fill('0');
+      assert.equal(await duration.getAttribute('aria-invalid'), 'true');
+      await schedule.getByRole('alert').first().waitFor();
+      await byName(schedule, copy.cancel).click();
+      assert.equal(await duration.inputValue(), saved);
+      const language = p.locator('[data-site-header] [hreflang]');
+      assert.ok((await language.getAttribute('aria-label')).includes(messages.Navigation.language));
+      const glyphs = p.locator('[data-schedule-code]');
+      assert.ok((await glyphs.locator('..').getAttribute('aria-label')).includes(await glyphs.textContent()));
+    });
+
+    await scenario('search document sections with the keyboard and follow the result', locale, async (p, base) => {
+      const manifest = p.waitForResponse(site + '/content/legal/manifest.json');
+      await open(p, base + '/wiki/privacy');
+      await manifest;
+      const trigger = p.getByRole('button', { name: messages.LegalDocument.sections, exact: true });
+      const input = p.locator('dialog[open] input[type=search]');
+      await trigger.press('Enter');
+      await input.waitFor();
+      assert.ok(await input.evaluate(el => el === document.activeElement));
+      await input.fill('xyzzy-000');
+      await p.getByText(messages.LegalDocument.empty, { exact: true }).waitFor();
+      await input.clear();
+      await p.keyboard.press('Escape');
+      await p.locator('dialog[open]').waitFor({ state: 'hidden' });
+      assert.ok(await trigger.evaluate(el => el === document.activeElement));
+      await trigger.click();
+      await checkAccessibility(p);
+      const label = await p.locator('article #rights h2').innerText();
+      await input.fill(label.trim().toUpperCase());
+      assert.equal(await p.locator('dialog[open] nav a').count(), 1);
+      await p.keyboard.press('Tab');
+      await p.keyboard.press('Enter');
+      await p.waitForURL(site + base + '/wiki/privacy#rights');
+      await checkTarget(p, 'rights');
+      assert.equal(await p.evaluate(() => document.activeElement.id), 'rights');
+    });
 
     await scenario('verified documents, deep links, metadata and table navigation', locale, async (p, base) => {
       const requests = [];
@@ -291,8 +592,41 @@ await scenario('account deletion stays on the website and requires explicit conf
     });
 
     await scenario('documents and recovery paths without JavaScript', locale, async (p, base) => {
+      await open(p, base);
+      assert.equal(await p.locator('[aria-controls="hero-example"]:visible').count(), 0);
+      assert.equal(await p.locator('#features article:visible').count(), 4);
+      assert.equal(await p.locator('#features article :is(button,input,select,textarea):visible').count(), 0);
+      await p.getByText(messages.OrbitChat.style.answer, { exact: true }).waitFor();
+      assert.equal(await p.locator('#orbit-plan button:visible').count(), 0);
+      await p.locator('#faq input[data-more-faq]').check();
+      assert.equal(await p.locator('#faq details:visible').count(), 14);
+      await p.locator('#hero-example a[href$="/getting-started#scan"]').click();
+      await checkTarget(p, 'scan');
+      for (const id of ['assistant', 'code', 'create']) {
+        await p.locator('main nav a[href="#' + id + '"]').click();
+        await checkTarget(p, id);
+      }
+      await open(p, base + '/orbit#compare');
+      await p.locator('#orbit-plan input[value=changes]').press('Space');
+      await p.locator('#orbit-plan table').waitFor();
+      await p.locator('#compare label').nth(1).click();
+      assert.equal(await p.locator('#plans tr[data-equal]:visible').count(), 0);
+      assert.equal(await p.locator('#plans tbody tr:visible').count(), 19);
+      await p.locator('#compare label').last().click();
+      assert.equal(await p.locator('#plans tbody tr:visible').count(), 30);
+      await open(p, base + '/updates');
+      const releases = p.locator('#release-list li:visible');
+      const total = await releases.count();
+      for (const platform of ['ios', 'android']) {
+        await p.locator('.choice-strip input[value="' + platform + '"]').press('Space');
+        assert.ok(await releases.count() > 0);
+        assert.ok(await releases.evaluateAll((list, os) => list.every(li => li.dataset.platform === os), platform));
+      }
+      await p.locator('.choice-strip label').first().click();
+      assert.equal(await releases.count(), total);
       for (const [kind, id] of Object.entries(docs)) {
         await open(p, base + '/wiki/' + kind);
+        assert.equal(await p.getByRole('button', { name: messages.LegalDocument.sections }).count(), 0);
         assert.ok((await p.locator('article #' + id).innerText()).length > 50);
         assert.equal(await p.locator('meta[name="description"]').getAttribute('content'), messages.SEO[kind].description);
       }
@@ -368,8 +702,9 @@ await scenario('account deletion stays on the website and requires explicit conf
   });
 
   await scenario('demo limits, saved task focus and localized 404', 'en', async p => {
-    await open(p, '/en');
+    await open(p, '/en#feature-schedule');
     await p.locator('#cookie-consent-title').waitFor();
+    await checkTarget(p, 'feature-schedule');
     const schedule = p.locator('#feature-schedule');
     const start = schedule.locator('input[type=time]');
     const duration = schedule.locator('input[type=number]').first();
@@ -388,6 +723,7 @@ await scenario('account deletion stays on the website and requires explicit conf
         assert.match(await input.evaluate(el => document.getElementById(el.getAttribute('aria-describedby')).textContent), error);
       }
     }
+    await p.locator('#features a[href="#feature-tasks"]').click();
     const tasks = p.locator('#feature-tasks');
     const add = tasks.getByRole('button', { name: 'Add task', exact: true });
     await add.click();

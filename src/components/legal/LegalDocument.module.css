@@ -17,7 +17,7 @@
 }
 
 .wikiPage {
-  padding: 2rem 1rem 4rem;
+  padding: 1.25rem 1rem 4rem;
 }
 
 .wikiLayout {
@@ -26,7 +26,7 @@
   width: 100%;
   max-width: 106rem;
   margin: 0 auto;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .wikiSidebar {
@@ -40,9 +40,69 @@
 }
 .wikiContent h1 {
   overflow-wrap: anywhere;
-  font-size: clamp(1.75rem, 5vw, 3.75rem);
+  font-size: clamp(1.75rem, 4vw, 3.15rem);
   line-height: 1.15;
 }
+
+/* The cover has a folded corner, so its border is drawn by two layers. */
+.cover {
+  --fold: 2.75rem;
+  --sheet: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
+  position: relative;
+  isolation: isolate;
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 1.5rem 0 1.5rem 1.5rem;
+  background: var(--site-surface);
+  clip-path: var(--sheet);
+}
+.cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--fold);
+  height: var(--fold);
+  border: solid var(--site-border-strong);
+  border-width: 0 0 1px 1px;
+  border-bottom-left-radius: 0.6rem;
+  background: linear-gradient(to top right, var(--brand-soft) 49.5%, var(--site-border-strong) 49.5% 51.5%, transparent 51.5%);
+}
+.coverIcon {
+  float: right;
+  width: clamp(3.25rem, 8vw, 5.5rem);
+  height: auto;
+  margin: 1.75rem 0.75rem 0.5rem 1rem;
+  rotate: 7deg;
+  color: var(--brand-strong);
+}
+
+.support {
+  display: grid;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  border: 1px solid var(--site-border);
+  border-radius: 1.5rem;
+  background:
+    linear-gradient(var(--site-grid) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, var(--site-grid) 1px, transparent 1px) 0 0 / 44px 44px,
+    var(--site-surface);
+  padding: 1.75rem 1.5rem;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .letter { animation: letter 900ms cubic-bezier(.24, 1.2, .4, 1) backwards; }
+  .prose > :global(.summary)::before { animation: tape 320ms cubic-bezier(.2, .8, .2, 1) 260ms backwards; }
+}
+@keyframes letter { from { transform: translateY(54px); } }
+@keyframes tape { from { opacity: 0; transform: translateY(-9px) scaleX(.55); } }
+.support > svg { width: 11rem; justify-self: center; rotate: 3deg; }
+@media (min-width: 640px) { .support { grid-template-columns: 1fr auto; padding: 2.25rem 2.75rem; } }
 
 .prose {
   display: grid;
@@ -50,7 +110,7 @@
   overflow-wrap: anywhere;
   color: var(--site-muted);
   font-size: 1rem;
-  line-height: 1.85;
+  line-height: 1.75;
 }
 
 
@@ -62,14 +122,14 @@
 .prose > :global(.danger) {
   min-width: 0;
   border: 1px solid var(--site-border);
-  border-radius: 0.5rem;
+  border-radius: 1.5rem;
   background: var(--site-surface);
   padding: 1.75rem 1.25rem;
   box-shadow: 0 22px 80px -54px rgb(15 23 42 / 0.38);
 }
 
 .prose > section {
-  scroll-margin-top: 7rem;
+  scroll-margin-top: 8rem;
 }
 
 .prose p {
@@ -191,16 +251,27 @@
   overflow-wrap: anywhere;
 }
 
-.prose :global(.summary),
-.prose :global(.notice),
-.prose :global(.warning),
-.prose :global(.danger) {
-  border-left-width: 4px;
+/* The short version is a squared sheet taped above the full text. */
+.prose > :global(.summary) {
+  position: relative;
+  margin-top: 0.75rem;
+  border-radius: 0.375rem;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 21px, var(--site-grid) 21px 22px),
+    repeating-linear-gradient(transparent 0 21px, var(--site-grid) 21px 22px),
+    #fffdf7;
 }
 
-.prose :global(.summary) {
-  border-left-color: var(--brand);
-  background: linear-gradient(135deg, var(--site-surface), var(--brand-soft));
+.prose > :global(.summary)::before {
+  content: "";
+  position: absolute;
+  top: -0.75rem;
+  left: 2.5rem;
+  width: 5.5rem;
+  height: 1.5rem;
+  rotate: -3deg;
+  background: color-mix(in srgb, var(--brand) 48%, transparent);
+  clip-path: polygon(0 0, 3% 25%, 0 50%, 3% 75%, 0 100%, 100% 100%, 97% 75%, 100% 50%, 97% 25%, 100% 0);
 }
 
 .prose :global(.notice),
@@ -210,22 +281,8 @@
   isolation: isolate;
   overflow: hidden;
   margin: 1.6rem 0;
-  border-width: 1px 1px 1px 0;
   border-radius: 0.75rem;
-  padding: 1.35rem 1.45rem 1.45rem 1.75rem;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.62),
-    0 20px 62px -48px rgb(15 23 42 / 0.52);
-}
-
-.prose :global(.notice)::before,
-.prose :global(.warning)::before,
-.prose :global(.danger)::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  z-index: -1;
-  width: 0.35rem;
+  padding: 1.35rem 1.45rem 1.45rem;
 }
 
 .prose :global(.notice)::after,
@@ -276,18 +333,9 @@
 }
 
 .prose :global(.notice) {
-  border-left-color: #14b8a6;
   border-color: rgb(20 184 166 / 0.24);
   color: rgb(49 83 80);
-  background: linear-gradient(
-    135deg,
-    rgb(240 253 250 / 0.98),
-    rgb(255 255 255 / 0.84)
-  );
-}
-
-.prose :global(.notice)::before {
-  background: linear-gradient(180deg, #3ef7d2, #14b8a6);
+  background: rgb(240 253 250);
 }
 
 .prose :global(.notice)::after {
@@ -301,18 +349,9 @@
 }
 
 .prose :global(.warning) {
-  border-left-color: #d97706;
   border-color: rgb(217 119 6 / 0.24);
   color: rgb(93 62 22);
-  background: linear-gradient(
-    135deg,
-    rgb(255 251 235 / 0.98),
-    rgb(255 255 255 / 0.84)
-  );
-}
-
-.prose :global(.warning)::before {
-  background: linear-gradient(180deg, #f59e0b, #d97706);
+  background: rgb(255 251 235);
 }
 
 .prose :global(.warning)::after {
@@ -326,18 +365,9 @@
 }
 
 .prose :global(.danger) {
-  border-left-color: #e11d48;
   border-color: rgb(225 29 72 / 0.24);
   color: rgb(106 42 56);
-  background: linear-gradient(
-    135deg,
-    rgb(255 241 242 / 0.98),
-    rgb(255 255 255 / 0.84)
-  );
-}
-
-.prose :global(.danger)::before {
-  background: linear-gradient(180deg, #fb7185, #e11d48);
+  background: rgb(255 241 242);
 }
 
 .prose :global(.danger)::after {
@@ -482,27 +512,20 @@
   background: rgb(9 9 11);
 }
 
-:global(.dark) .prose :global(.summary) {
-  border-left-color: #f45b8a;
-  background: linear-gradient(135deg, rgb(9 9 11), rgb(80 7 36 / 0.28));
+:global(.dark) .prose > :global(.summary) {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 21px, var(--site-grid) 21px 22px),
+    repeating-linear-gradient(transparent 0 21px, var(--site-grid) 21px 22px),
+    #1c1c22;
 }
 
 :global(.dark) .prose :global(.notice) {
-  border-left-color: #3ef7d2;
   border-color: rgb(62 247 210 / 0.24);
   color: rgb(210 244 238);
-  background: linear-gradient(
-    135deg,
-    rgb(4 47 46 / 0.62),
-    rgb(9 9 11 / 0.9)
-  );
+  background: rgb(4 47 46);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.045),
     0 24px 72px -52px rgb(0 0 0 / 0.78);
-}
-
-:global(.dark) .prose :global(.notice)::before {
-  background: linear-gradient(180deg, #3ef7d2, #0daf93);
 }
 
 :global(.dark) .prose :global(.notice)::after {
@@ -515,21 +538,12 @@
 }
 
 :global(.dark) .prose :global(.warning) {
-  border-left-color: #f59e0b;
   border-color: rgb(245 158 11 / 0.25);
   color: rgb(246 226 190);
-  background: linear-gradient(
-    135deg,
-    rgb(69 26 3 / 0.62),
-    rgb(9 9 11 / 0.9)
-  );
+  background: rgb(69 26 3);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.045),
     0 24px 72px -52px rgb(0 0 0 / 0.78);
-}
-
-:global(.dark) .prose :global(.warning)::before {
-  background: linear-gradient(180deg, #fbbf24, #f59e0b);
 }
 
 :global(.dark) .prose :global(.warning)::after {
@@ -542,21 +556,12 @@
 }
 
 :global(.dark) .prose :global(.danger) {
-  border-left-color: #fb7185;
   border-color: rgb(251 113 133 / 0.28);
   color: rgb(252 217 224);
-  background: linear-gradient(
-    135deg,
-    rgb(76 5 25 / 0.64),
-    rgb(9 9 11 / 0.9)
-  );
+  background: rgb(76 5 25);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.045),
     0 24px 72px -52px rgb(0 0 0 / 0.78);
-}
-
-:global(.dark) .prose :global(.danger)::before {
-  background: linear-gradient(180deg, #fb7185, #e11d48);
 }
 
 :global(.dark) .prose :global(.danger)::after {
@@ -679,7 +684,7 @@
   outline-offset: 3px;
 }
 .prose th { overflow-wrap: normal; }
-.prose [id] { scroll-margin-top: 7rem; }
+.prose [id] { scroll-margin-top: 8rem; }
 .prose section[id="inventory"] td:nth-child(2) { white-space: nowrap; }
 .prose tbody tr:focus-within, .prose tbody tr:hover { background: var(--site-surface-muted); }
 @container (max-width: 46rem) {
@@ -692,7 +697,7 @@
   }
   .prose :global(.table-scroll) {
     margin-top: .5rem;
-    scroll-margin-top: 7rem;
+    scroll-margin-top: 8rem;
     --key-width: clamp(6rem, 38cqi, 11rem);
   }
   /* Leave a full viewport minus the pinned key for the longest column.
@@ -716,4 +721,19 @@
     overflow-wrap: anywhere;
   }
   .prose td a { scroll-margin-inline-start: min(42cqi, 12rem); }
+}
+
+
+.prose > section:target {
+  border-color: var(--brand-strong);
+}
+.prose > section:focus-visible {
+  outline: 2px solid var(--brand-strong);
+  outline-offset: 2px;
+}
+.prose :is(a, [tabindex]) {
+  scroll-margin-top: 8rem;
+}
+@media (max-height: 32rem) {
+  .wikiContent > div[data-requires-script] { position: static; }
 }

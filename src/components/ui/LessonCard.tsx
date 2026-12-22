@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import {
+  AnimatePresence,
   motion,
   useMotionTemplate,
   useMotionValue,
@@ -30,6 +32,7 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import { PointerEvent } from "react";
+import { SubjectPattern } from "./SubjectPattern";
 import { cn } from "@/lib/utils/classNames";
 import { getReadableCardStyle } from "@/lib/card-contrast";
 
@@ -42,6 +45,7 @@ export interface LessonData {
   gradientColors?: string[];
   gradientAngle?: number;
   textColor?: string;
+  picture?: string;
   icon?: Icon;
   timeStart: string;
   timeEnd: string;
@@ -137,7 +141,7 @@ export function LessonCard({
   enable3D = false,
 }: LessonCardProps) {
   const appearance = resolveLessonAppearance(lesson);
-  const Icon = showIcons ? lesson.icon ?? appearance.icon : undefined;
+  const Icon = showIcons && !lesson.picture ? lesson.icon ?? appearance.icon : undefined;
   const reduceMotion = useReducedMotion();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -189,11 +193,13 @@ export function LessonCard({
 
   const gradientColors = lesson.gradientColors ?? appearance.gradientColors;
   const readable = getReadableCardStyle(gradientColors.length >= 2 ? gradientColors : [lesson.subjectColor || appearance.gradientColors[0]]);
-  const contentColor = lesson.textColor ?? readable.textColor;
-  const scrimOpacity = lesson.textColor ? 0 : readable.scrimOpacity;
+  const contentColor = lesson.picture ? "#ffffff" : lesson.textColor ?? readable.textColor;
+  const scrimOpacity = lesson.textColor || lesson.picture ? 0 : readable.scrimOpacity;
   const darkContent = contentColor === "#111827";
   const mutedContentColor = darkContent ? "#111827" : "#ffffff";
-  const lightChipBackground = darkContent ? "rgba(255,255,255,.3)" : undefined;
+  // The app's own chip tones keep text readable over a drawing.
+  const chipBackground = lesson.picture ? "rgba(0,0,0,.55)" : darkContent ? "rgba(255,255,255,.3)" : undefined;
+  const subtleChipBackground = lesson.picture ? "rgba(0,0,0,.46)" : chipBackground;
   const backgroundStyle =
     gradientColors.length >= 2
       ? {
@@ -257,7 +263,19 @@ export function LessonCard({
           ...backgroundStyle,
           transform: enable3D ? "translateZ(0px)" : undefined,
         }}
-      />
+      >
+        {/* The previous picture stays underneath until the next one covers it. */}
+        <AnimatePresence initial={false}>
+          {lesson.picture && (
+            <motion.div key={lesson.picture} aria-hidden="true" className="absolute inset-0 origin-bottom-right"
+              initial={{ opacity: 0, scale: 1.08 }} animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, transition: { delay: reduceMotion ? 0 : 0.3, duration: 0 } }}
+              transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
+              <Image src={lesson.picture} alt="" fill unoptimized draggable={false} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
 
       {scrimOpacity > 0 && <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[15] rounded-[18px] bg-black" style={{ opacity: scrimOpacity }} />}
 
@@ -271,25 +289,7 @@ export function LessonCard({
               : { transformStyle: "flat" }
           }
         >
-          <div
-            className="absolute -inset-5 grid opacity-20 transition-opacity duration-500 group-hover:opacity-30"
-            style={{
-              gridTemplateColumns: "repeat(12, 38px)",
-              gridAutoRows: "38px",
-            }}
-          >
-            {Array.from({ length: 60 }).map((_, index) => {
-              const row = Math.floor(index / 12);
-              const column = index % 12;
-              return (
-                <span key={index} className="flex h-[38px] w-[38px] items-center justify-center">
-                  {(row + column) % 2 === 0 && (
-                    <Icon size={18} color={contentColor} weight="regular" className="-rotate-12" />
-                  )}
-                </span>
-              );
-            })}
-          </div>
+          <SubjectPattern icon={Icon} color={contentColor} className="opacity-20 transition-opacity duration-500 group-hover:opacity-30" />
         </motion.div>
       )}
 
@@ -322,8 +322,8 @@ export function LessonCard({
 
       {lesson.isActive && (
         <motion.div
-          animate={{ opacity: [0.4, 1, 0.4] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          animate={reduceMotion ? { opacity: 1 } : { opacity: [0.4, 1, 0.4] }}
+          transition={reduceMotion ? { duration: 0 } : { duration: 2, repeat: Infinity, ease: "easeInOut" }}
           className="absolute inset-0 rounded-[18px] border-[3.5px] border-black/60 shadow-[inset_0_0_24px_rgba(0,0,0,.6)] dark:border-white/95 dark:shadow-[inset_0_0_24px_rgba(255,255,255,.95)] z-30 pointer-events-none"
           style={{ transform: enable3D ? "translateZ(22px)" : undefined }}
         />
@@ -343,7 +343,7 @@ export function LessonCard({
               "flex flex-row items-center px-1.5 py-0.5 rounded-md",
               lesson.isActive ? "bg-zinc-950 dark:bg-white" : "bg-black/35"
             )}
-            style={{ transform: enable3D ? timeLayer.transform : undefined, backgroundColor: lesson.isActive ? undefined : lightChipBackground }}
+            style={{ transform: enable3D ? timeLayer.transform : undefined, backgroundColor: lesson.isActive ? undefined : chipBackground }}
           >
             {showIcons && <div className="w-3 h-3 flex items-center justify-center mr-1">
               {lesson.isActive ? (
@@ -372,7 +372,7 @@ export function LessonCard({
           {lesson.displayType && (
             <motion.div
               className="bg-white/15 px-1.5 py-[2px] rounded-md border border-white/30"
-              style={{ transform: enable3D ? typeLayer.transform : undefined, backgroundColor: lightChipBackground }}
+              style={{ transform: enable3D ? typeLayer.transform : undefined, backgroundColor: chipBackground }}
             >
               <span className="text-white text-[8px] font-extrabold uppercase tracking-widest" style={{ color: contentColor }}>
                 {lesson.displayType}
@@ -393,7 +393,7 @@ export function LessonCard({
         <div className="flex flex-row items-center mt-0.5 gap-2.5">
           <motion.div
             className="flex flex-row items-center bg-black/15 px-[5px] py-0.5 rounded-[5px] max-w-[55%] mr-0"
-            style={{ transform: enable3D ? teacherLayer.transform : undefined, backgroundColor: lightChipBackground }}
+            style={{ transform: enable3D ? teacherLayer.transform : undefined, backgroundColor: subtleChipBackground }}
           >
               {showIcons && <div className="w-3 h-3 flex items-center justify-center mr-1">
                 <User size={11} color={mutedContentColor} weight="fill" />
@@ -406,7 +406,7 @@ export function LessonCard({
           {(lesson.displayRoom || lesson.displayBuilding) && (
             <motion.div
               className="flex flex-row items-center bg-black/15 px-1.5 py-0.5 rounded-md max-w-[55%]"
-              style={{ transform: enable3D ? roomLayer.transform : undefined, backgroundColor: lightChipBackground }}
+              style={{ transform: enable3D ? roomLayer.transform : undefined, backgroundColor: subtleChipBackground }}
             >
               {showIcons && <div className="w-3 h-3 flex items-center justify-center mr-1">
                 <MapPin size={11} color={mutedContentColor} weight="fill" />
