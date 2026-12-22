@@ -5,65 +5,76 @@ const bundleId = 'com.artomk.planit';
 const appleId = 6844766017;
 const snapshot = new URL('../src/content/store-versions.json', import.meta.url);
 
-function parseListings(lookup, html) {
-  const app = lookup.results?.find(item => item.trackId === appleId && item.bundleId === bundleId);
-  // Play embeds listing data in the page. Check the package and field shape before accepting it.
-  const chunk = html.match(/key: 'ds:5', hash: '\d+', data:(.*?), sideChannel: /)?.[1];
-  const listing = chunk && JSON.parse(chunk)?.[1]?.[2];
-  const ios = app?.version;
-  const android = listing?.[140]?.[0]?.[0]?.[0];
-  if (listing?.[77]?.[0] !== bundleId || ![ios, android].every(value =>
-    typeof value === 'string' && /^\d+\.\d+\.\d+$/.test(value)
-  )) throw new Error('Could not verify both PlanIt listings.');
-  return { ios, android, iosDate: app.currentVersionReleaseDate, androidTime: listing[145]?.[0]?.[1]?.[0] };
+function readListing(platform, data) {
+  let version, date;
+  if (platform === 'ios') {
+    const app = data.results?.find(item => item.trackId === appleId && item.bundleId === bundleId);
+    version = app?.version;
+    if (typeof app?.currentVersionReleaseDate === 'string') date = new Date(app.currentVersionReleaseDate);
+  } else if (platform === 'android') {
+    const chunk = data.match(/key: 'ds:5', hash: '\d+', data:(.*?), sideChannel: /)?.[1];
+    const listing = chunk && JSON.parse(chunk)?.[1]?.[2];
+    if (listing?.[77]?.[0] !== bundleId) throw new Error('Invalid Google Play listing.');
+    version = listing[140]?.[0]?.[0]?.[0];
+    const timestamp = listing[145]?.[0]?.[1]?.[0];
+    if (Number.isSafeInteger(timestamp)) date = new Date(timestamp * 1000);
+  }
+  if (typeof version !== 'string' || !/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Cannot verify PlanIt version.');
+  if (!Number.isFinite(date?.getTime())) throw new Error('Invalid store date.');
+  return { platform, version, date: date.toISOString().slice(0, 10) };
 }
 
 export function parseVersions(lookup, html) {
-  const { ios, android } = parseListings(lookup, html);
-  return { ios, android };
+  return { ios: readListing('ios', lookup).version, android: readListing('android', html).version };
+}
+
+export function updatePlatform(previous, platform, data, now = new Date()) {
+  const entry = readListing(platform, data);
+  const today = now.toISOString().slice(0, 10);
+  if (entry.date < '2020-01-01' || entry.date > today) throw new Error('Invalid store date.');
+  const history = [...previous.history];
+  const latest = history.find(item => item.platform === platform);
+  if (latest?.version !== entry.version) {
+    const versionOrder = latest && entry.version.localeCompare(latest.version, 'en', { numeric: true });
+    if (latest && (entry.date < latest.date || versionOrder <= 0)) throw new Error('Store returned an older release.');
+    history.unshift(entry);
+    history.sort((a, b) => b.date.localeCompare(a.date));
+  }
+  const checkedOn = typeof previous.checkedOn === 'string'
+    ? { ios: previous.checkedOn, android: previous.checkedOn } : { ...previous.checkedOn };
+  checkedOn[platform] = today;
+  return { ...previous, checkedOn, [platform]: entry.version, history };
 }
 
 export function nextSnapshot(previous, lookup, html, now = new Date()) {
-  const { ios, android, iosDate, androidTime } = parseListings(lookup, html);
-  const checkedOn = now.toISOString().slice(0, 10);
-  const history = [...previous.history];
-  function record(platform, version, released) {
-    const date = released.toISOString().slice(0, 10);
-    if (date < '2020-01-01' || date > checkedOn) throw new Error('Invalid store date.');
-    const latest = history.find(entry => entry.platform === platform);
-    if (latest?.version === version) return;
-    if (latest && (date < latest.date || history.some(entry => entry.platform === platform && entry.version === version))) {
-      throw new Error('Store returned an older release.');
-    }
-    history.unshift({ platform, version, date });
-  }
-  if (typeof iosDate !== 'string' || !Number.isSafeInteger(androidTime)) throw new Error('Missing store date.');
-  record('ios', ios, new Date(iosDate));
-  record('android', android, new Date(androidTime * 1000));
-  history.sort((a, b) => b.date.localeCompare(a.date));
-  return { checkedOn, ios, android, history };
+  return updatePlatform(updatePlatform(previous, 'ios', lookup, now), 'android', html, now);
 }
 
 async function request(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error(`${new URL(url).host} returned HTTP ${response.status}`);
   return response;
 }
 
 async function syncVersions() {
-  let versions;
-  try {
-    const [lookup, html] = await Promise.all([
-      request(`https://itunes.apple.com/lookup?id=${appleId}&country=ua`).then(response => response.json()),
-      request(`https://play.google.com/store/apps/details?id=${bundleId}&hl=en&gl=UA`).then(response => response.text()),
-    ]);
-    versions = nextSnapshot(JSON.parse(await readFile(snapshot, 'utf8')), lookup, html);
-  } catch (error) {
-    console.warn(`[versions] Keeping the previous dated snapshot. ${error.message}`);
-    return;
+  let versions = JSON.parse(await readFile(snapshot, 'utf8'));
+  const platforms = ['ios', 'android'];
+  const results = await Promise.allSettled([
+    request(`https://itunes.apple.com/lookup?id=${appleId}&country=ua`).then(response => response.json()),
+    request(`https://play.google.com/store/apps/details?id=${bundleId}&hl=en&gl=UA`).then(response => response.text()),
+  ]);
+  for (const [index, result] of results.entries()) {
+    const platform = platforms[index];
+    try {
+      if (result.status === 'rejected') throw result.reason;
+      versions = updatePlatform(versions, platform, result.value);
+      console.log('[versions]', platform, versions[platform], versions.checkedOn[platform]);
+    } catch (error) {
+      console.error('[versions]', platform, 'Keeping last verified listing.', error.message, error.cause?.message ?? '');
+      process.exitCode = 1;
+    }
   }
   await writeFile(snapshot, JSON.stringify(versions, null, 2) + '\n');
-  console.log('[versions]', versions.checkedOn, versions.ios, versions.android);
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) await syncVersions();

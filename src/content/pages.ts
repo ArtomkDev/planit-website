@@ -6,7 +6,7 @@ export interface ContentPageText {
   description: string;
   heading: string;
   intro: string;
-  sections: { heading: string; paragraphs: string[] }[];
+  sections: { heading: string; paragraphs: string[]; action?: "code" | "create" | "compare" }[];
 }
 export interface ContentPageData {
   slug: string;

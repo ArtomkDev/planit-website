@@ -91,6 +91,9 @@ export default async function CharactersPage({ params }: Props) {
           <Link href={`/${locale}/orbit`} className="mt-4 inline-flex min-h-11 items-center gap-2 font-bold text-[#8ff4d9] underline-offset-4 hover:underline focus-visible:outline-white">
             {t("night.orbit")}<ArrowRight size={20} weight="bold" aria-hidden="true" className="shrink-0" />
           </Link>
+          <Link href={`/${locale}/getting-started`} className="flex min-h-11 w-fit items-center font-semibold text-white underline underline-offset-4 focus-visible:outline-white">
+            {t("night.start")}
+          </Link>
         </div>
       </section>
     </article>

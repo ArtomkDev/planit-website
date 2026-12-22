@@ -12,7 +12,7 @@ import {
   Plus,
 } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChoiceList, DemoFrame, SettingsGroup } from "./DemoPrimitives";
 import styles from "./features.module.css";
 
@@ -90,6 +90,19 @@ export function TasksDemo() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [editing, setEditing] = useState<DemoTask | null>(null);
   const [status, setStatus] = useState("");
+  const addButton = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const returnToTask = useRef<number | null>(null);
+  useEffect(() => {
+    if (editing || returnToTask.current === null) return;
+    const row = list.current?.querySelector<HTMLButtonElement>(`[data-edit-task="${returnToTask.current}"]`);
+    (row ?? addButton.current)?.focus();
+    returnToTask.current = null;
+  }, [editing]);
+  function closeEditor() {
+    returnToTask.current = editing?.id ?? null;
+    setEditing(null);
+  }
   const visibleTasks = tasks.filter((task) => task.schedule === schedule);
   const pending = visibleTasks.filter((task) => !task.completed).length;
   function reset() {
@@ -107,7 +120,7 @@ export function TasksDemo() {
         ? current.map((value) => (value.id === task.id ? task : value))
         : [...current, task],
     );
-    setEditing(null);
+    closeEditor();
     setStatus(t("saved"));
   }
 
@@ -128,7 +141,7 @@ export function TasksDemo() {
             <button
               type="button"
               className={styles.secondaryButton}
-              onClick={() => setEditing(null)}
+              onClick={closeEditor}
             >
               {t("cancel")}
             </button>
@@ -146,6 +159,7 @@ export function TasksDemo() {
           <button
             type="button"
             className={styles.primaryButton}
+            ref={addButton}
             onClick={() => {
               setEditing({
                 id: Math.max(...tasks.map((task) => task.id), 0) + 1,
@@ -243,7 +257,7 @@ export function TasksDemo() {
               }}
             />
           )}
-          <div className={styles.taskList}>
+          <div ref={list} className={styles.taskList}>
             {visibleTasks.map((task) => {
               const { Icon, colors } = taskAppearance[task.subject];
               return (
@@ -284,7 +298,7 @@ export function TasksDemo() {
                     {task.completed && <Check size={18} weight="bold" />}
                   </button>
                   <div className={styles.taskCopy}>
-                    <h6>{t(task.subject)}</h6>
+                    <h5>{t(task.subject)}</h5>
                     {!task.completed && (
                       <>
                         <p>{task.text}</p>
@@ -297,6 +311,7 @@ export function TasksDemo() {
                   </div>
                   <button
                     type="button"
+                    data-edit-task={task.id}
                     className={styles.taskEdit}
                     aria-label={`${t("edit")}: ${t(task.subject)} — ${task.text}`}
                     title={t("edit")}

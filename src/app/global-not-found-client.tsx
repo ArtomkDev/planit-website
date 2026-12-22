@@ -5,6 +5,7 @@ import {
   ArrowRight,
   HouseLine,
 } from "@phosphor-icons/react";
+import Link from "next/link";
 import { NextIntlClientProvider } from "next-intl";
 import { useEffect, useSyncExternalStore } from "react";
 import { Header } from "@/components/layout/Header";
@@ -13,24 +14,7 @@ import enMessages from "@/i18n/locales/en.json";
 import ukMessages from "@/i18n/locales/uk.json";
 import styles from "./GlobalNotFound.module.css";
 
-const copy = {
-  uk: {
-    eyebrow: "404 · Сторінку не знайдено",
-    title: "Сторінку не знайдено.",
-    description:
-      "Можливо, її перемістили, видалили або в посиланні є помилка. Поверніться назад чи почніть із головної.",
-    home: "На головну",
-    back: "Повернутися назад",
-  },
-  en: {
-    eyebrow: "404 · Page not found",
-    title: "Page not found.",
-    description:
-      "It may have been moved, removed, or the link contains a typo. Go back or start again from the homepage.",
-    home: "Go home",
-    back: "Go back",
-  },
-} as const;
+const copy = { uk: ukMessages.NotFound, en: enMessages.NotFound } as const;
 
 type Locale = keyof typeof copy;
 
@@ -130,7 +114,11 @@ function NotFoundContent({ locale }: { locale: Locale }) {
                 weight="bold"
               />
             </a>
+            <noscript>
+              <Link className={styles.secondaryAction} href="/en" lang="en">{copy.en.languageHome}</Link>
+            </noscript>
             <button
+              data-requires-script
               type="button"
               onClick={goBack}
               className={styles.secondaryAction}

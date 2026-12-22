@@ -12,27 +12,36 @@ type Props = { params: Promise<{ locale: string }> };
 const features = ["week", "focus", "cloud"] as const;
 
 const rows = [
-  ["basics", "yes", "yes"],
-  ["timer", "yes", "yes"],
-  ["weekly", "yes", "yes"],
-  ["plans", "one", "unlimited"],
-  ["storage", "small", "large"],
-  ["file", "fileSize", "fileSize"],
-  ["assistant", "freeAI", "orbitAI"],
-  ["drafts", "five", "five"],
-  ["scans", "freeScans", "orbitScans"],
-  ["offsets", "single", "five"],
   ["replan", "no", "yes"],
+  ["storage", "small", "large"],
+  ["assistant", "freeAI", "orbitAI"],
+  ["monthly", "free", "price"],
+  ["plans", "one", "unlimited"],
+  ["file", "fileSize", "fileSize"],
+  ["changes", "five", "five"],
+  ["bulk", "no", "yes"],
+  ["scans", "freeScans", "orbitScans"],
+  ["timer", "yes", "yes"],
+  ["urgency", "yes", "yes"],
+  ["checklists", "yes", "yes"],
+  ["weekly", "yes", "yes"],
+  ["blockTimer", "no", "yes"],
+  ["offsets", "single", "five"],
+  ["recurring", "no", "yes"],
   ["forecast", "no", "yes"],
   ["exam", "no", "yes"],
-  ["blockTimer", "no", "yes"],
-  ["reports", "no", "yes"],
-  ["tools", "no", "yes"],
   ["update", "no", "yes"],
+  ["reports", "no", "yes"],
+  ["custom", "no", "yes"],
   ["themes", "no", "yes"],
-  ["icons", "freeIcons", "orbitIcons"],
-  ["pictures", "freePictures", "orbitPictures"],
   ["ads", "no", "yes"],
+  ["pictures", "freePictures", "orbitPictures"],
+  ["icons", "freeIcons", "orbitIcons"],
+  ["schedules", "yes", "yes"],
+  ["tasks", "yes", "yes"],
+  ["sync", "yes", "yes"],
+  ["reminders", "yes", "yes"],
+  ["widgets", "yes", "yes"],
 ] as const;
 
 const questions = ["planning", "ai", "trial", "payment", "methods", "cancel", "refund", "files", "style"] as const;
@@ -51,6 +60,7 @@ export default async function OrbitPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("Orbit");
   const nav = await getTranslations("Navigation");
+  const platforms = (await getTranslations("Platforms"))("mobile");
 
   return (
     <article className="mx-auto w-full max-w-7xl px-4 pt-5 pb-16 sm:px-6 md:pt-8 md:pb-24">
@@ -100,7 +110,7 @@ export default async function OrbitPage({ params }: Props) {
         <section id="compare" className="mt-16 scroll-mt-24 md:mt-24">
           <h2 id="compare-title" className={heading}>{t("comparison")}</h2>
           <table aria-labelledby="compare-title" className="mt-8 w-full table-fixed text-center text-sm [overflow-wrap:anywhere] max-[360px]:text-[13px] sm:text-base">
-            <thead>
+            <thead className="sticky top-[var(--header-height)] z-10 bg-site-bg shadow-[0_1px_var(--site-border)]">
               <tr>
                 <th scope="col" className="w-[46%] py-4 text-left sm:w-1/2">{t("feature")}</th>
                 <th scope="col" className="px-1 py-4">{t("free")}</th>
@@ -110,7 +120,7 @@ export default async function OrbitPage({ params }: Props) {
             <tbody>
               {rows.map(([key, free, paid]) => (
                 <tr key={key} className="border-t border-site-border last:[&>td:last-child]:rounded-b-2xl">
-                  <th scope="row" className="py-4 pr-2 text-left font-medium">{t(key)}</th>
+                  <th scope="row" className="py-4 pr-2 text-left font-medium">{t(key, { platforms })}</th>
                   {[free, paid].map((value, column) => (
                     <td key={column} className={column ? "bg-brand-soft px-1 py-4 font-bold text-brand-strong" : "px-1 py-4 text-site-muted"}>
                       {value === "yes" || value === "no" ? (

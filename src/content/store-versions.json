@@ -1,8 +1,16 @@
 {
-  "checkedOn": "2026-12-15",
-  "ios": "0.2.9",
+  "checkedOn": {
+    "ios": "2026-12-22",
+    "android": "2026-12-22"
+  },
+  "ios": "0.3.0",
   "android": "0.2.5",
   "history": [
+    {
+      "platform": "ios",
+      "version": "0.3.0",
+      "date": "2026-12-16"
+    },
     {
       "platform": "ios",
       "version": "0.2.9",

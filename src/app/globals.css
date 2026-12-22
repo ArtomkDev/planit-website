@@ -93,6 +93,10 @@ body {
   --content-width: 80rem;
 }
 html { scroll-padding-top: 0; }
+@media (scripting: none) {
+  [data-site-header] button, [data-site-header] nav, [data-site-header] .header-icon:empty,
+  [data-requires-script] { display: none !important; }
+}
 main { min-width: 0; }
 [id] { scroll-margin-top: var(--anchor-offset); }
 :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
@@ -184,4 +188,13 @@ main { min-width: 0; }
 }
 @media (min-width: 1920px) and (max-width: 2559px) and (min-height: 640px) {
   body:has([data-floating-section-nav]) [data-gutter-side="right"] { display: none; }
+}
+
+/* Keep the primary links in reach on short landscape screens. */
+@media (min-width: 40rem) and (max-height: 32rem) {
+  .hero-layout { padding-top: 1rem; }
+  .hero-copy > div:first-child { margin-bottom: .5rem; }
+  .hero-copy h1 { font-size: clamp(2rem, 4.6vw, 2.4rem); }
+  .hero-copy h1 + p { margin-top: .625rem; font-size: 1rem; line-height: 1.5rem; }
+  .hero-copy h1 + p + div { margin-top: .875rem; }
 }

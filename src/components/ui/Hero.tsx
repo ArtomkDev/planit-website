@@ -7,6 +7,7 @@ import { FloatingSchedule } from "@/components/ui/FloatingSchedule";
 import { PixelDisplay } from "@/components/ui/PixelDisplay";
 import { AccentRule } from "@/components/ui/AccentRule";
 
+import { FirstVisitConsent } from "./CookieConsent";
 import { APP_URL } from "@/lib/site";
 
 export function Hero() {
@@ -29,7 +30,7 @@ export function Hero() {
             transition: { staggerChildren: 0.1 },
           },
         }}
-        className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-6 pb-16 pt-12 sm:pt-20 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,.94fr)] lg:gap-20 lg:pb-20 lg:pt-28"
+        className="hero-layout relative z-20 mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-14 px-6 pb-16 pt-7 sm:pt-16 lg:grid-cols-[minmax(0,1.06fr)_minmax(0,.94fr)] lg:gap-20 lg:pb-20 lg:pt-28"
       >
         <div className="hero-copy w-full min-w-0 max-w-[610px] text-left">
           <motion.div
@@ -50,7 +51,7 @@ export function Hero() {
               hidden: { opacity: 0, scale: 0.94 },
               visible: { opacity: 1, scale: 1 },
             }}
-            className="text-[clamp(2.5rem,6vw,3rem)] font-black leading-[1.08] tracking-[-0.04em] text-site-text sm:text-6xl md:text-7xl"
+            className="text-[clamp(2rem,9.5vw,3rem)] font-black leading-[1.08] tracking-[-0.04em] text-site-text sm:text-6xl lg:text-[clamp(3.25rem,5vw,4.25rem)]"
           >
             <span className="block">{t("title1")}</span>
             <span className="block text-brand-strong dark:text-brand">
@@ -63,7 +64,7 @@ export function Hero() {
               hidden: { opacity: 0, y: 18 },
               visible: { opacity: 1, y: 0 },
             }}
-            className="mt-4 max-w-lg text-pretty text-lg leading-8 sm:mt-6 text-site-muted"
+            className="mt-4 max-w-lg text-pretty text-base leading-6 sm:text-lg sm:leading-8 sm:mt-6 text-site-muted"
           >
             {t("description")}
           </motion.p>
@@ -96,6 +97,8 @@ export function Hero() {
               {t("ctaSecondary")}
             </motion.a>
           </motion.div>
+          <p className="mt-3 text-sm text-site-muted">{t("guest")}</p>
+          <FirstVisitConsent />
         </div>
 
         <div className="w-full [@media(scripting:none)]:hidden">

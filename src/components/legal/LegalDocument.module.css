@@ -53,104 +53,6 @@
   line-height: 1.85;
 }
 
-.runtimeState {
-  min-width: 0;
-  border: 1px solid var(--site-border);
-  border-radius: 0.5rem;
-  background: var(--site-surface);
-  padding: 1.75rem 1.25rem;
-  box-shadow: 0 22px 80px -54px rgb(15 23 42 / 0.38);
-  color: var(--site-muted);
-  font-weight: 800;
-}
-
-.runtimeStateError {
-  border-left: 4px solid #e11d48;
-  background: rgb(255 241 242);
-  color: rgb(136 19 55);
-}
-
-.loadingProse {
-  contain: paint;
-  pointer-events: none;
-  user-select: none;
-}
-
-.loadingProse :global(.sk) {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  max-width: 100%;
-  height: 0.86rem;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    rgb(228 228 231) 0%,
-    rgb(244 244 245) 52%,
-    rgb(228 228 231) 100%
-  );
-  transform-origin: left center;
-}
-
-.loadingProse :global(.sk)::after {
-  content: none;
-}
-
-.loadingProse :global(.sk-h) {
-  height: 1.45rem;
-}
-
-.loadingProse :global(.sk-s) {
-  height: 1.02rem;
-}
-
-.loadingProse :global(.sk-i) {
-  display: inline-block;
-  min-width: 5rem;
-  vertical-align: middle;
-}
-
-.loadingProse :global(.sk-f) {
-  width: 100%;
-}
-
-.loadingProse :global(.sk-l) {
-  width: 82%;
-}
-
-.loadingProse :global(.sk-m) {
-  width: 58%;
-}
-
-.loadingProse :global(.sk-x) {
-  width: 34%;
-}
-
-.loadingProse p :global(.sk) + :global(.sk),
-.loadingProse dd :global(.sk) + :global(.sk),
-.loadingProse td :global(.sk) + :global(.sk) {
-  margin-top: 0.65rem;
-}
-
-.loadingProse li :global(.sk) {
-  display: inline-block;
-}
-
-.loadingProse a {
-  background: transparent;
-  color: transparent;
-  padding: 0;
-  text-decoration: none;
-}
-
-.loadingProse > section,
-.loadingProse > :global(.summary),
-.loadingProse > :global(.contents),
-.loadingProse > :global(.notice),
-.loadingProse > :global(.warning),
-.loadingProse > :global(.danger) {
-  transform: translateZ(0);
-}
 
 .prose > section,
 .prose > :global(.summary),
@@ -538,27 +440,6 @@
   color: rgb(212 212 216);
 }
 
-:global(.dark) .runtimeState {
-  border-color: rgb(63 63 70);
-  background: rgb(9 9 11 / 0.88);
-  color: rgb(212 212 216);
-}
-
-:global(.dark) .runtimeStateError {
-  border-left-color: #fb7185;
-  background: rgb(76 5 25 / 0.4);
-  color: rgb(254 205 211);
-}
-
-:global(.dark) .loadingProse :global(.sk) {
-  background: linear-gradient(
-    90deg,
-    rgb(39 39 42) 0%,
-    rgb(63 63 70) 52%,
-    rgb(39 39 42) 100%
-  );
-}
-
 :global(.dark) .prose > section,
 :global(.dark) .prose > :global(.summary),
 :global(.dark) .prose > :global(.contents),
@@ -786,20 +667,53 @@
 
 @media (prefers-reduced-motion: reduce) {
   .skipLink,
-  .prose a,
-  .loadingProse :global(.sk) {
-    animation: none;
+  .prose a {
     transition: none;
   }
+}
 
-  .loadingProse,
-  .loadingProse :global(.sk)::after,
-  .loadingProse > section,
-  .loadingProse > :global(.summary),
-  .loadingProse > :global(.contents),
-  .loadingProse > :global(.notice),
-  .loadingProse > :global(.warning),
-  .loadingProse > :global(.danger) {
-    animation: none;
+.prose > section { container-type: inline-size; }
+.prose :global(.table-hint) { display: none; }
+.prose :global(.table-scroll):focus-visible {
+  outline: 3px solid var(--brand-strong);
+  outline-offset: 3px;
+}
+.prose th { overflow-wrap: normal; }
+.prose [id] { scroll-margin-top: 7rem; }
+.prose section[id="inventory"] td:nth-child(2) { white-space: nowrap; }
+.prose tbody tr:focus-within, .prose tbody tr:hover { background: var(--site-surface-muted); }
+@container (max-width: 46rem) {
+  .prose :global(.table-hint) {
+    display: block;
+    margin: 1.25rem 0 0;
+    font-weight: 650;
+    font-size: .9rem;
+    color: var(--brand-strong);
   }
+  .prose :global(.table-scroll) {
+    margin-top: .5rem;
+    scroll-margin-top: 7rem;
+    --key-width: clamp(6rem, 38cqi, 11rem);
+  }
+  /* Leave a full viewport minus the pinned key for the longest column.
+     The two shorter columns account for the horizontal travel. */
+  .prose table {
+    table-layout: fixed;
+    width: calc(100cqi + 18rem - 2px);
+    min-width: 0;
+  }
+  .prose caption { position: sticky; left: 0; width: calc(100cqi - 2px); }
+  .prose th:nth-child(2),
+  .prose section[id="inventory"] th:nth-child(3),
+  .prose section:not([id="inventory"]) th:nth-child(4) { width: 9rem; }
+  .prose th, .prose td { padding: .75rem .5rem; }
+  .prose tr > :first-child {
+    position: sticky;
+    left: 0;
+    width: var(--key-width);
+    background: var(--site-surface-muted);
+    box-shadow: 1px 0 var(--site-border);
+    overflow-wrap: anywhere;
+  }
+  .prose td a { scroll-margin-inline-start: min(42cqi, 12rem); }
 }

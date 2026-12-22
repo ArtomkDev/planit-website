@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthActionRedirect } from "@/components/auth/AuthActionRedirect";
 import styles from "@/components/auth/AuthAction.module.css";
-import { SITE_URL } from "@/lib/site";
+import uk from "@/i18n/locales/uk.json";
+import en from "@/i18n/locales/en.json";
+import { SITE_URL, SUPPORT_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Opening PlanIt",
-  description: "Continue a PlanIt account action in your preferred language.",
+  title: en.AuthAction.entry.title,
+  description: en.AuthAction.entry.description,
   robots: { index: false, follow: false },
   openGraph: { images: [`${SITE_URL}/opengraph-image`] },
   twitter: { images: [`${SITE_URL}/opengraph-image`] },
@@ -14,10 +16,10 @@ export const metadata: Metadata = {
 
 function RedirectFallback() {
   return (
-    <main className={styles.redirectPage} aria-live="polite" aria-busy="true">
+    <main data-requires-script className={styles.redirectPage} aria-live="polite" aria-busy="true">
       <div className={styles.redirectContent}>
         <span className={styles.spinner} aria-hidden="true" />
-        <p>Opening PlanIt…</p>
+        <p lang="uk">{uk.AuthAction.entry.waiting}</p><p>{en.AuthAction.entry.waiting}</p>
       </div>
     </main>
   );
@@ -25,8 +27,20 @@ function RedirectFallback() {
 
 export default function AuthActionEntryPage() {
   return (
-    <Suspense fallback={<RedirectFallback />}>
-      <AuthActionRedirect />
-    </Suspense>
+    <>
+      <noscript>
+        <main className="mx-auto max-w-xl space-y-8 px-6 py-16">
+          {([["uk", uk], ["en", en]] as const).map(([lang, messages]) => (
+            <section key={lang} lang={lang}>
+              <p>{messages.AuthAction.entry.noScript}</p>
+              <a href={SUPPORT_URL} className="inline-flex min-h-11 items-center font-bold text-brand-strong underline">{messages.Navigation.support}</a>
+            </section>
+          ))}
+        </main>
+      </noscript>
+      <Suspense fallback={<RedirectFallback />}>
+        <AuthActionRedirect waiting={{ uk: uk.AuthAction.entry.waiting, en: en.AuthAction.entry.waiting }} />
+      </Suspense>
+    </>
   );
 }

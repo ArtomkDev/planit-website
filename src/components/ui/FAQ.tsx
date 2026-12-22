@@ -3,7 +3,19 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { AccentRule } from "./AccentRule";
 import { SUPPORT_URL } from "@/lib/site";
 
-export const faqItems = ["price", "account", "start", "offline", "ios", "reminders", "sharing", "files", "demo", "privacy"] as const;
+const faqItems = ["free", "price", "trial", "account", "start", "offline", "ios", "reminders", "sharing", "files", "demo", "privacy"] as const;
+
+export async function getFaqItems() {
+  const t = await getTranslations("FAQ");
+  const orbit = await getTranslations("Orbit");
+  const price = orbit("price");
+  const platforms = (await getTranslations("Platforms"))("mobile");
+  return faqItems.map(item => ({
+    item,
+    question: t(`items.${item}.question`, { platforms }),
+    answer: t(`items.${item}.answer`, { price }),
+  }));
+}
 
 export function FAQItem({ group, item, question, answer, children }: {
   group: string;
@@ -28,7 +40,7 @@ export function FAQItem({ group, item, question, answer, children }: {
   );
 }
 
-export async function FAQ() {
+export async function FAQ({ items }: { items: Awaited<ReturnType<typeof getFaqItems>> }) {
   const t = await getTranslations("FAQ");
   const locale = await getLocale();
   const nav = await getTranslations("Navigation");
@@ -40,10 +52,10 @@ export async function FAQ() {
       </span>
       <h2 id="faq-title" className="max-w-2xl text-balance text-3xl font-black tracking-tight sm:text-4xl md:text-5xl">{t("title")}</h2>
       <div className="mt-8 divide-y divide-site-border border-y border-site-border">
-        {faqItems.map((item) => (
-          <FAQItem key={item} group="planit-faq" item={item} question={t(`items.${item}.question`)} answer={t(`items.${item}.answer`)}>
+        {items.map(({ item, question, answer }) => (
+          <FAQItem key={item} group="planit-faq" item={item} question={question} answer={answer}>
             {item === "price" && (
-              <Link href={`/${locale}/orbit`} className="mb-4 inline-flex min-h-11 items-center font-bold text-brand-strong underline underline-offset-4">
+              <Link href={`/${locale}/orbit#compare`} className="mb-4 inline-flex min-h-11 items-center font-bold text-brand-strong underline underline-offset-4">
                 {t("orbitLink")}
               </Link>
             )}

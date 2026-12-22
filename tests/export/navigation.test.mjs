@@ -55,10 +55,12 @@ test('global header only contains destinations, with equivalent mobile links', a
     assert.ok(header);
     assert.ok(!header.includes(`#features`),'features shortcut must stay out of the header');
     assert.match(header,/id="mobile-navigation"/);
-    assert.equal([...header.matchAll(new RegExp(`href="/${locale}/getting-started"`,'g'))].length,2,'getting started is reachable from desktop and mobile navigation');
+    assert.equal([...header.replace(/<noscript>[\s\S]*?<\/noscript>/g, "").matchAll(new RegExp(`href="/${locale}/getting-started"`,'g'))].length,2,'getting started is reachable from desktop and mobile navigation');
     for (const kind of kinds) assert.equal([...header.matchAll(new RegExp(`href="/${locale}/wiki/${kind}"`,'g'))].length,2,kind+' desktop and mobile');
     for (const id of ['features','feature-lesson','feature-appearance','feature-tasks','feature-schedule','platforms']) assert.ok(html.includes(`id="${id}"`));
-    assert.ok(!html.includes('href="#feature-'),'intro shortcuts must not return');
+    const demos = html.match(/<section id="features"[\s\S]*?<details[\s\S]*?<\/details>/)?.[0];
+    for (const id of ['lesson', 'tasks', 'schedule', 'appearance']) assert.ok(demos?.includes(`href="#feature-${id}"`));
+    assert.ok(!header.includes('href="#feature-'));
   }
 });
 test('document switcher starts collapsed and exposes every document without JavaScript', async () => {
@@ -107,7 +109,7 @@ test('every internal exported navigation destination and asset exists',async()=>
   }
 });
 
-test('legal pages prerender localized titles, language attributes, and loading assets',async()=>{
+test('legal pages prerender localized titles and verified document bodies without loading assets',async()=>{
   const manifest=JSON.parse(await readFile('out/content/legal/manifest.json','utf8'));
   for (const locale of locales) {
     for (const kind of kinds) {
@@ -116,7 +118,17 @@ test('legal pages prerender localized titles, language attributes, and loading a
       const title=entry.metadata.title.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;');
       assert.ok(html.includes(title),`${locale}/${kind} title`);
       assert.match(html,new RegExp(`<h1 lang="${locale}"`));
-      assert.ok(html.includes(`${entry.loadingPath}?v=${entry.loadingSha256}`),`${locale}/${kind} loading prefetch`);
+      assert.ok(!html.includes('.loading.mdx'), `${locale}/${kind} must not fetch skeletons`);
+      const body = html.match(/<article lang="(?:en|uk)"[\s\S]*?<\/article>/)?.[0];
+      assert.ok(body?.includes('<section id="') && body.includes('<h2>'));
+      assert.ok(!body.includes('{legalMetadata.'));
+      if (kind === 'delete') {
+        assert.ok(html.includes('href="https://app.planitflow.com/settings/account/delete"'));
+        assert.ok(html.includes('href="#in-app"'));
+        assert.ok(body.includes('planitflow.com/delete'));
+        assert.ok(html.indexOf('id="delete-account"') > 0 && html.indexOf('id="delete-account"') < html.indexOf('<article'));
+        assert.match(html, /autocomplete="current-password"|autoComplete="current-password"/i);
+      }
       assert.ok(!html.includes('Офіційний текст документа доступний англійською.'));
     }
   }
@@ -156,10 +168,10 @@ test('both locales expose native FAQ answers and truthful application metadata i
     const faq=html.match(/<section id="faq"[\s\S]*?<\/section>/)?.[0];
     assert.ok(faq,locale+' FAQ');
     assert.match(faq,/PlanIt Orbit/);
-    assert.match(faq,locale==='uk'?/1,99 долара США на місяць/:/USD 1[.]99 a month/);
+    assert.match(faq,locale==='uk'?/1,99 USD на місяць/:/USD 1[.]99 a month/);
     assert.match(faq,locale==='uk'?/лише у вебверсії.*застосунках для iOS та Android/:/subscribe only on the web.*iOS or Android app yet/);
     assert.ok(html.includes('href="https://www.paddle.com/legal/refund-policy"'));
-    assert.equal([...faq.matchAll(/<details\b/g)].length,10);
+    assert.equal([...faq.matchAll(/<details\b/g)].length,12);
     for (const match of faq.matchAll(/<details\b[\s\S]*?<\/details>/g)) {
       assert.match(match[0],/<summary\b[\s\S]*?<\/summary>/);
       assert.match(match[0],/<p\b[^>]*>[^<]+<\/p>/);
@@ -274,8 +286,11 @@ test('status preserves language, links to dated releases and never pre-renders a
     for (const value of [versions.ios, versions.android, 'apps.apple.com/app/id6844766017', 'play.google.com/store/apps/details?id=com.artomk.planit', 'mailto:']) {
       assert.ok(main.includes(value), `${route} contains ${value}`);
     }
-    const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(versions.checkedOn));
-    assert.ok(main.includes(date));
+    for (const platform of ['ios', 'android']) {
+      const date = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(versions.checkedOn[platform]));
+      assert.ok(main.includes(date));
+      assert.ok(main.includes(versions.history.find(item => item.platform === platform).date));
+    }
   }
 });
 
@@ -354,7 +369,7 @@ test('Orbit keeps localized entry links, billing terms and the web checkout visi
     const link = `href="${path}"`;
     assert.ok(home.match(/<header\b[\s\S]*?<\/header>/)?.[0].includes(link));
     assert.ok(home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0].includes(link));
-    assert.ok(home.match(/<details[^>]+data-faq="price"[\s\S]*?<\/details>/)?.[0].includes(link));
+    assert.ok(home.match(/<details[^>]+data-faq="price"[\s\S]*?<\/details>/)?.[0].includes(`href="${path}#compare"`));
     const html = await readRoute(path);
     assert.equal(new URL(html.match(/rel="canonical" href="([^"]+)"/)[1]).pathname, path);
     const main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
@@ -368,7 +383,7 @@ test('Orbit keeps localized entry links, billing terms and the web checkout visi
     assert.match(hero, locale === 'uk' ? /7 днів без картки й без списань/ : /7 days\. No card, no automatic charge/);
     assert.match(hero, locale === 'uk' ? /лише у вебверсії.*iOS та Android/ : /only on the web.*iOS or Android/);
     assert.ok(hero.includes('href="https://app.planitflow.com/orbit"'));
-    const { Orbit: copy } = JSON.parse(await readFile('src/i18n/locales/' + locale + '.json', 'utf8'));
+    const { Orbit: copy, Platforms } = JSON.parse(await readFile('src/i18n/locales/' + locale + '.json', 'utf8'));
     const table = main.match(/<table\b[\s\S]*?<\/table>/)[0];
     const rows = new Map([...table.matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map(([row]) => {
       const [label, ...values] = [...row.matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/g)]
@@ -376,19 +391,20 @@ test('Orbit keeps localized entry links, billing terms and the web checkout visi
       return [label, values];
     }));
     const unit = locale === 'uk' ? 'МБ' : 'MB';
+    assert.deepEqual(rows.get(copy.monthly), [copy.free, copy.price]);
     assert.deepEqual(rows.get(copy.plans), [locale === 'uk' ? '1 за 7 днів' : '1 per 7 days', copy.unlimited]);
     assert.deepEqual(rows.get(copy.storage), ['50 ' + unit, '500 ' + unit]);
     assert.deepEqual(rows.get(copy.file), ['20 ' + unit, '20 ' + unit]);
     assert.deepEqual(rows.get(copy.assistant), ['3', '25']);
-    assert.deepEqual(rows.get(copy.drafts), ['5', '5']);
+    assert.deepEqual(rows.get(copy.changes), ['5', '5']);
     assert.deepEqual(rows.get(copy.scans), ['10', '20']);
     assert.deepEqual(rows.get(copy.offsets), ['1', '5']);
     assert.deepEqual(rows.get(copy.icons), ['32', '56']);
     assert.deepEqual(rows.get(copy.pictures), ['10', '13']);
-    for (const key of ['basics', 'timer', 'weekly']) {
-      assert.deepEqual(rows.get(copy[key]), [copy.yes, copy.yes], key);
+    for (const key of ['timer', 'urgency', 'checklists', 'weekly', 'schedules', 'tasks', 'sync', 'reminders', 'widgets']) {
+      assert.deepEqual(rows.get(copy[key].replace("{platforms}", Platforms.mobile)), [copy.yes, copy.yes], key);
     }
-    for (const key of ['replan', 'forecast', 'exam', 'blockTimer', 'reports', 'tools', 'update', 'themes', 'ads']) {
+    for (const key of ['replan', 'bulk', 'blockTimer', 'recurring', 'forecast', 'exam', 'update', 'reports', 'custom', 'themes', 'ads']) {
       assert.deepEqual(rows.get(copy[key]), [copy.no, copy.yes], key);
     }
     assert.ok(main.includes(`href="/${locale}/wiki/terms"`));

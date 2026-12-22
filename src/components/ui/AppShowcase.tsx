@@ -109,6 +109,7 @@ function FeaturePreview({ id, accentColor }: { id: FeatureId; accentColor: strin
 
 export function AppShowcase() {
   const t = useTranslations("AppShowcase");
+  const platforms = useTranslations("Platforms")("mobile");
   const reduceMotion = useReducedMotion();
 
   return (
@@ -143,9 +144,9 @@ export function AppShowcase() {
               >
                 <Icon size={26} weight="duotone" aria-hidden="true" />
               </ProximityBlock>
-              <h3 className="min-w-0 text-xl font-bold leading-snug tracking-tight text-site-text">{t(`items.${id}.title`)}</h3>
+              <h3 className="min-w-0 text-xl font-bold leading-snug tracking-tight text-site-text">{t(`items.${id}.title`, { platforms })}</h3>
             </div>
-            <p className="text-base leading-7 text-site-muted">{t(`items.${id}.description`)}</p>
+            <p className="text-base leading-7 text-site-muted">{t(`items.${id}.description`, { platforms })}</p>
             <div className="mt-auto pt-5">
               <FeaturePreview id={id} accentColor={`rgb(${color})`} />
             </div>

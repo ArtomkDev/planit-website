@@ -2,22 +2,19 @@ import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { isAbsolute, relative, resolve } from "node:path";
+import { join } from "node:path";
 import {
-  getLegalDocumentLoadingPath,
   getLegalDocumentData,
-  getLegalManifestDocument,
   legalDocumentOrder,
-  type LegalManifest,
+  type LegalDocumentData,
   type LegalDocumentKind,
 } from "@/content/legal-documents";
-import legalManifestJson from "../../../public/content/legal/manifest.json";
-import { LegalDocumentIcon, LegalSupportArrow } from "./LegalIcons";
-import { LegalDocumentClient } from "./LegalDocumentClient";
-import { LegalLoadingPreloader } from "./LegalLoadingPreloader";
-import { LegalLoadingPreloadLinks } from "./LegalLoadingPreloadLinks";
+import { LegalCalendarIcon, LegalDocumentIcon, LegalSupportArrow } from "./LegalIcons";
+import { LegalVersion } from "./LegalVersion";
+import { renderLegalHtml } from "./render-legal";
 import styles from "./LegalDocument.module.css";
 import { SUPPORT_URL } from "@/lib/site";
+import { AccountDeletionPanel } from "./AccountDeletionPanel";
 
 export type { LegalDocumentKind } from "@/content/legal-documents";
 
@@ -26,55 +23,12 @@ interface LegalDocumentProps {
   kind: LegalDocumentKind;
 }
 
-const legalManifest = legalManifestJson as LegalManifest;
-const publicDirectory = resolve(process.cwd(), "public");
-
-function resolvePublicAssetPath(assetPath: string) {
-  const resolvedPath = resolve(publicDirectory, assetPath.replace(/^\/+/, ""));
-  const relativePath = relative(publicDirectory, resolvedPath);
-
-  if (
-    !relativePath ||
-    relativePath.startsWith("..") ||
-    isAbsolute(relativePath)
-  ) {
-    return null;
+async function verifiedDocument({ assetPath, sha256 }: LegalDocumentData) {
+  const source = await readFile(join(process.cwd(), "public", assetPath), "utf8");
+  if (createHash("sha256").update(source).digest("hex") !== sha256) {
+    throw new Error(`Legal document changed after verification: ${assetPath}`);
   }
-
-  return resolvedPath;
-}
-
-async function getInitialLoadingHtml(kind: LegalDocumentKind, locale: string) {
-  try {
-    const documentManifest = getLegalManifestDocument(kind, locale, legalManifest);
-    const loadingPath =
-      documentManifest?.loadingPath ?? getLegalDocumentLoadingPath(kind, locale);
-    const filePath = resolvePublicAssetPath(loadingPath);
-
-    if (!filePath) {
-      return "";
-    }
-
-    const source = await readFile(filePath, "utf8");
-    const expectedSha256 = documentManifest?.loadingSha256;
-
-    if (expectedSha256) {
-      const actualSha256 = createHash("sha256")
-        .update(source, "utf8")
-        .digest("hex");
-
-      if (actualSha256.toLowerCase() !== expectedSha256.toLowerCase()) {
-        return "";
-      }
-    }
-
-    return source
-      .replace(/^\s*;?\s*/, "")
-      .trim()
-      .replace(/\bclassName\s*=/g, "class=");
-  } catch {
-    return "";
-  }
+  return source;
 }
 
 export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
@@ -84,7 +38,8 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
     namespace: "LegalDocument",
   });
   const document = getLegalDocumentData(kind, locale);
-  const initialLoadingHtml = await getInitialLoadingHtml(kind, locale);
+  const source = await verifiedDocument(document);
+  const html = renderLegalHtml(source, document, number => tDoc("tableLabel", { number }), tDoc("tableHint"));
   const documentLinks = legalDocumentOrder.map((documentKind) => {
     const isActive = kind === documentKind;
     return (
@@ -114,10 +69,8 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
 
   return (
     <div
-      className={`${styles.wikiPage} relative isolate min-h-screen overflow-hidden bg-site-bg`}
+      className={`${styles.wikiPage} relative isolate min-h-screen overflow-clip bg-site-bg`}
     >
-      <LegalLoadingPreloadLinks locale={locale} />
-      <LegalLoadingPreloader />
       <a className={styles.skipLink} href="#legal-main-content">
         {tDoc("skipContent")}
       </a>
@@ -158,12 +111,33 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
           tabIndex={-1}
           className={`${styles.wikiContent} min-w-0 scroll-mt-28`}
         >
-          <LegalDocumentClient
-            locale={locale}
-            kind={kind}
-            fallbackDocument={document}
-            initialLoadingHtml={initialLoadingHtml}
-          />
+          <header className="mb-6 rounded-[8px] border border-site-border bg-site-surface/86 p-5 shadow-[0_20px_70px_-48px_var(--site-surface-shadow)] backdrop-blur-xl sm:p-7 lg:p-8">
+            {kind !== "delete" && <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-[8px] border border-site-border bg-site-surface-muted text-site-muted shadow-[0_18px_46px_-38px_var(--site-surface-shadow)]">
+              <LegalDocumentIcon
+                kind={kind}
+                className="h-7 w-7"
+                weight="duotone"
+              />
+            </div>}
+            <h1 lang={document.locale} className="text-balance text-4xl font-black tracking-tight text-site-text sm:text-5xl lg:text-6xl">
+              {document.title}
+            </h1>
+            {kind === "delete" && <AccountDeletionPanel locale={document.locale} />}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-start gap-2 rounded-xl border border-site-border bg-site-surface-muted px-3 py-2 text-sm leading-6 text-site-muted">
+                <LegalCalendarIcon className="mt-1 h-4 w-4 shrink-0 text-site-muted" />
+                <span>
+                  <strong lang={document.locale}>{document.effectiveDateLabel}</strong>{" "}
+                  <time lang={document.locale} dateTime={document.effectiveDate}>
+                    {document.effectiveDateDisplay}
+                  </time>{" "}
+                  &middot; {tDoc("version")} {document.version}
+                </span>
+              </span>
+            </div>
+            <LegalVersion kind={kind} locale={document.locale} sha256={document.sha256} />
+          </header>
+          <article lang={document.locale} className={styles.prose} dangerouslySetInnerHTML={{ __html: html }} />
 
           <div className="relative mt-6 overflow-hidden rounded-[8px] border border-site-border bg-site-surface p-8 text-center shadow-[0_24px_90px_-58px_var(--site-surface-shadow)] sm:p-10">
             <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-brand/10 via-transparent to-transparent" />

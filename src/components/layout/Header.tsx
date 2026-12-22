@@ -42,17 +42,17 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
       { href: `/${locale}/characters`, label: t('characters'), description: t('charactersDescription'), icon: <PawPrint weight="bold" className="h-5 w-5" /> },
       { href: `/${locale}/updates`, label: t('updates'), description: t('updatesDescription'), icon: <ClockCounterClockwise weight="bold" className="h-5 w-5" /> },
     ] },
-    { id: 'documents', label: t('documentsSection'), items: [
-      { href: `/${locale}/wiki/terms`, label: t('terms'), description: t('termsDescription'), icon: <FileText weight="bold" className="h-5 w-5" /> },
-      { href: `/${locale}/wiki/privacy`, label: t('privacy'), description: t('privacyDescription'), icon: <ShieldCheck weight="bold" className="h-5 w-5" /> },
-      { href: `/${locale}/wiki/cookies`, label: t('cookies'), description: t('cookiesDescription'), icon: <Cookie weight="bold" className="h-5 w-5" /> },
-      { href: `/${locale}/wiki/licenses`, label: t('licenses'), description: t('licensesDescription'), icon: <Certificate weight="bold" className="h-5 w-5" /> },
-    ] },
     { id: 'support', label: t('supportSection'), items: [
       { href: `/${locale}#faq`, label: t('faq'), description: t('faqDescription'), icon: <Question weight="bold" className="h-5 w-5" /> },
       { href: `/${locale}/status`, label: t('status'), description: t('statusDescription'), icon: <Pulse weight="bold" className="h-5 w-5" /> },
       { href: `/${locale}/wiki/delete`, label: t('delete'), description: t('deleteDescription'), icon: <Trash weight="bold" className="h-5 w-5" /> },
       { href: SUPPORT_URL, label: t('support'), description: t('supportDescription'), icon: <Lifebuoy weight="bold" className="h-5 w-5" /> },
+    ] },
+    { id: 'documents', label: t('documentsSection'), items: [
+      { href: `/${locale}/wiki/terms`, label: t('terms'), description: t('termsDescription'), icon: <FileText weight="bold" className="h-5 w-5" /> },
+      { href: `/${locale}/wiki/privacy`, label: t('privacy'), description: t('privacyDescription'), icon: <ShieldCheck weight="bold" className="h-5 w-5" /> },
+      { href: `/${locale}/wiki/cookies`, label: t('cookies'), description: t('cookiesDescription'), icon: <Cookie weight="bold" className="h-5 w-5" /> },
+      { href: `/${locale}/wiki/licenses`, label: t('licenses'), description: t('licensesDescription'), icon: <Certificate weight="bold" className="h-5 w-5" /> },
     ] },
   ];
 
@@ -102,7 +102,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
   }
 
   return (
-    <header ref={headerRef} className={`sticky top-0 w-full border-b border-site-border/70 bg-site-bg/95 backdrop-blur-2xl ${mobileOpen || section ? "z-[70]" : "z-50"}`}
+    <header data-site-header ref={headerRef} className={`sticky top-0 w-full border-b border-site-border/70 bg-site-bg/95 backdrop-blur-2xl ${mobileOpen || section ? "z-[70]" : "z-50"}`}
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) closeMenu(); }}>
       <a href="#main-content" className="skip-link">{t('skipContent')}</a>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
@@ -110,7 +110,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
           <HeaderLink documentNavigation={documentNavigation} href={`/${locale}`} className="text-2xl font-black tracking-tight text-site-text transition-opacity hover:opacity-75"><Wordmark /></HeaderLink>
           <nav aria-label={t('globalNavigation')} className="hidden items-center gap-1 text-sm font-bold text-site-muted lg:flex">
             {sections.map(group => {
-              const open = section === group.id;
+              const open = !mobileOpen && section === group.id;
               const active = group.items.some(item => item.href === pathname);
               return <div key={group.id} className="relative">
                 <button type="button" aria-expanded={open} aria-controls={`header-${group.id}`} data-active={active || undefined}
@@ -131,15 +131,28 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
           </HeaderLink>
           {onLocaleChange ? <button type="button" onClick={onLocaleChange} aria-label={t('switchLanguage')} className="inline-flex header-icon">{t('language')}</button>
             : <HeaderLink documentNavigation={documentNavigation} href={buildLocaleUrl(pathname, '', '', targetLocale)} hrefLang={targetLocale} onClick={changeLocale} aria-label={t('switchLanguage')} className="inline-flex header-icon">{t('language')}</HeaderLink>}
+          <noscript>
+            <a href={`/${locale}/getting-started`} className="inline-flex min-h-11 items-center text-sm font-bold text-brand-strong">{t('gettingStarted')}</a>
+          </noscript>
           <ThemeToggle />
           <button ref={mobileTriggerRef} type="button" className="inline-flex header-icon lg:hidden" aria-label={t(mobileOpen ? 'closeMenu' : 'openMenu')} aria-expanded={mobileOpen} aria-controls="mobile-navigation"
             onClick={() => setMenu({ pathname, section: '', mobile: !mobileOpen })}>{mobileOpen ? <X aria-hidden="true" size={22} /> : <List aria-hidden="true" size={22} />}</button>
         </div>
       </div>
       <nav id="mobile-navigation" aria-label={t('globalNavigation')} hidden={!mobileOpen} className="absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-y border-site-border bg-site-surface px-4 py-3 shadow-lg lg:hidden">
-        {sections.map(group => <div key={group.id} className="mx-auto max-w-xl py-2">
-          <h2 className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-site-muted">{group.label}</h2>{links(group.items)}
-        </div>)}
+        {sections.map(group => {
+          const open = mobileOpen && section === group.id;
+          return <div key={group.id} className="mx-auto max-w-xl border-b border-site-border last:border-0">
+            <button type="button" aria-expanded={open} aria-controls={`mobile-${group.id}`}
+              className="flex min-h-13 w-full items-center justify-between gap-2 rounded-lg px-3 text-base font-bold hover:bg-site-surface-muted aria-expanded:text-brand-strong"
+              onClick={() => setMenu({ pathname, section: open ? '' : group.id, mobile: true })}>
+              {group.label}<CaretDown aria-hidden="true" size={18} weight="bold" className={open ? 'rotate-180' : ''} />
+            </button>
+            <div id={`mobile-${group.id}`} hidden={!open} className="pb-2 [&_a]:items-center [&_a]:py-2 [&_a>span:last-child>span:last-child]:hidden">
+              {links(group.items)}
+            </div>
+          </div>;
+        })}
       </nav>
     </header>
   );

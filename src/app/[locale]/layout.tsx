@@ -70,14 +70,15 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body suppressHydrationWarning className="flex min-h-screen flex-col bg-site-bg font-sans text-site-text antialiased selection:bg-brand/25 selection:text-site-text">
         <NextIntlClientProvider messages={messages} locale={locale}>
           <ThemeProvider>
-            <LocalePreference />
-            <Header />
-            <main id="main-content" tabIndex={-1} className="flex-grow flex flex-col w-full relative z-10">
-              {children}
-            </main>
-            <Footer contentLinks={publishedPages.map(page => ({ href: `/${locale}/${page.slug}`, title: page.locales[locale === "uk" ? "uk" : "en"].title }))} />
-            <FloatingSectionNavigation />
-            <CookieConsent />
+            <CookieConsent>
+              <LocalePreference />
+              <Header />
+              <main id="main-content" tabIndex={-1} className="flex-grow flex flex-col w-full relative z-10">
+                {children}
+              </main>
+              <Footer contentLinks={publishedPages.map(page => ({ href: `/${locale}/${page.slug}`, title: page.locales[locale === "uk" ? "uk" : "en"].title }))} />
+              <FloatingSectionNavigation />
+            </CookieConsent>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

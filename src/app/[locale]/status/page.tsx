@@ -21,7 +21,7 @@ export default async function StatusPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations();
-  const date = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(versions.checkedOn));
+  const dates = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const stores = [
     { platform: "android", href: PLAY_MARKET_URL, Logo: AndroidRobotLogo },
     { platform: "ios", href: APP_STORE_URL, Logo: AppleBrandLogo },
@@ -35,21 +35,27 @@ export default async function StatusPage({ params }: Props) {
       <h1 className="text-4xl font-black tracking-tight md:text-5xl">{t("Navigation.status")}</h1>
       <ServerMonitor />
       <h2 className="mt-10 text-2xl font-bold tracking-tight [@media(scripting:none)]:hidden">{t("Status.device")}</h2>
+      <p className="mt-2 text-sm leading-6 text-site-muted [@media(scripting:none)]:hidden">{t("Status.deviceScope")}</p>
       <ConnectionCheck />
       <h2 className="mt-10 text-2xl font-bold tracking-tight">{t("Status.releases")}</h2>
-      <p className="mt-2 text-sm leading-6 text-site-muted">{t("Status.verified", { date })}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {stores.map(({ platform, href, Logo }) => (
-          <a key={platform} href={href} target="_blank" rel="noopener noreferrer"
-            className="group flex items-center gap-4 rounded-2xl border border-site-border bg-site-surface p-5 transition-colors hover:border-brand-strong">
-            <Logo className="size-7 shrink-0" />
-            <span className="flex-1">
-              <span className="block text-lg font-bold">{t(`Platforms.items.${platform}.title`)} {versions[platform]}</span>
-              <span className="text-sm font-medium text-site-muted group-hover:text-brand-strong">{t(`Platforms.items.${platform}.button`)}</span>
-            </span>
-            <ArrowUpRight aria-hidden="true" size={20} weight="bold" className="shrink-0 text-brand-strong" />
-          </a>
-        ))}
+        {stores.map(({ platform, href, Logo }) => {
+          const release = versions.history.find(item => item.platform === platform && item.version === versions[platform]);
+          const checked = versions.checkedOn[platform];
+          return (
+            <a key={platform} href={href} target="_blank" rel="noopener noreferrer"
+              className="group flex items-center gap-4 rounded-2xl border border-site-border bg-site-surface p-5 transition-colors hover:border-brand-strong">
+              <Logo className="size-7 shrink-0" />
+              <span className="flex-1">
+                <span className="block text-lg font-bold">{t(`Platforms.items.${platform}.title`)} {versions[platform]}</span>
+                {release && <time className="block text-sm leading-6 text-site-muted" dateTime={release.date}>{t("Status.released", { date: dates.format(new Date(release.date)) })}</time>}
+                <time className="block text-sm leading-6 text-site-muted" dateTime={checked}>{t("Status.verified", { date: dates.format(new Date(checked)) })}</time>
+                <span className="text-sm font-medium text-site-muted group-hover:text-brand-strong">{t(`Platforms.items.${platform}.button`)}</span>
+              </span>
+              <ArrowUpRight aria-hidden="true" size={20} weight="bold" className="shrink-0 text-brand-strong" />
+            </a>
+          );
+        })}
       </div>
       <Link href={`/${locale}/updates`} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand-strong underline-offset-4 hover:underline">
         <ClockCounterClockwise weight="bold" size={18} aria-hidden="true" />{t("Navigation.updates")}

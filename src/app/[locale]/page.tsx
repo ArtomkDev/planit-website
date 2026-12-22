@@ -3,7 +3,7 @@ import { AppShowcase } from "@/components/ui/AppShowcase";
 import { Platforms } from "@/components/ui/Platforms";
 import { CallToAction } from "@/components/ui/CallToAction";
 import { FeatureShowcase } from "@/components/features/FeatureShowcase";
-import { FAQ, faqItems } from "@/components/ui/FAQ";
+import { FAQ, getFaqItems } from "@/components/ui/FAQ";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SITE_URL, APP_URL, APP_STORE_URL, PLAY_MARKET_URL } from "@/lib/site";
 import { localeUrl } from "@/lib/seo";
@@ -15,7 +15,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("SEO.home");
-  const tFaq = await getTranslations("FAQ");
+  const faqItems = await getFaqItems();
   const url = localeUrl(locale);
   const application = {
     "@context": "https://schema.org",
@@ -45,10 +45,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     "@type": "FAQPage",
     "@id": `${url}#faq`,
     inLanguage: locale,
-    mainEntity: faqItems.map(item => ({
+    mainEntity: faqItems.map(({ question, answer }) => ({
       "@type": "Question",
-      name: tFaq(`items.${item}.question`),
-      acceptedAnswer: { "@type": "Answer", text: tFaq(`items.${item}.answer`) },
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
     })),
   };
   return (
@@ -62,7 +62,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <FeatureShowcase />
         <AppShowcase />
         <Platforms />
-        <FAQ />
+        <FAQ items={faqItems} />
         <CallToAction />
       </div>
     </div>

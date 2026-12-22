@@ -2,7 +2,7 @@
 
 import { Bell, Check, CheckSquare, Stack } from "@phosphor-icons/react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   DemoFrame,
   DemoTabs,
@@ -33,18 +33,17 @@ export function ScheduleSettingsDemo() {
   const start = hours * 60 + minutes;
   const duration = Number(draft.duration);
   const pause = Number(draft.pause);
-  const valid = Boolean(
-    draft.start &&
-      draft.duration &&
-      draft.pause &&
-      Number.isInteger(duration) &&
-      Number.isInteger(pause) &&
-      duration >= 5 &&
-      duration <= 240 &&
-      pause >= 0 &&
-      pause <= 120 &&
-      start + duration * 3 + pause * 2 <= 1439,
-  );
+  const id = useId();
+  function minutesError(raw: string, min: number, max: number, range: "durationRange" | "pauseRange") {
+    if (!raw) return t("minutesRequired");
+    if (!Number.isInteger(Number(raw))) return t("minutesInteger");
+    return Number(raw) < min || Number(raw) > max ? t(range) : undefined;
+  }
+  const durationError = minutesError(draft.duration, 5, 240, "durationRange");
+  const pauseError = minutesError(draft.pause, 0, 120, "pauseRange");
+  const crossesMidnight = !durationError && !pauseError && start + duration * 3 + pause * 2 >= 1440;
+  const startError = !draft.start ? t("startRequired") : crossesMidnight ? t("invalidTiming") : undefined;
+  const valid = !startError && !durationError && !pauseError;
   function formatTime(value: number) {
     return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
   }
@@ -91,10 +90,14 @@ export function ScheduleSettingsDemo() {
           <input
             type="time"
             className={styles.input}
+            required
+            aria-invalid={startError ? true : undefined}
+            aria-describedby={startError ? `${id}-start` : undefined}
             value={draft.start}
             onChange={(event) => update({ start: event.target.value })}
           />
         </label>
+        {startError && <p id={`${id}-start`} role="alert" className={styles.error}>{startError}</p>}
         <label className={styles.field}>
           {t("allDurations")}
           <input
@@ -102,10 +105,14 @@ export function ScheduleSettingsDemo() {
             min={5}
             max={240}
             className={styles.input}
+            required
+            aria-invalid={durationError || crossesMidnight ? true : undefined}
+            aria-describedby={durationError ? `${id}-duration` : crossesMidnight ? `${id}-start` : undefined}
             value={draft.duration}
             onChange={(event) => update({ duration: event.target.value })}
           />
         </label>
+        {durationError && <p id={`${id}-duration`} role="alert" className={styles.error}>{durationError}</p>}
         <label className={styles.field}>
           {t("allBreaks")}
           <input
@@ -113,14 +120,18 @@ export function ScheduleSettingsDemo() {
             min={0}
             max={120}
             className={styles.input}
+            required
+            aria-invalid={pauseError || crossesMidnight ? true : undefined}
+            aria-describedby={pauseError ? `${id}-pause` : crossesMidnight ? `${id}-start` : undefined}
             value={draft.pause}
             onChange={(event) => update({ pause: event.target.value })}
           />
         </label>
+        {pauseError && <p id={`${id}-pause`} role="alert" className={styles.error}>{pauseError}</p>}
       </SettingsGroup>
       <p className={styles.help}>{t("timingHint")}</p>
-      <SettingsGroup title={t("lessonTimes")}>
-        {valid ? (
+      {valid && (
+        <SettingsGroup title={t("lessonTimes")}>
           <div className={styles.slotList}>
             {[0, 1, 2].map((index) => {
               const lessonStart = start + index * (duration + pause);
@@ -142,12 +153,8 @@ export function ScheduleSettingsDemo() {
               );
             })}
           </div>
-        ) : (
-          <p role="alert" className={`${styles.error} ${styles.expanded}`}>
-            {t("invalidTiming")}
-          </p>
-        )}
-      </SettingsGroup>
+        </SettingsGroup>
+      )}
       <SettingsGroup title={t("cycleWeeks")}>
         <SettingRow Icon={Stack} label={t("weekCount")} value={draft.repeat} />
         <div className={styles.expanded}>

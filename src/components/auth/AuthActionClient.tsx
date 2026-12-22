@@ -13,6 +13,7 @@ import {
   applyActionCode,
   checkActionCode,
   confirmPasswordReset,
+  getAuth,
   verifyPasswordResetCode,
 } from "firebase/auth";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -32,9 +33,11 @@ import {
   ShieldCheck,
   WarningCircle,
 } from "@phosphor-icons/react";
-import { auth } from "@/lib/firebase";
+import { app } from "@/lib/firebase-app";
 import { APP_URL, SITE_URL } from "@/lib/site";
 import styles from "./AuthAction.module.css";
+
+const auth = getAuth(app);
 
 const FIXED_SAFE_ORIGINS = new Set([
   new URL(APP_URL).origin,

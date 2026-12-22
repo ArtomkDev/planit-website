@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { GlobalNotFoundClient } from "./global-not-found-client";
 import "./globals.css";
+import uk from "@/i18n/locales/uk.json";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "404 | PlanIt",
-  description: "This page could not be found in PlanIt.",
+  description: uk.NotFound.title,
   openGraph: { images: [`${SITE_URL}/opengraph-image`] },
   twitter: { images: [`${SITE_URL}/opengraph-image`] },
 };

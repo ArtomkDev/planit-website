@@ -57,7 +57,7 @@
     "advice": "Check your internet connection and try again.",
     "noScript": "Enable JavaScript to see service status and check your connection.",
     "releases": "Mobile app versions",
-    "verified": "Ukrainian store listings as of {date}.",
+    "verified": "Checked in Ukraine on {date}",
     "help": "Having trouble signing in or syncing your schedule?",
     "limits": "For file storage, we only check that the service responds. We don’t test file transfers, sign-in or syncing between devices.",
     "device": "Connection from this device",
@@ -89,7 +89,9 @@
     "recovered": "Recovered at {time}",
     "lastFailure": "Last failed check at {time}",
     "ongoing": "Ongoing",
-    "publicScope": "Check whether your device can reach the PlanIt website and web app."
+    "publicScope": "Check whether your device can reach the PlanIt website and web app.",
+    "released": "Released {date}",
+    "deviceScope": "We check whether the homepage and web app icon load on this device. This check doesn’t cover sign-in, syncing or access to your schedule."
   },
   "Updates": {
     "description": "See release dates and highlights for PlanIt on iOS and Android, with links to the App Store and Google Play.",
@@ -103,6 +105,10 @@
       "android_0_2_5": {
         "title": "Sharing a schedule",
         "body": "You can now send a link or a code to share your schedule. We also updated the shared schedule view and fixed bugs."
+      },
+      "ios_0_3_0": {
+        "title": "Current class on the Lock Screen",
+        "body": "See how much time is left in class on your Lock Screen and choose several schedules for reminders. This release also improves iPhone widgets and app icon previews."
       }
     }
   },
@@ -116,9 +122,9 @@
   },
   "Hero": {
     "badge": "For school and university",
-    "title1": "Less chaos.",
-    "title2": "More plans.",
-    "description": "Keep your class schedule, tasks, notes and meeting links together in PlanIt.",
+    "title1": "Classes and tasks",
+    "title2": "on your phone and the web",
+    "description": "Plan your classes, keep notes with each class and share your schedule with classmates.",
     "ctaPrimary": "Try in your browser",
     "ctaSecondary": "Download",
     "preview": {
@@ -172,7 +178,8 @@
           "teacher": "M. Levchenko"
         }
       }
-    }
+    },
+    "guest": "Start as a guest without an account."
   },
   "Features": {
     "badge": "PlanIt features",
@@ -313,10 +320,15 @@
       "allBreaks": "All break durations, min",
       "timingHint": "Change the duration and the following classes shift automatically.",
       "breakMinutes": "Break · {count} min",
-      "invalidTiming": "Check the time and durations: all three classes must fit within one day.",
+      "invalidTiming": "The third class must end before midnight. Start earlier or shorten the classes or breaks.",
       "weekCount": "Number of weeks",
       "autoLink": "Link to the next class",
-      "autoLinkHint": "New tasks link to the subject's next class automatically."
+      "autoLinkHint": "New tasks link to the subject's next class automatically.",
+      "startRequired": "Enter the start time of the first class.",
+      "minutesRequired": "Enter the number of minutes.",
+      "minutesInteger": "Enter a whole number of minutes.",
+      "durationRange": "Enter a class length of 5 to 240 minutes.",
+      "pauseRange": "Enter a break of 0 to 120 minutes."
     },
     "startLabel": "How to get started with PlanIt",
     "start": {
@@ -332,7 +344,8 @@
         "title": "Use it every day",
         "description": "Check your day at a glance. Sign in to sync across devices."
       }
-    }
+    },
+    "jump": "Jump to a demo"
   },
   "AppShowcase": {
     "badge": "Additional features",
@@ -340,7 +353,7 @@
     "items": {
       "sharing": {
         "title": "Share with a code or link",
-        "description": "Send a code or link, and classmates save their own copy in PlanIt."
+        "description": "This is a sample code. Ask a classmate for a code or link to save a copy of their schedule."
       },
       "exports": {
         "title": "A file to print or edit",
@@ -348,15 +361,15 @@
       },
       "reminders": {
         "title": "Reminders at the right time",
-        "description": "Get a reminder before class on Android or iPhone. Reminders aren’t available in the web app."
+        "description": "Get reminders before class on {platforms}. Reminders aren’t available in the web app."
       },
       "materials": {
         "title": "Materials beside their class",
         "description": "Keep photos, PDFs, files and links with their class or task."
       },
       "widgets": {
-        "title": "Your schedule on Android",
-        "description": "See classes and breaks on your home screen without opening PlanIt."
+        "title": "Widgets for {platforms}",
+        "description": "Check your schedule on your phone’s home screen."
       },
       "sync": {
         "title": "One schedule on every device",
@@ -412,7 +425,7 @@
     "items": {
       "ios": {
         "title": "iOS",
-        "description": "Add tasks on your iPhone and get reminders before class.",
+        "description": "Add a schedule widget to your iPhone and get reminders before class.",
         "button": "App Store",
         "status": "For iPhone"
       },
@@ -428,7 +441,8 @@
         "button": "Open Web App",
         "status": "No install"
       }
-    }
+    },
+    "mobile": "iPhone and Android"
   },
   "CTA": {
     "title": "Set up your schedule in a few minutes.",
@@ -480,7 +494,7 @@
     "policy": "Cookie policy",
     "reject": "Reject analytics",
     "accept": "Accept analytics",
-    "close": "Keep current choice"
+    "close": "Close cookie settings"
   },
   "LegalDocument": {
     "current": "Current document",
@@ -495,7 +509,7 @@
     "supportAction": "Contact support",
     "navigation": "PlanIt documents",
     "loading": "Loading document",
-    "loadError": "Could not load the document. Try again.",
+    "loadError": "We couldn’t check for updates. You can still read the version dated above.",
     "retry": "Try again",
     "version": "Version",
     "supportLabel": "PlanIt support",
@@ -513,7 +527,13 @@
       "terms": "Terms of Service",
       "licenses": "Third-Party Licenses",
       "delete": "Account Deletion"
-    }
+    },
+    "deleteAction": "Open account deletion in the web app",
+    "deleteWarning": "Save any schedules and files you need. You can’t recover your account after deletion.",
+    "tableHint": "Swipe sideways or use the ← and → keys to see all columns.",
+    "tableLabel": "Table {number}",
+    "newVersion": "A new version of this document is available.",
+    "refresh": "Reload page"
   },
   "DecorativeCards": {
     "subjects": [
@@ -661,6 +681,12 @@
     "common": {
       "openPlanIt": "Open PlanIt",
       "tryAgain": "Try again"
+    },
+    "entry": {
+      "title": "Opening PlanIt",
+      "description": "Continue a PlanIt account action in your preferred language.",
+      "waiting": "Opening PlanIt…",
+      "noScript": "Enable JavaScript and reopen the link in your email to continue. If you can’t, contact support."
     }
   },
   "SEO": {
@@ -682,7 +708,7 @@
       "description": "Third-party open-source software used in PlanIt: direct production dependencies, their exact versions, authors and license terms."
     },
     "delete": {
-      "description": "How to delete your PlanIt account and data: use the in-app flow, send a verified email request to support, or clear guest data on your devices."
+      "description": "Delete your PlanIt account and cloud data on this website or in the app. Learn how to cancel Orbit renewal and clear guest data on your device."
     }
   },
   "Characters": {
@@ -721,7 +747,8 @@
       "signals": "Now Plum waits for two flashes before every leap. The first means “Get ready.” The second means “Jump!” Once he lands, he always looks back for the third.",
       "wish": "Blym asked Plum to add one last journey to the atlas. From the first star of the evening all the way to the moment Plum falls asleep. Just once, he’d like to stay awake longer than Plum.",
       "end": "Plum makes it to “evening.” Blym fell asleep at “first.”",
-      "orbit": "Plum and Blym in PlanIt Orbit"
+      "orbit": "Plum and Blym in PlanIt Orbit",
+      "start": "Create your first schedule"
     }
   },
   "Orbit": {
@@ -751,7 +778,12 @@
     "comparison": "Compare plans",
     "feature": "Feature",
     "free": "Free",
-    "basics": "Schedules and tasks",
+    "monthly": "Monthly price",
+    "schedules": "Schedules",
+    "tasks": "Create and edit tasks",
+    "sync": "Schedule sync",
+    "reminders": "Class reminders on {platforms}",
+    "widgets": "Widgets on {platforms}",
     "plans": "Saved weekly plans",
     "one": "1 per 7 days",
     "unlimited": "Unlimited",
@@ -759,10 +791,14 @@
     "small": "50 MB",
     "large": "500 MB",
     "file": "Maximum file size",
-    "replan": "Automatic rescheduling",
-    "tools": "Recurring tasks, tags, templates and bulk edits",
+    "replan": "Automatically reschedule tasks in your weekly plan",
+    "recurring": "Recurring tasks and tags",
+    "bulk": "Bulk editing and task templates",
     "timer": "Focus timer",
-    "themes": "Extra themes and custom colors",
+    "urgency": "Sort tasks by urgency",
+    "checklists": "Checklists, priorities and time estimates",
+    "custom": "Custom styles",
+    "themes": "Extra themes",
     "yes": "Included",
     "no": "Not included",
     "billing": "Plans, trial and billing",
@@ -797,7 +833,7 @@
       },
       "ai": {
         "question": "How do AI limits work?",
-        "answer": "AI features require separate consent and are available to people aged 18 and over. The assistant requires a verified account. Its 24-hour window starts with the first completed response. Cloud scans count separately from the first submission, with limits for both your account and device. Guests get 3 attempts per device every 24 hours. Service errors don’t use an attempt."
+        "answer": "The table shows the standard AI assistant limits. The assistant requires a verified account, and its 24-hour window starts with the first completed response. AI features require separate consent and are available to people aged 18 and over. Cloud scans count separately from the first submission, with limits for both your account and device. Guests get 3 attempts per device every 24 hours. Service errors don’t use an attempt."
       },
       "style": {
         "question": "Will I keep my theme when Orbit ends?",
@@ -810,7 +846,7 @@
     "assistant": "AI assistant responses per 24 hours · 18+",
     "freeAI": "3",
     "orbitAI": "25",
-    "drafts": "Drafts per request",
+    "changes": "Changes per AI request",
     "five": "5",
     "scans": "Cloud schedule scans per 24 hours · 18+",
     "freeScans": "10",
@@ -822,7 +858,7 @@
     "blockTimer": "Start the timer from a study block",
     "reports": "Detailed study reports",
     "update": "Compare schedules before importing",
-    "icons": "App icons",
+    "icons": "App icons on supported devices",
     "freeIcons": "32",
     "orbitIcons": "56",
     "pictures": "Class card pictures",
@@ -831,15 +867,15 @@
     "ads": "No banner ads on iOS and Android"
   },
   "FAQ": {
-    "orbitLink": "What’s included in PlanIt Orbit",
+    "orbitLink": "Compare the free plan and Orbit",
     "badge": "Before you get started",
     "title": "What to know about PlanIt.",
     "support": "Contact support",
     "privacyLink": "Privacy policy",
     "items": {
       "price": {
-        "question": "Is PlanIt free? Are there ads or a subscription?",
-        "answer": "Yes. The free plan includes one weekly plan every seven days, 50 MB of cloud storage, a focus timer and a weekly summary. The mobile apps may show ads. PlanIt Orbit includes unlimited weekly planning and 500 MB of cloud storage for USD 1.99 a month. You can start a trial or subscribe only on the web. These options aren’t available in the iOS or Android app yet. The 7-day trial needs no card and ends without a charge. A paid subscription starts when you confirm payment and renews monthly until you cancel. Availability varies by country. Paddle shows the final price including any taxes before you pay."
+        "question": "How much does PlanIt Orbit cost and where can I subscribe?",
+        "answer": "Orbit costs {price} a month and includes unlimited weekly planning and 500 MB of cloud storage. You can start a trial or subscribe only on the web. These options aren’t available in the iOS or Android app yet."
       },
       "account": {
         "question": "Do I need to create an account?",
@@ -858,8 +894,8 @@
         "answer": "Yes. Download the iPhone app from the App Store. You can also use the web app on an iPhone or iPad."
       },
       "reminders": {
-        "question": "Where do reminders and the widget work?",
-        "answer": "Reminders work on Android and iOS when you allow notifications. The widget is available on Android. The web app has neither reminders nor a widget."
+        "question": "Are widgets and reminders available on {platforms}?",
+        "answer": "Yes. Add a widget to your home screen and allow notifications for reminders. The web app has neither widgets nor reminders."
       },
       "sharing": {
         "question": "If the author changes the schedule, will my copy update?",
@@ -875,8 +911,88 @@
       },
       "privacy": {
         "question": "Where is my data stored, and how can I delete it?",
-        "answer": "Guest schedules stay on your device. Clearing its storage or uninstalling the app removes them. After you sign in, your schedules sync through the cloud. Follow the instructions below to delete your account and cloud data."
+        "answer": "Guest schedules stay on your device. Clear the app or browser data to remove them. When you sign in, schedules sync through the cloud. You can delete your account and cloud data here or in the app."
+      },
+      "free": {
+        "question": "Can I use PlanIt for free?",
+        "answer": "Yes. You can use schedules, tasks, the focus timer and weekly summaries for free. You also get 50 MB of cloud storage and one weekly plan every seven days. The mobile apps may show ads."
+      },
+      "trial": {
+        "question": "Will I be charged after the trial?",
+        "answer": "No. The 7-day trial requires no card and ends without a charge. A paid subscription starts when you confirm payment and renews monthly until you cancel. Availability varies by country. Paddle shows the total including taxes before you pay."
       }
+    }
+  },
+  "Guide": {
+    "price": "The basic plan is free. In the web app, you can try Orbit for 7 days without a card or subscribe for {price} a month.",
+    "code": "Open PlanIt to import a schedule",
+    "create": "Create a schedule in the web app"
+  },
+  "NotFound": {
+    "eyebrow": "404 · Page not found",
+    "title": "Page not found.",
+    "description": "The page may have moved or the link may contain a typo. Go back or start again from the homepage.",
+    "home": "Go home",
+    "back": "Go back",
+    "languageHome": "Home in English"
+  },
+  "AccountDeletion": {
+    "title": {
+      "login": "Sign in to PlanIt",
+      "reset": "Reset your password",
+      "sent": "Check your inbox",
+      "review": "Check your account",
+      "apple": "Verify with Apple",
+      "accepted": "Deletion request accepted",
+      "existing": "Deletion already requested",
+      "uncertain": "Check your request"
+    },
+    "intro": "Sign in to the account you want to delete. You’ll confirm deletion separately on this page.",
+    "google": "Sign in with Google",
+    "apple": "Sign in with Apple",
+    "appleUnavailable": "Sign in with Apple is currently unavailable here. If you use Apple, open Account Settings in the PlanIt app.",
+    "or": "or",
+    "email": "Email address",
+    "password": "Password",
+    "signIn": "Sign in",
+    "forgot": "Forgot your password?",
+    "resetHelp": "Enter the email address you use to sign in to PlanIt.",
+    "send": "Send reset link",
+    "sent": "If you can reset your password for this address, you’ll receive a link by email. Set a new password and return here to sign in.",
+    "back": "Back to sign-in",
+    "confirmApple": "Verify with Apple",
+    "verifyApple": "Apple is linked to this account. Verify with Apple so PlanIt can revoke its access when you confirm deletion.",
+    "scope": "You’ll lose access to this account. PlanIt will delete your cloud schedules, tasks, attachments and links you’ve shared.",
+    "orbit": "Deleting your account won’t cancel your Orbit subscription.",
+    "acknowledge": "I understand that this account and its data can’t be recovered.",
+    "submit": "Delete account permanently",
+    "cancel": "Cancel and sign out",
+    "accepted": "Access to this account is blocked. PlanIt will finish deleting your cloud data even if you close this page.",
+    "local": "What stays on your devices",
+    "uncertain": "Check whether PlanIt received your deletion request before trying again.",
+    "check": "Check request status",
+    "submitting": "Sending your deletion request…",
+    "working": "Please wait…",
+    "noScript": "To delete your account here, enable JavaScript and reload this page. You can also use the PlanIt app.",
+    "before": "Before you delete",
+    "billing": "Orbit subscription",
+    "billingHelp": "To stop Orbit charges, cancel renewal separately through Paddle, the App Store or Google Play, wherever you subscribed.",
+    "alternatives": "Other ways to delete your account",
+    "inApp": "How to delete in the mobile app",
+    "errors": {
+      "email": "Check the email address and try again.",
+      "credentials": "Check your email and password or use the sign-in method you used to create this account.",
+      "differentAccount": "Use the same account and sign-in method you use in PlanIt.",
+      "browser": "Allow pop-ups for this site or open the page in another browser.",
+      "cancelled": "Sign-in wasn’t completed. Try again.",
+      "expired": "Sign in again and confirm deletion within five minutes.",
+      "noAccount": "This sign-in isn’t linked to a PlanIt account. Try another sign-in method.",
+      "apple": "Apple verification failed. Sign in with Apple again or use the PlanIt app.",
+      "legacy": "An earlier deletion hasn’t finished. Contact PlanIt support.",
+      "wait": "Too many attempts. Wait a while and try again.",
+      "network": "Check your internet connection and try again.",
+      "noReceipt": "There’s no confirmation yet. Check again later or contact support.",
+      "service": "Something went wrong. Try again or contact support."
     }
   }
 }

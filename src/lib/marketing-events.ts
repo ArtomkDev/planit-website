@@ -4,7 +4,7 @@ const eventValues = {
     placement: ["header", "top", "features", "everyday", "platforms", "get-started", "footer"],
   },
   demo_interaction: { feature: ["lesson", "tasks", "schedule", "appearance"] },
-  faq_open: { question: ["price", "account", "start", "offline", "ios", "reminders", "sharing", "files", "demo", "privacy"] },
+  faq_open: { question: ["free", "price", "trial", "account", "start", "offline", "ios", "reminders", "sharing", "files", "demo", "privacy"] },
 } as const;
 
 export type MarketingEventName = keyof typeof eventValues;

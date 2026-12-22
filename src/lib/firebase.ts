@@ -1,6 +1,4 @@
-import { initializeApp, getApps, getApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
+import { app } from "./firebase-app";
 import { analyticsOnlyConsent, createConsentGate, deniedConsent, isAnalyticsPage } from "./analytics-consent";
 import { parseCookiePreference } from "./cookie-preferences";
 import { dispatchMarketingEvent, type MarketingEvent } from "./marketing-events";
@@ -13,19 +11,6 @@ import {
   type Analytics,
   type ConsentSettings,
 } from "firebase/analytics";
-
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
-};
-
-const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const db = getFirestore(app);
-const auth = getAuth(app);
 
 export const COOKIE_CONSENT_STORAGE_KEY = "planit-cookie-consent";
 
@@ -121,7 +106,7 @@ export async function getFirebaseAnalytics(): Promise<Analytics | null> {
     return null;
   }
 
-  applyAnalyticsConsent(DEFAULT_DENIED_ANALYTICS_CONSENT);
+  if (!consentGate.canGrant()) return null;
 
   if (!analyticsInitialization) {
     analyticsInitialization = isSupported()
@@ -160,8 +145,6 @@ export async function updateFirebaseAnalyticsConsent(choice: CookieConsentChoice
 
   return analytics;
 }
-
-export { app, db, auth };
 
 export async function logMarketingEvent(event: MarketingEvent) {
   return dispatchMarketingEvent(event, {

@@ -27,6 +27,9 @@ export default async function ContentPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const nav = await getTranslations("Navigation");
   const { page, text } = getPage(locale, slug);
+  const guide = await getTranslations("Guide");
+  const faq = await getTranslations("FAQ");
+  const orbit = await getTranslations("Orbit");
   const path = `/${slug}`;
   const schema = webPageJsonLd({ locale, path, name: text.title, description: text.description, dateModified: page.updatedAt });
   const breadcrumbs = breadcrumbJsonLd(locale, [{ name: text.title, path }]);
@@ -41,6 +44,12 @@ export default async function ContentPage({ params }: { params: Promise<{ locale
         <section key={index} className="mt-10" aria-labelledby={`section-${index + 1}`}>
           <h2 id={`section-${index + 1}`} className="text-2xl font-bold tracking-tight">{section.heading}</h2>
           {section.paragraphs.map((paragraph, paragraphIndex) => <p key={paragraphIndex} className="mt-4 leading-8 text-site-muted">{paragraph}</p>)}
+          {section.action === "compare" ? <>
+            <p className="mt-4 leading-8 text-site-muted">{guide("price", { price: orbit("price") })}</p>
+            <Link className="mt-2 inline-flex min-h-11 items-center font-bold text-brand-strong underline underline-offset-4" href={`/${locale}/orbit#compare`}>{faq("orbitLink")}</Link>
+          </> : section.action && (
+            <a href={APP_URL} className="mt-2 inline-flex min-h-11 items-center font-bold text-brand-strong underline underline-offset-4">{guide(section.action)}</a>
+          )}
         </section>
       ))}
       <div className="mt-10 flex flex-wrap gap-3">

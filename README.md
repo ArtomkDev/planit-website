@@ -37,35 +37,35 @@ Open `http://localhost:4173/uk`. `npm start` and `npm run preview:export` use th
 
 Firebase deploys the static Next.js export from `out` to the existing `planit-hub` Hosting site through the `website` target. The application is deployed separately through `hosting:app` from the PlanIt repository.
 
-## Runtime Legal Documents
+## Export and browser tests
 
-The `/[locale]/wiki` pages are statically exported shells that fetch legal document content in the browser from:
+After `npm run build`, run `npm run test:export`. The HTTP tests use port 4174 and the browser suite uses port 4176. Install the matching Chromium once with `npx playwright-core install chromium` or set `PLANIT_CHROMIUM` to the executable. Without a local browser, Node reports a skipped browser suite. Check the skip count before reporting browser coverage. The tests intercept external account, store and analytics requests.
 
-```text
-public/content/legal/*.mdx
-```
+Run `npm run versions:sync` to refresh Ukrainian store listings. Each verified platform updates independently, including its own `checkedOn` date. On failure the command keeps the affected platform’s last verified entry and exits with an error. Check the resulting diff even after a partial failure.
 
-English documents remain at `/content/legal/*.mdx`; Ukrainian documents are served from `/content/legal/uk/*.mdx`. The reader, title, dates, loading placeholders, language attributes and cache follow the page locale. The manifest includes hashes and metadata for both languages. Prerendered SEO uses that metadata when the site is built; the full document body is fetched in the browser.
+## Account deletion
 
-After updating the website legal assets, regenerate the manifest and publish a complete verified build. The reader loads document bodies at runtime, but a partial upload can leave hashes, localized metadata, and content out of sync:
+`/delete` resolves to `/uk/wiki/delete` or `/en/wiki/delete`. The page signs visitors in with an isolated in-memory Firebase Auth instance. The PlanIt web app link, mobile instructions and support address stay available without JavaScript. Password recovery uses the existing `sendPasswordResetEmail` function. For Google, the live project uses its registered OAuth callback at `https://app.planitflow.com/__/auth/handler`. The form itself stays on the website.
 
-```powershell
-npm.cmd run legal:manifest
-```
+Sign in with Apple on the web needs an enabled Firebase provider with an Apple Services ID, OAuth code flow and that same callback registered in Apple Developer. Only then set `NEXT_PUBLIC_FIREBASE_APPLE_WEB_ENABLED=true` and rebuild. The default shows mobile instructions. An Apple-linked account always requires Apple verification and successful token revocation on this website. No Apple private keys belong in the website.
 
-The publish flow also supports generated loading placeholders next to each document:
+For local Apple tests use `http://localhost:3000/uk/wiki/delete` with `npm run dev`. In the ignored `.env.development.local` use only the public Firebase web settings of `planitflow-dev`, with `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=planitflow-dev.firebaseapp.com` and `NEXT_PUBLIC_FIREBASE_APPLE_WEB_ENABLED=true`. Its Services ID is `com.artomk.planit.web.dev`. Keep development settings out of the production build. The Apple button should open a PlanIt sign-in page, and closing it should leave the form usable.
 
-```text
-public/content/legal/*.loading.mdx
-```
+Production uses Services ID `com.artomk.planit.web`, linked to primary App ID `com.artomk.planit` in [Apple Developer](https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/). The registered domain is `app.planitflow.com` and the return URL is `https://app.planitflow.com/__/auth/handler`. The Apple provider in [Firebase Authentication](https://firebase.google.com/docs/auth/web/apple) for `planit-hub` holds the OAuth code flow configuration. The native revocation function reads its own settings from Secret Manager and uses the iOS bundle ID as its client ID.
 
-Those files are still MDX. They keep the document block structure but replace visible text with animated placeholder spans. The legal page renders that loading MDX first, then swaps to the full `.mdx` after it finishes loading.
+For every production build, set `NEXT_PUBLIC_FIREBASE_APPLE_WEB_ENABLED=true` in the build environment or the ignored `.env.production.local` alongside the public Firebase settings for `planit-hub`. Check both localized deletion pages after deployment. The Apple button should open PlanIt with the production Services ID. Cancelling should return to the sign-in form without submitting a deletion request.
 
-The website no longer keeps a local `src/content/legal/*.mdx` mirror or compiles MDX at build time. Edit legal source in the PlanIt app repo, then publish the generated runtime assets to Firebase Hosting.
+The final confirmation writes `deleted_accounts/{uid}` and `account_deletion_receipts/{receiptId}` in one Firestore Lite batch. The existing `completeAccountDeletion` worker in PlanIt handles cloud data and Auth cleanup. A successful response confirms acceptance. It does not establish that the worker has finished. If interrupted, the tab can look up the random receipt ID without sending another write. Orbit cancellation is separate.
+
+Run `npm test` and `npm run test:export` with Chromium for the isolated flow tests. The browser tests intercept external traffic. For integration checks use synthetic accounts and the Auth and Firestore emulators with PlanIt’s rules. A local preview built with production variables still uses the live project unless requests are explicitly routed to an emulator.
+
+## Static legal documents
+
+The build verifies each localized MDX file against the manifest, parses the permitted static HTML subset and embeds the complete text in every `/{locale}/wiki/{kind}` page. Invalid hashes or unsupported markup fail the build. A single browser request checks for a newer manifest. The dated copy remains readable if the check fails or JavaScript is disabled. The reader never requests the generated `*.loading.mdx` assets. They remain in the shared export format for compatibility.
 
 ### Sync and publish both languages
 
-The source of truth is `PlanIt/content/legal/` and `PlanIt/content/legal/uk/`. Synchronization reuses the app's translation validation and loading generator, copies both languages without rewriting the text, and refreshes the manifest. If the app's generated registry is outdated, run `npm.cmd run legal:sync` in the PlanIt repository first.
+The sources are `PlanIt/content/legal/` and `PlanIt/content/legal/uk/`. Synchronization reuses the app’s translation checks and refreshes the website manifest. Both languages are copied verbatim, including the deletion instructions.
 
 Run from any PowerShell directory to synchronize, build, and publish this website with both languages:
 

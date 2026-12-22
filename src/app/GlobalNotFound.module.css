@@ -7,7 +7,7 @@
   --page-surface: rgb(255 255 255 / 0.72);
   --page-primary: #18181b;
   --page-primary-text: #fff;
-  --page-accent: #d83f72;
+  --page-accent: var(--brand-strong);
   display: flex;
   min-height: 100svh;
   flex-direction: column;

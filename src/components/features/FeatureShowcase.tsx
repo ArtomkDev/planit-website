@@ -168,12 +168,23 @@ export function FeatureShowcase() {
             </li>
           ))}
         </ol>
+        <details className="mx-auto mt-6 max-w-md rounded-2xl border border-site-border bg-site-surface text-left">
+          <summary className="min-h-12 cursor-pointer px-5 py-3 font-bold text-brand-strong">{t("jump")}</summary>
+          <nav aria-label={t("jump")} className="grid gap-1 px-2 pb-2">
+            {features.map(({ id, Icon }) => (
+              <a key={id} href={`#feature-${id}`} className="flex min-h-11 items-center gap-3 rounded-xl px-3 font-semibold hover:bg-site-surface-muted">
+                <Icon size={20} aria-hidden="true" />{t(`${id}.label`)}
+              </a>
+            ))}
+          </nav>
+        </details>
       </motion.div>
 
       {features.map(({ id, Icon, Demo, accents }, index) => (
         <article
           key={id}
           id={`feature-${id}`}
+          tabIndex={-1}
           aria-labelledby={`feature-${id}-title`}
           data-live-preview={id === "lesson" || id === "appearance" || undefined}
           className={styles.feature}

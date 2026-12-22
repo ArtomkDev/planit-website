@@ -18,9 +18,10 @@ const loadActions = ({ operation = 'VERIFY_AND_CHANGE_EMAIL', applyError } = {})
     exports: {}, URL, process: { env: {} },
     require: (name) => {
       if (name === 'firebase/app') return { FirebaseError };
-      if (name === '@/lib/firebase') return { auth: {} };
+      if (name === '@/lib/firebase-app') return { app: {} };
       if (name === '@/lib/site') return { APP_URL: 'https://app.planitflow.com', SITE_URL: 'https://planitflow.com' };
       if (name === 'firebase/auth') return {
+        getAuth: () => ({}),
         checkActionCode: async (_auth, code) => {
           calls.push(['check', code]);
           return { operation, data: { email: 'new@example.com', previousEmail: 'old@example.com' } };

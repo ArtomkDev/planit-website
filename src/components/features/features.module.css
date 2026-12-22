@@ -808,7 +808,7 @@ button.settingRow:hover {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.taskCopy h6 {
+.taskCopy h5 {
   font-size: 14px;
   font-weight: 800;
   line-height: 1.4;
@@ -836,7 +836,7 @@ button.settingRow:hover {
   color: var(--demo-muted);
   border: 1px solid var(--demo-border);
 }
-.taskCompleted h6 {
+.taskCompleted h5 {
   text-decoration: line-through;
 }
 .taskCompleted {
