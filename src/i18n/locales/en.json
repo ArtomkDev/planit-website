@@ -38,8 +38,8 @@
     "globalNavigation": "Main navigation",
     "switchLanguage": "UK — Перемкнути на українську",
     "skipContent": "Skip to content",
-    "characters": "Plum and Blym",
-    "charactersDescription": "Meet the mapmaking cat and Mr. Star.",
+    "characters": "Plum, Blym and Orbi",
+    "charactersDescription": "How a cat, a star and a planet became friends.",
     "orbit": "PlanIt Orbit",
     "orbitDescription": "Rescheduling, AI limits and pricing.",
     "updates": "Release history",
@@ -749,42 +749,64 @@
     }
   },
   "Characters": {
-    "title": "Plum and Blym — meet the characters of PlanIt",
-    "description": "How a cat who draws maps met the smallest star in the Clock constellation, and how Blym came to be known as Mr. Star.",
+    "title": "Plum, Blym and Orbi — meet the characters of PlanIt",
+    "description": "How a mapmaking cat met a little star and a planet, and how the back of a map got all three to Blym’s first concert on time.",
     "eyebrow": "The characters of PlanIt",
-    "intro": "Plum picks the destination. Blym knows when to jump. And the back of a weekly plan makes a fine map of the night sky.",
+    "heading": "<plum>Plum</plum>, <blym>Blym</blym> and <orbi>Orbi</orbi>",
+    "intro": "The three friends share a map of the night sky. <plum>Plum</plum> draws the route and <orbi>Orbi</orbi> checks the time. When do they jump? That’s up to <blym>Blym</blym>.",
     "link": "How they met",
-    "flightAlt": "Plum sails along on a paper plane, reaching a paw out to Blym.",
+    "flightAlt": "Plum sails between Orbi and Blym on a paper plane, reaching a paw out to the little star.",
     "plum": {
       "name": "Plum",
       "role": "Explorer and mapmaker",
       "alt": "Plum draws a route between stars in pencil on a folded map.",
-      "origin": "One night, Plum turned over his weekly plan and drew two stars he could see from his window. He joined them with a pencil line, flew the route and put a check mark beside it. That was the first page of his atlas.",
-      "habit": "Plum likes to try things first and read the instructions later. He folded that very first map into a paper plane. Now he draws every map twice. One for the atlas, one to fly."
+      "origin": "The first two stars in <plum>Plum’s</plum> atlas were the ones he could see from his window. One evening he sketched them on the back of his weekly plan and drew a pencil line between them. Once he’d flown that route, he put a check mark beside it.",
+      "habit": "By the time <plum>Plum</plum> gets around to reading the instructions, he’s usually tried everything already. He folded his very first map into a paper plane. These days he draws two copies. One goes in the atlas. He flies the other."
     },
     "blym": {
       "name": "Blym",
-      "role": "Mr. Star",
+      "role": "<blym>Mr. Star</blym>",
       "alt": "Blym tilts to the beat beside a clock face made of stars, surrounded by musical notes.",
-      "origin": "Blym is the smallest star in the Clock constellation. All the stars there blinked in time. Blym could do it too, until he got nervous. Then he’d flash twice instead of once.",
-      "habit": "While the other stars slept, he’d practice to the tick of a clock. Then he discovered music. Now he keeps time with his top point and always comes in one note early on his favorite chorus."
+      "origin": "With each tick of the Clock, the stars in the constellation all flash together. Even <blym>Blym</blym>, the smallest of the lot, can keep up. But give him a case of the jitters and he’ll squeeze two flashes into a single tick.",
+      "habit": "While the other stars slept, <blym>Blym</blym> practiced quietly, first to the ticking of the clock, then to music. Now he taps out the beat with his top point. He still comes in one note early on his favorite chorus."
+    },
+    "orbi": {
+      "name": "Orbi",
+      "role": "PlanIt’s AI assistant",
+      "alt": "Orbi watches a spark travel along his ring, with the Clock constellation shining behind him.",
+      "origin": "A little planet with a ring circles the Clock constellation. His name is <orbi>Orbi</orbi>. Even the tiniest scrap of paper is worth a trip around to the other side. What if someone saved the best part for the back?",
+      "habit": "“Could we move math to Friday?” Ask <orbi>Orbi</orbi> in the PlanIt chat and watch a spark race around his ring while he thinks. When he hops up and flashes a check mark, you can review the changes he suggests."
     },
     "story": {
-      "title": "How Blym earned his title",
+      "title": "How <blym>Mr. Star</blym> got his name",
       "alt": "Plum holds a pink planet by its ring and looks up at Blym, who’s glowing with joy.",
-      "miss": "One day Plum flew past the Clock, racing after a planet with a ring. He reached out a paw and… missed. Just a whisker short.",
-      "jump": "Blym held his breath. Blink, blink! At the first flash, Plum crouched. At the second, he sprang up and caught the ring.",
-      "quote": "“Thank you, Mr. Star!”",
-      "third": "The moment Plum called out, Blym flashed a third time. Pure joy. That had never happened before.",
-      "joke": "Blym takes the “Mr.” part very seriously. Whenever Plum uses his full title, he holds perfectly still and gives a dignified little bow. Then the third flash gives him away."
+      "miss": "One day, near the Clock, <plum>Plum</plum> spotted a pink planet with a ring. He caught up with it, stretched out a paw and grabbed a handful of air. He’d missed the ring by a whisker!",
+      "jump": "<blym>Blym</blym> was rooting so hard for the cat that he flashed twice. Blink, blink! On the first flash, <plum>Plum</plum> crouched. On the second, he leaped. Got it! Both paws were wrapped around the ring.",
+      "quote": "“Thank you, <blym>Mr. Star</blym>!”",
+      "third": "“Did he just call me Mister?” <blym>Blym</blym> was so delighted he flashed again. Three in a row! He’d never done that before.",
+      "joke": "Now whenever <plum>Plum</plum> calls him “Mister,” <blym>Blym</blym> goes perfectly still and takes a very solemn bow. Only that third flash gives away how much he loves it."
+    },
+    "map": {
+      "title": "A clue on the back",
+      "alt": "Plum holds up his map. Orbi is the first to spot the circled time of Blym’s concert on the back.",
+      "tickles": "Before the glow of that third flash had faded, a little voice squeaked between <plum>Plum’s</plum> paws. “Ooh, that tickles!” The planet turned his night side toward them and blinked. “I’m <orbi>Orbi</orbi>. Where are you two rushing off to?”",
+      "show": "“My concert! I nearly forgot it’s today!” cried <blym>Blym</blym>. “What time?” asked <plum>Plum</plum>, unfolding his map. While the cat studied the stars, <orbi>Orbi</orbi> took a peek at the other side.",
+      "quote": "“Flip it over! See that little star? The concert’s at six tonight!”",
+      "time": "<plum>Plum</plum> turned the sheet over. Of course! There was his plan for the week, with 18:00 circled in pink beside a star. He’d drawn the circle himself."
+    },
+    "concert": {
+      "title": "Who’s singing along with <blym>Blym</blym>?",
+      "alt": "Blym keeps time between Plum and Orbi as colorful notes drift overhead.",
+      "chorus": "Even before they met, <orbi>Orbi</orbi> often caught a few bars of <blym>Blym’s</blym> rehearsals. But he never got to hear the chorus. Just as it began, <orbi>Orbi</orbi> would disappear behind the face of the Clock.",
+      "early": "That evening <blym>Blym</blym> gave his first concert. <orbi>Orbi</orbi> stopped beside <plum>Plum</plum> and finally heard the chorus all the way to the last note. Now he sings it with <blym>Blym</blym>. They come in together, exactly one note early."
     },
     "night": {
-      "title": "One missing check mark",
+      "title": "One last check mark",
       "alt": "Blym sleeps on a page of the atlas while Plum reads aloud.",
-      "signals": "Now Plum waits for two flashes before every leap. The first means “Get ready.” The second means “Jump!” Once he lands, he always looks back for the third.",
-      "wish": "Blym asked Plum to add one last journey to the atlas. From the first star of the evening all the way to the moment Plum falls asleep. Just once, he’d like to stay awake longer than Plum.",
-      "end": "Plum makes it to “evening.” Blym fell asleep at “first.”",
-      "orbit": "Plum and Blym in PlanIt Orbit",
+      "signals": "Now <plum>Plum</plum> waits for a signal from <blym>Blym</blym> before every jump. The first flash means “Get ready.” The second means “Jump!” And the third? That’s why the cat always looks back as soon as he lands.",
+      "wish": "For the last page of the atlas, <blym>Blym</blym> asked for a route called “From the first star of the evening until <plum>Plum</plum> falls asleep.” Just once, he wanted to be the one who stayed awake longer.",
+      "end": "“From the first star of the evening…” <plum>Plum</plum> began to read aloud. <blym>Blym</blym> was already asleep. He’d been out since “first.”",
+      "orbit": "<plum>Plum</plum> and <blym>Blym</blym> in PlanIt Orbit",
       "start": "Create your first schedule"
     }
   },

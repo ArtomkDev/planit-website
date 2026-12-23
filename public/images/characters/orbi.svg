@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 0 400 236">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      svg:not(:target) .hand { animation: time 10s linear infinite; }
+      svg:not(:target) .route { animation: route 10s linear infinite; }
+      svg:not(:target) .paper { animation: drift 10s ease-in-out infinite; }
+      svg:not(:target) .clouds { animation: wind 10s ease-in-out -2s infinite; }
+      svg:not(:target) .stars { animation: shine 5s ease-in-out -3s infinite; }
+    }
+    @keyframes time { to { transform: rotate(360deg); } }
+    @keyframes route { to { stroke-dashoffset: -80; } }
+    @keyframes drift {
+      30% { transform: translate(5px,-8px) rotate(9deg); }
+      70% { transform: translate(-4px,3px) rotate(-6deg); }
+    }
+    @keyframes wind { 50% { transform: translateX(-13px); } }
+    @keyframes shine { 50% { opacity:.36; } }
+  </style>
+  <defs>
+    <linearGradient id="sky" x2=".2" y2="1">
+      <stop stop-color="#30245e"/><stop offset=".47" stop-color="#5142a1"/>
+      <stop offset=".8" stop-color="#9472e6"/><stop offset="1" stop-color="#ffaeac"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#76f7dc" stop-opacity=".54"/><stop offset="1" stop-color="#58dbff" stop-opacity="0"/>
+    </radialGradient>
+    <path id="shine" d="M0-10Q1-2 8 0Q1 2 0 10Q-1 2-8 0Q-1-2 0-10"/>
+    <g id="quarter">
+      <use href="#shine" y="-46" fill="#ffda72"/>
+      <circle cx="23" cy="-39.84" r="2.4" fill="#fff9e9"/>
+      <circle cx="39.84" cy="-23" r="2.4" fill="#fff9e9"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H400V236H0z"/>
+  <circle cx="210" cy="117" r="168" fill="url(#halo)"/>
+  <g fill="#ede5ff">
+    <path d="M16 42h2m44-26h1m54 86h2m61-70h3m132-16h2m35 24h1m-1 93h2m-21 48h1m-197-13h2M22 149h1m71 9h1m154 25h2m99-95h2m-73-63h1" stroke="#fff9e9" stroke-linecap="round" stroke-width="2" opacity=".7"/>
+    <use href="#shine" transform="translate(372 92) scale(.6)"/>
+    <use href="#shine" transform="translate(135 22) scale(.5)"/>
+    <use href="#shine" transform="translate(20 126) scale(.4)"/>
+    <g class="stars">
+      <use href="#shine" x="293" y="45" fill="#6ae2c1"/>
+      <use href="#shine" x="321" y="151" fill="#ffce50"/>
+      <use href="#shine" x="120" y="64" fill="#fff9e9" transform="translate(6 -8)"/>
+      <use href="#shine" transform="translate(255 17) scale(.46)"/>
+      <use href="#shine" transform="translate(33 16) scale(.52)" fill="#f9afcd"/>
+      <use href="#shine" transform="translate(374 30) scale(.82)" fill="#ffce50"/>
+    </g>
+  </g>
+  <g transform="translate(62 77) rotate(-14)">
+    <circle r="46" stroke="#d3c2ff" stroke-width="1.4" opacity=".61" fill="none"/>
+    <circle r="41" stroke="#b8acff" stroke-dasharray="1 3.3" stroke-width="3" opacity=".64" fill="none"/>
+    <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
+    <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+    <path d="M0 0L-18-16" stroke="#73f4d6" stroke-width="4" stroke-linecap="round"/>
+    <g class="hand">
+      <path d="M0 0L20-28" stroke="#fff9e9" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <circle r="5" fill="#ffda72"/><circle r="2" fill="#5636ce"/>
+  </g>
+  <g class="clouds">
+    <path fill="#e0c2ff" opacity=".27" d="M-5 187Q18 144 56 172Q71 152 92 172Q111 180 118 197H-5M257 198Q300 156 346 174Q371 134 418 136V203Z"/>
+    <path fill="#f0d6ff" opacity=".48" d="M-8 210Q35 174 70 194Q111 150 168 209H-8M300 205Q322 179 361 188Q376 170 418 174V213Z"/>
+  </g>
+  <path d="M0 199L37 184L79 201L119 188L172 210L247 201L306 178L351 196L400 173V236H0Z" fill="#7954b9"/>
+  <path d="M0 213Q79 187 140 214T279 209T400 201V236H0Z" fill="#523988"/>
+  <path d="M0 220Q65 201 153 222T292 220T400 210V236H0Z" fill="#33295f"/>
+  <g fill="#292455" transform="translate(48 206)">
+    <path d="M-18 3V-15H18V3M-21-17Q-19-50 10-36L20-17Z"/>
+    <path d="M3-33L22-44" stroke="#292455" stroke-width="8"/>
+    <path d="M20-49L26-39" stroke="#292455" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-10-10V-4M0-10V-4M10-10V-4" stroke="#ffda72" stroke-width="3"/>
+  </g>
+  <path class="route" d="M-6 157C80 113 148 250 314 146S425 41 393 47" stroke="#fff2cd" stroke-width="1.8" stroke-dasharray="3 5" fill="none" stroke-linecap="round"/>
+  <g transform="translate(347 119) rotate(-28)">
+    <g class="paper">
+      <path d="M-22-17L1-12L20-16L22 14L0 19L-23 15Z" fill="#ffd59f"/>
+      <path d="M-22-19L1-14L20-18L22 12L0 17L-23 13Z" fill="#fff9e9"/>
+      <path d="M1-14L0 17L-23 13L-22-19" fill="#ffe7be"/>
+      <path d="M-15-9L-5-7M-15-3L-8-2M-15 3L-5 5" stroke="#e4946c" stroke-width="2" stroke-linecap="round"/>
+      <path d="M5 0L9 4L16-6" stroke="#20ae97" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+.page {
+  --plum: var(--brand-pink-strong);
+  --blym: #905400;
+  --orbi: var(--brand-teal-strong);
+}
+
+/* The cover and the atlas always have a dark sky, even in light mode. */
+:global(.dark) .page,
+.sky {
+  --plum: #ffacc9;
+  --blym: #ffda72;
+  --orbi: #8ff4d9;
+}
+
+.page [data-character="plum"] { color: var(--plum); }
+.page [data-character="blym"] { color: var(--blym); }
+.page [data-character="orbi"] { color: var(--orbi); }
+.page p [data-character] { font-weight: 700; }

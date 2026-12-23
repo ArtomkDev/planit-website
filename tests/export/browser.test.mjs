@@ -170,6 +170,40 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       await p.locator('main a[href$="/orbit#compare"]').waitFor();
     }, { hasTouch: true });
 
+    await scenario('character names keep their colors, Orbi follows motion preferences and Back restores the story', locale, async (p, base) => {
+      await open(p, base + '/characters');
+      assert.equal(await p.locator('main h1').textContent(), messages.Navigation.characters);
+      const colors = await p.locator('main [data-character]').evaluateAll(nodes => {
+        const palette = { sky: {}, page: {} };
+        for (const node of nodes) {
+          const surface = node.closest('header, article > section:last-child') ? palette.sky : palette.page;
+          const name = node.dataset.character;
+          const color = getComputedStyle(node).color;
+          if (surface[name] && surface[name] !== color) throw new Error('Inconsistent name color for ' + name);
+          surface[name] = color;
+        }
+        return palette;
+      });
+      for (const palette of Object.values(colors)) assert.equal(new Set(Object.values(palette)).size, 3);
+      const portrait = p.locator('#orbi svg[data-state="thinking"]');
+      await portrait.scrollIntoViewIfNeeded();
+      const picture = p.locator('#orbi img');
+      await picture.evaluate(img => img.decode());
+      assert.ok(await picture.evaluate(img => img.currentSrc.endsWith('#still')));
+      assert.equal(await portrait.evaluate(svg => svg.getAnimations({ subtree: true }).length), 0);
+      await p.emulateMedia({ reducedMotion: 'no-preference' });
+      await p.waitForFunction(() => document.querySelector('#orbi img').currentSrc.endsWith('#play')
+        && document.querySelector('#orbi svg').getAnimations({ subtree: true }).some(a => a.playState === 'running'));
+      await p.emulateMedia({ reducedMotion: 'reduce' });
+      await p.locator('main a[href="#story"]').press('Enter');
+      await checkTarget(p, 'story');
+      await p.locator('main a[href="' + base + '/orbit"]').click();
+      await p.locator('#compare').waitFor();
+      await p.goBack();
+      await p.waitForURL(site + base + '/characters#story');
+      await p.getByRole('heading', { name: messages.Characters.orbi.name, exact: true }).waitFor();
+    });
+
     await scenario('schedule scan, assistant drafts, week and plan differences', locale, async (p, base) => {
       const copy = messages.Hero.examples;
       await open(p, base);

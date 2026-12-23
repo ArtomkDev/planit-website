@@ -444,7 +444,7 @@ async function checkScene(main, src, alt, version = 2) {
   }
 }
 
-test('Plum and Blym have a localized story, accessible illustrations and a short entry URL', async () => {
+test('Plum, Blym and Orbi have a localized story, accessible illustrations and a short entry URL', async () => {
   const entry = await readFile('out/characters.html', 'utf8');
   const script = entry.match(/<script\b[^>]*id="planit-locale-redirect"[^>]*>([\s\S]*?)<\/script>/)?.[1];
   for (const locale of locales) {
@@ -467,11 +467,20 @@ test('Plum and Blym have a localized story, accessible illustrations and a short
     assert.equal(new URL(html.match(/rel="canonical" href="([^"]+)"/)[1]).pathname, path);
     const main = html.match(/<main\b[\s\S]*?<\/main>/)[0];
     assert.equal(main.match(/<h1\b/g)?.length, 1);
-    assert.ok(main.includes(locale === 'uk' ? '«Дякую, містере Зірочко!»' : '“Thank you, Mr. Star!”'));
+    const quote = main.match(/<blockquote\b[^>]*>(.*?)<\/blockquote>/)[1];
+    assert.equal(quote.replace(/<[^>]*>/g, ''), locale === 'uk' ? '«Дякую, містере Зірочко!»' : '“Thank you, Mr. Star!”');
+    assert.match(quote, /data-character="blym"/);
+    assert.ok(main.includes(locale === 'uk' ? 'Блим-блим!' : 'Blink, blink!'));
     assert.ok(main.includes('href="#story"') && main.includes('id="story"'));
     assert.ok(main.includes(`href="/${locale}/orbit"`));
 
-    for (const scene of ['flight', 'plum', 'blym', 'thanks', 'atlas']) {
+    const orbi = locale === 'uk' ? 'Орбі' : 'Orbi';
+    assert.ok(main.match(/<h1\b[^>]*>(.*?)<\/h1>/)?.[1].includes(orbi));
+    assert.ok(main.includes('id="orbi"') && main.includes('18:00'));
+    for (const state of ['idle', 'thinking', 'answered', 'listening']) {
+      assert.ok(main.includes(`data-state="${state}"`), state);
+    }
+    for (const scene of ['flight', 'plum', 'blym', 'orbi', 'thanks', 'map', 'concert', 'atlas']) {
       const src = `/images/characters/${scene}.svg`;
       const version = scene === 'atlas' ? 4 : scene === 'thanks' ? 3 : 2;
       await checkScene(main, src, /alt="[^"]+"/, version);
