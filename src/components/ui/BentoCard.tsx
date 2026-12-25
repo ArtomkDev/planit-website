@@ -11,6 +11,8 @@ export interface BentoCardProps {
   contentClassName?: string;
   spotlightColor?: string;
   pattern?: ReactNode;
+  /** Keeps the card from tilting and lifting, for content that must not move. */
+  still?: boolean;
 }
 
 export const BentoCard = ({
@@ -19,9 +21,11 @@ export const BentoCard = ({
   contentClassName,
   spotlightColor = "rgba(99, 102, 241, 0.15)",
   pattern,
+  still,
 }: BentoCardProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
+  const flat = reduceMotion || still;
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -71,8 +75,8 @@ export const BentoCard = ({
       onMouseLeave={handleMouseLeave}
       onMouseEnter={handleMouseEnter}
       variants={fadeInUp}
-      style={{ rotateX: reduceMotion ? 0 : rotateX, rotateY: reduceMotion ? 0 : rotateY, transformStyle: "preserve-3d" }}
-      whileHover={reduceMotion ? undefined : { y: -2 }}
+      style={{ rotateX: flat ? 0 : rotateX, rotateY: flat ? 0 : rotateY, transformStyle: "preserve-3d" }}
+      whileHover={flat ? undefined : { y: -2 }}
       className={cn(
         "relative rounded-[1.75rem] flex flex-col group group/card perspective-1000 transform-gpu shadow-[0_18px_48px_-38px_var(--site-surface-shadow)] hover:shadow-[0_30px_60px_-24px_var(--site-surface-shadow)] transition-shadow duration-500",
         className

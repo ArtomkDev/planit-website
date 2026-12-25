@@ -113,6 +113,9 @@ test('drafts stay unpublished and incomplete or reserved pages cannot be publish
   validateContentPages([published]);
   assert.throws(()=>validateContentPages([{...published,locales:{uk:published.locales.uk}}]),/en/);
   assert.throws(()=>validateContentPages([published,published]),/Duplicate/);
+  const sketched=structuredClone(published);
+  sketched.locales.en.sections[0].sketch='missing';
+  assert.throws(()=>validateContentPages([sketched]),/unknown en section sketch missing/);
 });
 
 test('HTML parsing ignores serialized scripts and handles attribute case and entities',()=>{

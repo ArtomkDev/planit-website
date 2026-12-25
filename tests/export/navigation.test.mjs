@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, access } from 'node:fs/promises';
+import { readFile, access, readdir } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
-const kinds=['privacy','cookies','terms','licenses','delete'];
+const indexableKinds=['privacy','cookies','terms','licenses','delete'];
+const kinds=[...indexableKinds,'provider'];
 const locales=['uk','en'];
+const guides=JSON.parse(await readFile('src/content/pages.json','utf8')).filter(page=>page.published).map(page=>page.slug);
 const readRoute=async route=>(await readFile(`out${route}.html`,'utf8')).replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,'');
 
 test('web app buttons use the separate production application origin', async () => {
@@ -51,7 +53,7 @@ test('root export redirects visitors before displaying content, keeps crawlers o
 test('the exported dictionary only includes account deletion messages on the deletion page', async () => {
   for (const locale of locales) {
     const { AccountDeletion } = JSON.parse(await readFile(`src/i18n/locales/${locale}.json`, 'utf8'));
-    for (const path of ['', '/orbit', '/download', '/getting-started', '/characters', '/updates', '/status', '/auth/action', ...kinds.map(kind => '/wiki/' + kind)]) {
+    for (const path of ['', '/orbit', '/download', ...guides.map(slug => '/' + slug), '/characters', '/updates', '/status', '/auth/action', ...kinds.map(kind => '/wiki/' + kind)]) {
       const html = await readFile(`out/${locale}${path}.html`, 'utf8');
       assert.equal(html.includes(AccountDeletion.errors.credentials), path === '/wiki/delete', locale + path);
     }
@@ -178,10 +180,11 @@ test('both locales expose native FAQ answers and truthful application metadata i
     const faq=html.match(/<section id="faq"[\s\S]*?<\/section>/)?.[0];
     assert.ok(faq,locale+' FAQ');
     assert.match(faq,/PlanIt Orbit/);
-    assert.match(faq,locale==='uk'?/1,99 USD на місяць/:/USD 1[.]99 a month/);
-    assert.match(faq,locale==='uk'?/лише у вебверсії.*застосунках для iOS та Android/:/subscribe only on the web.*iOS or Android app yet/);
+    assert.match(faq,locale==='uk'?/Ціна Orbit залежить від країни/:/Orbit pricing varies by country/);
+    assert.match(faq, locale === 'uk' ? /На Android, iOS або у вебверсії можна почати один пробний період на акаунт/ : /one trial per account on Android, iOS or the web/);
+    assert.match(faq, locale === 'uk' ? /Підписку можна оформити у вебверсії, в App Store або Google Play/ : /Subscribe on the web, in the App Store or on Google Play/);
     assert.ok(html.includes('href="https://www.paddle.com/legal/refund-policy"'));
-    assert.equal([...faq.matchAll(/<details\b/g)].length,14);
+    assert.equal([...faq.matchAll(/<details\b/g)].length,16);
     assert.ok(faq.includes(`href="/${locale}/getting-started#scan"`));
     assert.ok(faq.includes('href="https://app.planitflow.com/assistant"'));
     assert.match(faq, locale === 'uk' ? /3 відповіді безкоштовно або 25/ : /3 replies per 24 hours for free or 25/);
@@ -193,14 +196,53 @@ test('both locales expose native FAQ answers and truthful application metadata i
   }
 });
 
-test('sitemap includes every language version and legal dates are stable source dates', async () => {
+test('provider details are readable before checkout and stay out of search and shared assets', async () => {
+  const details = JSON.parse(await readFile('src/content/provider.local.json', 'utf8'));
+  const chunks = 'out/_next/static/chunks';
+  for (const file of await readdir(chunks, { recursive: true })) {
+    if (!file.endsWith('.js')) continue;
+    const script = await readFile(chunks + '/' + file, 'utf8');
+    assert.ok(!Object.values(details).some(value => script.includes(value)), 'Unexpected provider details in ' + file);
+  }
+  const sitemap = await readFile('out/sitemap.xml', 'utf8');
+  const seo = await readFile('out/seo-manifest.json', 'utf8');
+  const manifest = await readFile('out/content/legal/manifest.json', 'utf8');
+  for (const locale of locales) {
+    const route = `/${locale}/wiki/provider`;
+    const html = await readRoute(route);
+    const article = html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1];
+    assert.ok(article && !article.includes('{provider.'));
+    assert.ok(html.includes('name="robots" content="noindex, nofollow"'));
+    assert.ok(!sitemap.includes(route) && !seo.includes(route));
+    assert.ok(article.includes(`href="/${locale}/wiki/terms"`));
+    assert.ok(article.includes(`href="mailto:${details.email}"`));
+    assert.ok(article.includes(`href="tel:${details.phone.replaceAll(' ', '')}"`));
+    const template = await readFile(`out/content/legal/${locale === 'uk' ? 'uk/' : ''}provider.mdx`, 'utf8');
+    const home = await readRoute('/' + locale);
+    assert.ok(home.match(/<footer\b[\s\S]*?<\/footer>/)?.[0].includes(`href="${route}"`));
+    for (const field of ['entry', 'taxId', 'phone', 'email', 'residence_' + locale]) {
+      const value = details[field];
+      assert.ok(article.includes(value), `${locale} missing ${field}`);
+      for (const shared of [html.split('</head>')[0], home, template, manifest, seo]) {
+        assert.ok(!shared.includes(value), `${locale} unexpected shared ${field}`);
+      }
+    }
+    for (const [kind, section] of [['terms','contact'], ['privacy','scope'], ['privacy','contact']]) {
+      const content = await readRoute(`/${locale}/wiki/${kind}`);
+      const body = content.split(`<section id="${section}">`)[1]?.split('</section>')[0];
+      assert.ok(body?.includes(`href="${route}"`), `${locale}/${kind}#${section}`);
+    }
+  }
+});
+
+test('sitemap includes each indexable language version and legal dates are stable source dates', async () => {
   const xml=await readFile('out/sitemap.xml','utf8');
   const manifest=JSON.parse(await readFile('out/content/legal/manifest.json','utf8'));
   const entries=[...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(match=>match[1]);
   const inventory=JSON.parse(await readFile('out/seo-manifest.json','utf8'));
   assert.equal(entries.length,inventory.pages.length);
   for(const locale of locales){
-    for(const route of ['',...kinds.map(kind=>`/wiki/${kind}`)]){
+    for(const route of ['',...indexableKinds.map(kind=>`/wiki/${kind}`)]){
       const entry=entries.find(value=>new URL(value.match(/<loc>([^<]+)<\/loc>/)[1]).pathname===`/${locale}${route}`);
       assert.ok(entry,locale+route);
       for(const language of locales)assert.match(entry,new RegExp(`hreflang="${language}" href="[^\"]+/${language}${route}"`));
@@ -327,7 +369,8 @@ test('visitors can reach help, both stores and the download page from the releva
     assert.ok(guide.includes(`href="/${locale}/download"`));
     const download = await readRoute(`/${locale}/download`);
     const messages = JSON.parse(await readFile(`src/i18n/locales/${locale}.json`, 'utf8'));
-    assert.ok(download.includes(`alt="${messages.Download.codeAlt}"`));
+    const code = download.match(/<svg\b[^>]*role="img"[^>]*>/g)?.find(tag => tag.includes(`aria-label="${messages.Download.codeAlt}"`));
+    assert.ok(code, 'the download code has a localized accessible name');
     assert.ok(download.includes('https://planitflow.com/download'));
   }
 });
@@ -391,10 +434,13 @@ test('Orbit keeps localized entry links, billing terms and the web checkout visi
     for (const scene of ['flight', 'week', 'focus', 'cloud']) {
       await checkScene(main, `/images/orbit/${scene}.svg`, /alt=""/, scene === 'focus' ? 3 : 2);
     }
-    assert.match(hero, locale === 'uk' ? /1,99 USD.*на місяць із податками/ : /USD 1\.99.*a month, tax included/);
+    assert.doesNotMatch(main, /1[,.]99 USD|USD 1[.]99/);
+    assert.equal([...main.matchAll(/data-orbit-price=/g)].length, 2);
+    assert.match(hero, locale === 'uk' ? /Ціна залежить від країни/ : /Price varies by country/);
     assert.match(hero, locale === 'uk' ? /поновлюється щомісяця до скасування/ : /renew monthly until you cancel/);
     assert.match(hero, locale === 'uk' ? /7 днів без картки й без списань/ : /7 days\. No card, no automatic charge/);
-    assert.match(hero, locale === 'uk' ? /лише у вебверсії.*iOS та Android/ : /only on the web.*iOS or Android/);
+    assert.match(hero, locale === 'uk' ? /Почати пробний період можна на Android, iOS або у вебверсії один раз на акаунт/ : /Start your trial on Android, iOS or the web, once per account/);
+    assert.match(hero, locale === 'uk' ? /Підписку можна оформити у вебверсії, в App Store або Google Play/ : /Subscribe on the web, in the App Store or on Google Play/);
     assert.ok(hero.includes('href="https://app.planitflow.com/orbit"'));
     const { Orbit: copy, Platforms } = JSON.parse(await readFile('src/i18n/locales/' + locale + '.json', 'utf8'));
     const table = main.match(/<table id="plans"[\s\S]*?<\/table>/)[0];
@@ -422,6 +468,7 @@ test('Orbit keeps localized entry links, billing terms and the web checkout visi
     }
     assert.ok(main.includes(`href="/${locale}/wiki/terms"`));
     assert.ok(main.includes(`href="/${locale}/wiki/privacy"`));
+    assert.ok(main.includes(`href="/${locale}/wiki/provider"`));
     assert.ok(main.includes('href="https://www.paddle.com/legal/refund-policy"'));
   }
 });
@@ -484,6 +531,20 @@ test('Plum, Blym and Orbi have a localized story, accessible illustrations and a
       const src = `/images/characters/${scene}.svg`;
       const version = scene === 'atlas' ? 4 : scene === 'thanks' ? 3 : 2;
       await checkScene(main, src, /alt="[^"]+"/, version);
+    }
+  }
+});
+
+test('every guide is reachable from the footer, the other guides and the related FAQ answer', async () => {
+  for (const locale of locales) {
+    const home = await readRoute('/' + locale);
+    const footer = home.match(/<footer\b[\s\S]*?<\/footer>/)[0];
+    const faq = home.match(/<section id="faq"[\s\S]*?<\/section>/)[0];
+    for (const slug of ['alternating-weeks', 'share-schedule']) assert.ok(faq.includes(`href="/${locale}/${slug}"`), slug);
+    for (const slug of guides) {
+      assert.ok(footer.includes(`href="/${locale}/${slug}"`), slug);
+      const article = (await readRoute(`/${locale}/${slug}`)).match(/<article\b[\s\S]*?<\/article>/)[0];
+      for (const other of guides) assert.equal(article.includes(`href="/${locale}/${other}"`), other !== slug, `${slug} -> ${other}`);
     }
   }
 });

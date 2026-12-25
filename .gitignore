@@ -7,6 +7,8 @@
 !.yarn/releases
 !.yarn/versions
 
+src/content/provider.local.json
+
 /coverage
 
 /.next/

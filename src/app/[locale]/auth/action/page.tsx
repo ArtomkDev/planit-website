@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AuthActionClient } from "@/components/auth/AuthActionClient";
 import { ClientMessages } from "@/components/i18n/ClientMessages";
+import { BlymLoader } from "@/components/ui/Loaders";
 import styles from "@/components/auth/AuthAction.module.css";
 import { SUPPORT_URL } from "@/lib/site";
 import { PRIVATE_ROBOTS } from "@/lib/seo";
@@ -45,10 +46,14 @@ export default async function AuthActionPage({ params }: AuthActionPageProps) {
       <Suspense
         fallback={
           <section data-requires-script className={styles.page} aria-live="polite" aria-busy="true">
-            <div className={styles.panel}>
-              <div className={styles.state}>
-                <span className={styles.spinner} aria-hidden="true" />
-                <p className={styles.fallbackText}>{t("loading.generic")}</p>
+            <div className={styles.card}>
+              <div className={styles.content}>
+                <BlymLoader className={styles.loader} />
+                <div className={styles.view}>
+                  <p className={styles.eyebrow}>{t("eyebrow")}</p>
+                  <h1 className={styles.title}>{t("loading.generic")}</h1>
+                  <p className={styles.description}>{t("loading.description")}</p>
+                </div>
               </div>
             </div>
           </section>

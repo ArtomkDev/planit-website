@@ -11,7 +11,7 @@ if (args.length && (args[0] !== "--source" || args.length !== 2)) {
 const sourceRoot = resolve(args[1] || join(websiteRoot, "..", "PlanIt"));
 const sourceDirectory = join(sourceRoot, "content", "legal");
 const outputDirectory = join(websiteRoot, "public", "content", "legal");
-const documents = ["privacy", "cookies", "terms", "licenses", "delete"];
+const documents = ["privacy", "cookies", "terms", "licenses", "provider", "delete"];
 
 try {
   await Promise.all([

@@ -3,6 +3,7 @@
 import { ArrowClockwise, Browser, CheckCircle, Globe, Question } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { StarsLoader } from "@/components/ui/Loaders";
 import { APP_URL } from "@/lib/site";
 
 type Result = { website: boolean; app: boolean; host: string; time: Date };
@@ -79,7 +80,7 @@ export function ConnectionCheck() {
                   </span>
                 </dt>
                 <dd className={`inline-flex items-center gap-1.5 text-sm font-bold sm:gap-2 ${ok ? "text-(--site-success)" : "text-site-muted"}`}>
-                  {ok === undefined ? t("checking") : ok ? (
+                  {ok === undefined ? <><StarsLoader size={20} />{t("checking")}</> : ok ? (
                     <><CheckCircle aria-hidden="true" size={20} weight="fill" />{t("reachable")}</>
                   ) : (
                     <><Question aria-hidden="true" size={20} weight="fill" />{t("unknown")}</>
@@ -96,7 +97,7 @@ export function ConnectionCheck() {
           </span>
           <button type="button" disabled={!result} onClick={() => { setResult(null); setAttempt(value => value + 1); }}
             className="inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-2 rounded-full bg-site-text px-5 py-2 text-sm font-bold text-site-bg transition-opacity enabled:hover:opacity-85 enabled:active:opacity-75 disabled:opacity-60">
-            <ArrowClockwise aria-hidden="true" weight="bold" size={18} className={!result ? "motion-safe:animate-spin" : ""} />
+            <ArrowClockwise aria-hidden="true" weight="bold" size={18} />
             {t("retry")}
           </button>
         </div>

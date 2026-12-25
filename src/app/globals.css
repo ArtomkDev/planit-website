@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./ink.css";
+@import "./winter.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -104,22 +105,6 @@ main { min-width: 0; }
   outline: 2px solid var(--brand-strong);
   outline-offset: 3px;
 }
-/* A solid reading surface keeps the moving hero field out of the text. */
-.hero-copy {
-  position: relative;
-  isolation: isolate;
-}
-.hero-copy::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -96px -136px;
-  background: var(--site-bg);
-  mask-image: linear-gradient(to right, transparent, black 130px, black calc(100% - 130px), transparent),
-    linear-gradient(to bottom, transparent, black 92px, black calc(100% - 92px), transparent);
-  mask-composite: intersect;
-  pointer-events: none;
-}
 .header-icon {
   min-width: 44px;
   min-height: 44px;
@@ -133,33 +118,13 @@ main { min-width: 0; }
   font-weight: 800;
 }
 .header-icon:hover { background: var(--site-surface); }
-/* Section labels carry a few squares from the hero pixel field. */
-.accent-rule {
-  --px: linear-gradient(var(--brand) 0 0);
-  display: block;
-  width: 34px;
-  height: 20px;
-  flex-shrink: 0;
-  background: var(--px) 0 7px, var(--px) 7px 0, var(--px) 7px 7px, var(--px) 7px 14px,
-    var(--px) 14px 7px, var(--px) 14px 14px, var(--px) 21px 0, var(--px) 28px 7px;
-  background-size: 6px 6px;
-  background-repeat: no-repeat;
-  mask: linear-gradient(90deg, #000 40%, #0006);
-}
+/* The drawing is 6090 × 1541 units with 2048 to the em, so the text size of the link sets its size. */
+.wordmark { width: 2.9736em; height: .7524em; flex-shrink: 0; overflow: visible; }
+.pixel-mark { flex-shrink: 0; overflow: visible; fill: var(--brand); }
+.pixel-mark g { translate: var(--shape-1); }
 /* Every release sits on a dashed line, marked with squares from the pixel field. */
 .release { position: relative; padding-left: 38px; }
-.release::before {
-  --px: linear-gradient(var(--brand-strong) 0 0);
-  content: "";
-  position: absolute;
-  top: 24px;
-  left: 0;
-  width: 24px;
-  height: 24px;
-  background: var(--px) 9px 0, var(--px) 0 9px, var(--px) 9px 9px, var(--px) 18px 9px, var(--px) 9px 18px;
-  background-size: 7px 7px;
-  background-repeat: no-repeat;
-}
+.release > .pixel-mark { position: absolute; top: 24px; left: 0; fill: var(--brand-strong); }
 .release::after {
   content: "";
   position: absolute;
@@ -272,6 +237,19 @@ main { min-width: 0; }
 }
 
 #faq label:has([data-more-faq]:not(:checked)) ~ details { display: none; }
+/* Opens the remaining questions, so it carries the same plus as its neighbours instead of a form tick. */
+.faq-more input {
+  flex-shrink: 0;
+  appearance: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: linear-gradient(currentColor 0 0) center / 14px 2px, linear-gradient(currentColor 0 0) center / 2px 14px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  transition: background-size 240ms cubic-bezier(.22, 1, .36, 1);
+}
+.faq-more input:checked { background-size: 14px 2px, 2px 0; }
 @supports not selector(:has(*)) {
   #faq label { display: none; }
 }
@@ -376,10 +354,10 @@ button:enabled { cursor: pointer; }
   .choice-strip::before { transition: transform 220ms cubic-bezier(.22, 1, .36, 1); }
   .menu-surface:not([hidden]) { animation: menu-enter 165ms ease-out; }
   [data-site-header] nav button svg { transition: rotate 165ms ease-out; }
-  :is(.planit-press, .header-icon, [data-site-header] nav button, [data-hero-actions] a, .section-link) {
+  :is(.planit-press, .header-icon, [data-site-header] nav button, .section-link) {
     transition: scale 160ms ease-out, translate 160ms ease-out, color 140ms, border-color 140ms, background-color 140ms;
   }
-  :is(.planit-press, .header-icon, [data-site-header] nav button, [data-hero-actions] a, .section-link):active {
+  :is(.planit-press, .header-icon, [data-site-header] nav button, .section-link):active {
     scale: .98;
     transition-duration: 70ms;
   }

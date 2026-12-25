@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useTranslations, useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, BookOpen, Browser, CaretDown, Certificate, ClockCounterClockwise, Cookie, DownloadSimple, FileText, Lifebuoy, List, PawPrint, Pulse, Question, ShieldCheck, Trash, X } from '@phosphor-icons/react';
+import { ArrowRight, BookOpen, Browser, CaretDown, Certificate, ClockCounterClockwise, Cookie, DownloadSimple, FileText, IdentificationCard, Lifebuoy, List, PawPrint, Pulse, Question, ShieldCheck, Trash, X } from '@phosphor-icons/react';
 import { OrbitBrandLogo } from '@/components/ui/BrandIcons';
+import { WinterToggle } from '@/components/winter/WinterToggle';
 import { Wordmark } from '@/components/ui/Wordmark';
 import { APP_URL, SUPPORT_URL, buildLocaleUrl } from '@/lib/site';
 import { saveLocalePreference } from '@/lib/locale-preference';
@@ -20,7 +21,7 @@ type HeaderLinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'href'> & {
   href: string;
 };
 function HeaderLink({ documentNavigation, href, ...props }: HeaderLinkProps) {
-  return documentNavigation ? <a href={href} {...props} /> : <Link href={href} {...props} />;
+  return documentNavigation || href.endsWith("/wiki/provider") ? <a href={href} {...props} /> : <Link href={href} {...props} />;
 }
 
 export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
@@ -34,6 +35,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
   const section = menu.pathname === pathname ? menu.section : '';
   const mobileOpen = menu.pathname === pathname && menu.mobile;
   const targetLocale = locale === 'en' ? 'uk' : 'en';
+  const [scrolled, setScrolled] = useState(false);
   const sections: { id: string; label: string; items: { href: string; label: string; description: string; icon: ReactNode }[] }[] = [
     { id: 'product', label: t('productSection'), items: [
       { href: `/${locale}/getting-started`, label: t('gettingStarted'), description: t('gettingStartedDescription'), icon: <BookOpen weight="bold" className="h-5 w-5" /> },
@@ -53,6 +55,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
       { href: `/${locale}/wiki/terms`, label: t('terms'), description: t('termsDescription'), icon: <FileText weight="bold" className="h-5 w-5" /> },
       { href: `/${locale}/wiki/privacy`, label: t('privacy'), description: t('privacyDescription'), icon: <ShieldCheck weight="bold" className="h-5 w-5" /> },
       { href: `/${locale}/wiki/cookies`, label: t('cookies'), description: t('cookiesDescription'), icon: <Cookie weight="bold" className="h-5 w-5" /> },
+      { href: `/${locale}/wiki/provider`, label: t('provider'), description: t('providerDescription'), icon: <IdentificationCard weight="bold" className="h-5 w-5" /> },
       { href: `/${locale}/wiki/licenses`, label: t('licenses'), description: t('licensesDescription'), icon: <Certificate weight="bold" className="h-5 w-5" /> },
     ] },
   ];
@@ -83,6 +86,24 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
       media.removeEventListener('change', resize);
     };
   }, [pathname, section, mobileOpen]);
+
+  useEffect(() => {
+    let frame = 0;
+    function measure() {
+      frame = 0;
+      const actions = document.querySelector('[data-hero-actions]');
+      setScrolled(Boolean(actions && actions.getBoundingClientRect().bottom < 64));
+    }
+    function schedule() { frame ||= requestAnimationFrame(measure); }
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [pathname]);
 
   function changeLocale(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -131,12 +152,19 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
           <HeaderLink documentNavigation={documentNavigation} href={APP_URL} className="hidden min-h-11 items-center justify-center gap-2 rounded-full bg-site-text px-4 text-sm font-bold text-site-bg hover:opacity-85 sm:inline-flex">
             {t('openApp')}<ArrowRight aria-hidden="true" weight="bold" className="h-4 w-4" />
           </HeaderLink>
+          {/* On a phone the main action takes the place of the two switches once the first screen is gone. */}
+          {scrolled && !mobileOpen && <HeaderLink documentNavigation={documentNavigation} href={APP_URL} className="planit-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-site-text px-4 text-sm font-bold text-site-bg sm:hidden">
+            {t('try')}<ArrowRight aria-hidden="true" weight="bold" className="h-4 w-4 max-[350px]:hidden" />
+          </HeaderLink>}
           {onLocaleChange ? <button type="button" onClick={onLocaleChange} aria-label={t('switchLanguage')} className="inline-flex header-icon">{t('language')}</button>
             : <HeaderLink documentNavigation={documentNavigation} href={buildLocaleUrl(pathname, '', '', targetLocale)} hrefLang={targetLocale} onClick={changeLocale} aria-label={t('switchLanguage')} className="inline-flex header-icon">{t('language')}</HeaderLink>}
           <noscript>
             <a href={`/${locale}/getting-started`} className="inline-flex min-h-11 items-center text-sm font-bold text-brand-strong">{t('gettingStarted')}</a>
           </noscript>
-          <ThemeToggle />
+          <div className={`flex items-center gap-2 max-[350px]:gap-1 sm:gap-3 ${scrolled && !mobileOpen ? 'max-sm:hidden' : ''}`}>
+            {!documentNavigation && <WinterToggle />}
+            <ThemeToggle />
+          </div>
           <button ref={mobileTriggerRef} type="button" className="inline-flex header-icon lg:hidden" aria-label={t(mobileOpen ? 'closeMenu' : 'openMenu')} aria-expanded={mobileOpen} aria-controls="mobile-navigation"
             onClick={() => setMenu({ pathname, section: '', mobile: !mobileOpen })}>{mobileOpen ? <X aria-hidden="true" size={22} /> : <List aria-hidden="true" size={22} />}</button>
         </div>

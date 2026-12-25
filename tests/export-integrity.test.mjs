@@ -17,7 +17,7 @@ async function fixture(t) {
   const manifest={version:'fixture',locales:{}};
   for (const locale of ['uk','en']) {
     const documents={};
-    for (const kind of ['privacy','cookies','terms','licenses','delete']) {
+    for (const kind of ['privacy','cookies','terms','licenses','provider','delete']) {
       const prefix=locale==='en'?'/content/legal':`/content/legal/${locale}`;
       const entry={};
       for (const [key,hashKey,suffix] of [['path','sha256','.mdx'],['loadingPath','loadingSha256','.loading.mdx']]) {

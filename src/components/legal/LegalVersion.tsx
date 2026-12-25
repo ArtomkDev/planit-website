@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { StarsLoader } from "@/components/ui/Loaders";
 import type { LegalDocumentKind, LegalDocumentLocale, LegalManifest } from "@/content/legal-documents";
 
 export function LegalVersion({ locale, kind, sha256 }: {
@@ -11,7 +12,7 @@ export function LegalVersion({ locale, kind, sha256 }: {
 }) {
   const t = useTranslations("LegalDocument");
   const [attempt, setAttempt] = useState(0);
-  const [state, setState] = useState<"checking" | "failed" | "new" | "current">("checking");
+  const [state, setState] = useState<"checking" | "failed" | "retrying" | "new" | "current">("checking");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -34,16 +35,20 @@ export function LegalVersion({ locale, kind, sha256 }: {
   }, [attempt, kind, locale, sha256]);
 
   if (state === "current" || state === "checking") return null;
+  const retrying = state === "retrying";
   return (
-    <div role="status" className="mt-4 text-sm text-site-muted">
-      <p>{t(state === "failed" ? "loadError" : "newVersion")}</p>
-      <button type="button" className="min-h-11 font-bold text-brand-strong underline underline-offset-4" onClick={() => {
+    <div role="status" aria-busy={retrying} className="mt-4 text-sm text-site-muted">
+      <p key={state}>{t(state === "new" ? "newVersion" : "loadError")}</p>
+      <button type="button" disabled={retrying} className="inline-flex min-h-11 items-center gap-2 font-bold text-brand-strong underline underline-offset-4" onClick={() => {
         if (state === "new") window.location.reload();
         else {
-          setState("checking");
+          setState("retrying");
           setAttempt(previous => previous + 1);
         }
-      }}>{t(state === "failed" ? "retry" : "refresh")}</button>
+      }}>
+        {t(state === "new" ? "refresh" : "retry")}
+        {retrying && <StarsLoader size={20} />}
+      </button>
     </div>
   );
 }

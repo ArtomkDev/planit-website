@@ -63,6 +63,13 @@ Run `npm test` and `npm run test:export` with Chromium for the isolated flow tes
 
 The build verifies each localized MDX file against the manifest, parses the permitted static HTML subset and embeds the complete text in every `/{locale}/wiki/{kind}` page. Invalid hashes or unsupported markup fail the build. A single browser request checks for a newer manifest. The dated copy remains readable if the check fails or JavaScript is disabled. The reader never requests the generated `*.loading.mdx` assets. They remain in the shared export format for compatibility.
 
+The provider page also needs `src/content/provider.local.json` on the build machine.
+Keep it outside Git and supply it securely when setting up another build environment.
+The string fields are `entry`, `taxId`, `phone` (international format), `email`, `residence_en` and `residence_uk`.
+The build inserts these values into the two provider pages. Their HTML and Next.js route data
+will be publicly readable after deployment. The `noindex` directive excludes the pages from
+the sitemap and asks search engines to omit them from search results. It does not restrict access.
+
 ### Sync and publish both languages
 
 The sources are `PlanIt/content/legal/` and `PlanIt/content/legal/uk/`. Synchronization reuses the app’s translation checks and refreshes the website manifest. Both languages are copied verbatim, including the deletion instructions.
@@ -120,7 +127,11 @@ npm run deploy:firebase:skip-build
 
 ## Website identity and verified releases
 
-The production website origin is configured in site.config.json as https://planitflow.com. NEXT_PUBLIC_BASE_URL can override it with a working HTTPS origin; the build and CLI checks load the same environment. APP_URL points to https://app.planitflow.com. These are the only two connected custom domains; www and temporary previews were removed. Firebase retains its automatically provisioned service domains. Domain and DNS maintenance are documented in docs/WEBSITE_WORKFLOW.md.
+For regional Orbit pricing set `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN` (public live client token only) and `NEXT_PUBLIC_ORBIT_PRICE_ID` (the monthly Paddle price used by the web app) in the ignored `.env.local`. Never use a server API key. The browser requests the tax-inclusive total for the visitor’s country when a price is visible. Without a preview, the site directs visitors to the web app for pricing.
+
+Set `NEXT_PUBLIC_WINTER` in the ignored `.env` to switch the winter look: `auto` (December through February, also the default), `on` or `off`. The value is built in, so the live site needs a new build and deployment.
+
+The production website origin is configured in src/lib/origins.json as https://planitflow.com. NEXT_PUBLIC_BASE_URL can override it with a working HTTPS origin; the build and CLI checks load the same environment. APP_URL points to https://app.planitflow.com. These are the only two connected custom domains; www and temporary previews were removed. Firebase retains its automatically provisioned service domains. Domain and DNS maintenance are documented in docs/WEBSITE_WORKFLOW.md.
 
 The root and both localized homepages publish one WebSite identity for PlanIt. The root is indexable, retains its pre-paint locale redirect and provides linked fallback content. The build discovers all indexable pages and generates their sitemap, including the root as the homepage x-default. Account action URLs remain noindex. GOOGLE_SITE_VERIFICATION can optionally supply an HTML verification tag at build time; the public Google verification file must also be preserved when file verification is used.
 

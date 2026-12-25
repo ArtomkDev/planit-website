@@ -6,6 +6,8 @@
     "privacy": "Privacy Policy",
     "terms": "Terms of Service",
     "delete": "Account Deletion",
+    "provider": "Service provider details",
+    "providerDescription": "Who provides PlanIt and how to get in touch.",
     "licenses": "Third-Party Licenses",
     "productSection": "Product",
     "gettingStarted": "Getting started",
@@ -33,6 +35,7 @@
     "downloadDescription": "Get the iOS or Android app.",
     "language": "UK",
     "theme": "Toggle theme",
+    "winter": "Winter look",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "globalNavigation": "Main navigation",
@@ -43,7 +46,8 @@
     "orbit": "PlanIt Orbit",
     "orbitDescription": "Rescheduling, AI limits and pricing.",
     "updates": "Release history",
-    "updatesDescription": "What’s new in PlanIt for iOS and Android."
+    "updatesDescription": "What’s new in PlanIt for iOS and Android.",
+    "try": "Try it"
   },
   "Status": {
     "jumpConnection": "Connection",
@@ -125,7 +129,7 @@
     "start": "Get started"
   },
   "Hero": {
-    "badge": "AI in the web app, ages 18+",
+    "badge": "For school and university",
     "ctaPrimary": "Try for free",
     "ctaSecondary": "Download",
     "preview": {
@@ -185,9 +189,7 @@
       "label": "PlanIt examples",
       "scan": "Photo",
       "assistant": "AI assistant",
-      "week": "Full week",
       "source": "Photo · Monday",
-      "draft": "Draft",
       "tasks": "Check off a task",
       "open": "Open the AI assistant",
       "another": "Next example",
@@ -203,19 +205,16 @@
         "second": "Write the conclusion",
         "day": "Wed"
       },
-      "how": "How to scan",
-      "rescan": "Sample PDF",
-      "secondSource": "PDF · Wednesday",
-      "groupChat": "Class group chat",
-      "showPhoto": "Sample photo"
+      "groupChat": "Class group chat"
     },
     "weekBadge": "Weekly schedule",
     "tryAssistant": "Open AI assistant",
     "scan": {
       "line1": "Turn a photo or PDF",
       "line2": "into a schedule",
-      "description": "<scan>PlanIt reads class times and rooms. </scan>The <assistant>AI assistant</assistant> turns a message from your class chat into tasks.",
-      "note": "Scan as a guest. You approve each AI request."
+      "description": "PlanIt shows your next class and where it is.",
+      "assistant": "The <assistant>AI assistant</assistant> turns a message from your class chat into tasks.",
+      "note": "Free, no account needed. AI reads your photo in the web app, ages 18+, with your consent."
     },
     "assistant": {
       "line1": "Turn a message",
@@ -228,6 +227,45 @@
       "line2": "next class?",
       "description": "Pick a day to see your classes, rooms and breaks.",
       "note": "Build a schedule without an account."
+    },
+    "phone": {
+      "label": "App example",
+      "week": "Week 1 of 2",
+      "days": "Day of the week",
+      "tabs": "App sections",
+      "schedule": "Schedule",
+      "tasks": "Tasks",
+      "settings": "Settings",
+      "free": "Free day",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "accent": "Color",
+      "close": "Close"
+    }
+  },
+  "Why": {
+    "title": "Stop digging through the chat for your schedule",
+    "next": {
+      "question": "Where’s my next class?",
+      "answer": "Open PlanIt or check the widget on your phone."
+    },
+    "week": {
+      "question": "Is it week A or week B?",
+      "answer": "Set the cycle once and PlanIt keeps count of the weeks.",
+      "label": "Week {number}"
+    },
+    "task": {
+      "question": "What’s due in physics?",
+      "answer": "Each task sits next to the class it’s due for."
+    },
+    "steps": {
+      "title": "Your schedule in three steps",
+      "open": "Open PlanIt and choose “Continue as guest”.",
+      "add": "Add a photo, a PDF or your group’s code.",
+      "check": "Check it and save.",
+      "action": "Create a schedule",
+      "note": "AI reads photos and PDFs, ages 18+. Widgets and reminders are in the {platforms} apps."
     }
   },
   "Features": {
@@ -403,7 +441,8 @@
       "hue": "Hue",
       "hex": "HEX",
       "lessonDetails": "Room, teacher and repeats",
-      "scheduleDetails": "Cycle, reminders and tasks"
+      "scheduleDetails": "Cycle, reminders and tasks",
+      "allSettings": "All settings"
     },
     "jump": "Choose a demo",
     "noScript": "Enable JavaScript to edit the examples.",
@@ -458,12 +497,14 @@
         "title": "iOS",
         "description": "Add a schedule widget to your iPhone and get reminders before class.",
         "button": "App Store",
+        "download": "Download on the App Store",
         "status": "For iPhone"
       },
       "android": {
         "title": "Android™",
         "description": "Check your schedule offline. The home screen widget shows your next class.",
         "button": "Google Play",
+        "download": "Get it on Google Play",
         "status": "Widget"
       },
       "web": {
@@ -485,15 +526,17 @@
   "Footer": {
     "product": "Product",
     "legal": "Legal",
-    "androidTrademarks": "Android and Google Play are trademarks of Google LLC.",
+    "appleTrademarks": "Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.",
+    "androidTrademarks": "Android, Google Play and the Google Play logo are trademarks of Google LLC.",
     "androidAttribution": "The <source>Android robot</source> is reproduced or modified from work created and shared by Google and used according to terms described in the <license>Creative Commons 3.0 Attribution License</license>.",
     "cookieSettings": "Cookie preferences",
     "description": "PlanItflow is the official PlanIt website. Class schedule, tasks and materials in one app.",
+    "snowman": "Start a snowball fight",
     "top": "Back to top"
   },
   "Privacy": {
     "title": "Privacy Policy",
-    "lastUpdated": "Current application policy: July 24, 2026",
+    "lastUpdated": "Privacy Policy updated on December 25, 2026",
     "section1Title": "Data Storage",
     "section1Content": "In guest mode, PlanIt stores the schedule locally on the device. After sign-in, schedules synchronize with Firebase and also retain a local copy.",
     "section2Title": "Authentication",
@@ -504,9 +547,9 @@
   },
   "Terms": {
     "title": "Terms of Service",
-    "lastUpdated": "Current application terms: August 1, 2026",
+    "lastUpdated": "Terms of Use updated on December 25, 2026",
     "section1Title": "Service Usage",
-    "section1Content": "PlanIt is provided as is, without warranties of any kind. The service or individual features may be changed or discontinued.",
+    "section1Content": "Features may change or be discontinued. Your mandatory consumer rights still apply.",
     "section2Title": "Responsibility for data",
     "section2Content": "Users are responsible for the legality of information they add to schedules, including teacher contacts, links, and notes. Important data should also be backed up independently.",
     "section3Title": "Application Availability",
@@ -550,6 +593,7 @@
       "privacy": "Data and privacy",
       "cookies": "Browser storage and your choices",
       "terms": "Rules for using the service",
+      "provider": "Registration and contact details",
       "licenses": "Open-source license notices",
       "delete": "Account and data deletion"
     },
@@ -558,6 +602,7 @@
       "privacy": "Privacy Policy",
       "cookies": "Cookie Rules",
       "terms": "Terms of Service",
+      "provider": "Service provider details",
       "licenses": "Third-Party Licenses",
       "delete": "Account Deletion"
     },
@@ -729,20 +774,23 @@
   "SEO": {
     "home": {
       "title": "PlanIt — Student Timetable & Planner | PlanItflow",
-      "description": "PlanIt on planitflow.com: class schedules, tasks and study materials for students. Try it in your browser without an account or download the Android app.",
-      "imageAlt": "PlanIt: class schedules, tasks and materials for Android and the web"
+      "description": "PlanIt on planitflow.com: a class schedule with A/B weeks, homework, reminders and a widget for iPhone and Android. No account needed in your browser.",
+      "imageAlt": "PlanIt: class schedules, tasks and materials for iPhone, Android and the web"
     },
     "privacy": {
-      "description": "How PlanIt handles your data: guest schedules stay on your device, accounts sync through Firebase, ads, consent-based analytics and data deletion."
+      "description": "How PlanIt stores schedules and files, uses Firebase and OpenAI, handles mobile ads and analytics, and processes account deletion requests."
     },
     "cookies": {
-      "description": "Which browser storage PlanIt needs to work and how consent works: optional Firebase Analytics in the web app stays off until you accept it."
+      "description": "What PlanIt stores in your browser and how to accept, decline or turn off optional analytics separately on the website and in the web app."
     },
     "terms": {
       "description": "PlanIt terms of use: ownership of your content, schedule share codes, service availability, backups and the responsibilities of every user."
     },
+    "provider": {
+      "description": "Registration and contact details for the PlanIt service provider, how to submit a complaint and where to check Orbit subscription charges."
+    },
     "licenses": {
-      "description": "Third-party open-source software used in PlanIt: direct production dependencies, their exact versions, authors and license terms."
+      "description": "Third-party software used in PlanIt, including direct dependencies, their versions, what they do and which licenses apply."
     },
     "delete": {
       "description": "Delete your PlanIt account and cloud data on this website or in the app. Learn how to cancel Orbit renewal and clear guest data on your device."
@@ -842,11 +890,11 @@
     "title": "PlanIt Orbit — subscription features and pricing",
     "description": "Compare free PlanIt with Orbit. Save unlimited weekly plans, store up to 500 MB in the cloud and try Orbit for 7 days without a card.",
     "intro": "Orbit finds time for tasks between classes. You also get more AI assistant replies and ten times the file storage.",
-    "price": "USD 1.99",
+    "price": "Price varies by country",
     "period": "a month, tax included",
     "renewal": "Paid subscriptions renew monthly until you cancel.",
     "trial": "Try it for 7 days. No card, no automatic charge.",
-    "availability": "Start a trial or subscribe only on the web. On iOS or Android, sign in to the same account.",
+    "availability": "Start your trial on Android, iOS or the web, once per account. If your app has no PlanIt Orbit section, use the web app. Subscribe on the web, in the App Store or on Google Play.",
     "open": "Open Orbit in the web app",
     "compareLink": "Compare plans",
     "features": "What you get with Orbit",
@@ -892,23 +940,23 @@
     "questions": {
       "trial": {
         "question": "Do I need to cancel the trial?",
-        "answer": "No. Sign in to your verified PlanIt account on the web to start your 7 days without a card. The trial is available once per account and ends without a charge."
+        "answer": "No. The trial ends automatically after 7 days without a charge. You can start it once per verified PlanIt account on Android, iOS or the web. It ends at the same time on all your devices."
       },
       "payment": {
         "question": "When will I be charged?",
-        "answer": "As soon as you confirm the purchase. You can subscribe before, during or after your trial. If you pay early, any unused trial days won’t extend your first paid month."
+        "answer": "As soon as you confirm the purchase. You can subscribe on the web during your trial. Unused trial days won’t extend your first paid month."
       },
       "methods": {
         "question": "How do I pay for Orbit or change my card?",
-        "answer": "Open Orbit in the web app. Paddle, the seller, shows your payment options and the total including tax before you confirm. Availability depends on your country. To change your card or view receipts, open the Paddle portal from Orbit or your subscription email."
+        "answer": "Open Orbit in the web app. Paddle, the seller, shows your payment options and the total including tax before you confirm. Availability depends on your country. To change your card or view receipts, open the Paddle portal from Orbit or your subscription email. For in-app purchases, manage payments in the App Store or Google Play."
       },
       "cancel": {
         "question": "How do I cancel my subscription?",
-        "answer": "Open the Paddle portal from Orbit and cancel renewal before your next payment. You’ll keep access through the paid period. Removing a card, uninstalling the app or deleting your account won’t cancel your subscription."
+        "answer": "Cancel renewal before your next payment. For web purchases, open the Paddle portal from Orbit. For in-app purchases, open your subscriptions in the App Store or Google Play. You’ll keep access through the paid period. Removing a card, uninstalling the app or deleting your account won’t cancel your subscription."
       },
       "refund": {
         "question": "Will I get a refund if I cancel?",
-        "answer": "Cancellation doesn’t trigger a refund. Request a full refund from Orbit on the web. Verified requests submitted within 15 days of the latest payment, including a renewal, go directly to Paddle. Later requests and payments that can’t be verified require manual review. Paddle decides whether to grant a refund. A full refund ends access for that period. Cancel renewal separately."
+        "answer": "No. For App Store or Google Play purchases, request a refund from the store. If you paid through Paddle, request a full refund from Orbit on the web. Verified requests submitted within 15 days of the latest payment, including a renewal, go directly to Paddle. Later requests and payments that can’t be verified require manual review. Paddle decides whether to grant a refund. A full refund ends access for that period. Cancel renewal separately."
       },
       "files": {
         "question": "What happens to my files and plans when Orbit ends?",
@@ -985,6 +1033,8 @@
   },
   "FAQ": {
     "orbitLink": "Compare the free plan and Orbit",
+    "weeksLink": "How to set up A/B weeks",
+    "sharingLink": "How to share a schedule",
     "badge": "Before you get started",
     "title": "Common questions",
     "ask": "Can’t find your question?",
@@ -993,7 +1043,7 @@
     "items": {
       "price": {
         "question": "How much does PlanIt Orbit cost and where can I subscribe?",
-        "answer": "Orbit costs {price} a month and includes unlimited weekly planning and 500 MB of cloud storage. You can start a trial or subscribe only on the web. These options aren’t available in the iOS or Android app yet."
+        "answer": "Orbit pricing varies by country. It includes unlimited weekly planning and 500 MB of cloud storage. You can start one trial per account on Android, iOS or the web. If your app has no PlanIt Orbit section, use the web app. Subscribe on the web, in the App Store or on Google Play."
       },
       "account": {
         "question": "Do I need to create an account?",
@@ -1017,7 +1067,7 @@
       },
       "sharing": {
         "question": "If the author changes the schedule, will my copy update?",
-        "answer": "No. You get your own copy. After changes, the author can share a new one. Tasks and cloud attachments are not shared."
+        "answer": "A saved copy won’t. To see changes automatically, ask the author to share the schedule as Live in the web app. You need a verified account to follow it. The author can include tasks, but cloud files aren’t shared."
       },
       "files": {
         "question": "Can I attach files and export my schedule?",
@@ -1029,15 +1079,15 @@
       },
       "privacy": {
         "question": "Where is my data stored, and how can I delete it?",
-        "answer": "Guest schedules stay on your device. Clear the app or browser data to remove them. When you sign in, schedules sync through the cloud. You can delete your account and cloud data here or in the app."
+        "answer": "Guest schedules stay on your device. Clear the app or browser data to remove them. Signed-in schedules sync through Firebase. You can delete your account here or in the app. The deletion guide explains which records can remain."
       },
       "free": {
         "question": "Can I use PlanIt for free?",
-        "answer": "Yes. You can use schedules, tasks, the focus timer and weekly summaries for free. You also get 50 MB of cloud storage and one weekly plan every seven days. The mobile apps may show ads."
+        "answer": "Yes. You can use schedules, tasks, reminders, widgets, the focus timer and weekly summaries for free. You also get 50 MB of cloud storage and one weekly plan every seven days. The mobile apps may show ads."
       },
       "trial": {
         "question": "Will I be charged after the trial?",
-        "answer": "No. The 7-day trial requires no card and ends without a charge. A paid subscription starts when you confirm payment and renews monthly until you cancel. Availability varies by country. Paddle shows the total including taxes before you pay."
+        "answer": "No. The 7-day trial requires no card and ends without a charge. All devices on the same account share the trial. A paid subscription requires a separate purchase and renews monthly until you cancel. Availability varies by country. On the web, Paddle shows the total including taxes before you pay."
       },
       "scan": {
         "question": "Can I scan a photo or PDF without an account?",
@@ -1046,12 +1096,20 @@
       "assistant": {
         "question": "Can I use the AI assistant without Orbit?",
         "answer": "Yes. You get {free} replies per 24 hours for free or {paid} with Orbit. Sign in to a verified account in the web app. You must be 18 or older and give consent for each request."
+      },
+      "compare": {
+        "question": "Why use PlanIt instead of a photo or a calendar?",
+        "answer": "A photo can’t tell you which week it is or remind you about class. In a calendar, you have to add rooms, teachers and alternating weeks yourself. PlanIt has a field for each, and keeps your tasks and files with the class."
+      },
+      "weeks": {
+        "question": "Can I use alternating weeks?",
+        "answer": "Yes, for free. Set a cycle of up to 12 weeks and its start date, then choose the weeks for each class. PlanIt works out the current week from the date."
       }
     },
     "more": "More questions about the app and privacy"
   },
   "Guide": {
-    "price": "The basic plan is free. In the web app, you can try Orbit for 7 days without a card or subscribe for {price} a month.",
+    "price": "The basic plan is free. You can try Orbit for 7 days without a card on Android, iOS or the web, once per account. A monthly subscription is a separate purchase.",
     "code": "Open PlanIt to import a schedule",
     "create": "Create a schedule in the web app",
     "scan": "I have a photo or PDF",
@@ -1060,6 +1118,7 @@
     "assistant": "Turn a message into tasks",
     "assistantSteps": "Remove personal details and paste the message into the AI assistant. Review the tasks and dates before saving.",
     "jump": "Ways to get started in PlanIt",
+    "more": "More guides",
     "photo": "Photo or PDF",
     "byCode": "Use a code",
     "manually": "By hand",
@@ -1101,9 +1160,9 @@
     "back": "Back to sign-in",
     "confirmApple": "Verify with Apple",
     "verifyApple": "Apple is linked to this account. Verify with Apple so PlanIt can revoke its access when you confirm deletion.",
-    "scope": "You’ll lose access to this account. PlanIt will delete your cloud schedules, tasks, attachments and links you’ve shared.",
+    "scope": "You’ll lose access to your account. PlanIt will delete your cloud schedules, tasks, attachments and shared links. Backups, expired shared copies and certain security and billing records may remain.",
     "orbit": "Deleting your account won’t cancel your Orbit subscription.",
-    "acknowledge": "I understand that this account and its data can’t be recovered.",
+    "acknowledge": "I understand that I can’t recover my account or regain access to my data after deletion.",
     "submit": "Delete account permanently",
     "cancel": "Cancel and sign out",
     "accepted": "Access to this account is blocked. PlanIt will finish deleting your cloud data even if you close this page.",

@@ -1,8 +1,8 @@
-import siteConfig from "../../site.config.json";
+import origins from "./origins.json";
 
 // Website identity and product destinations are intentionally separate.
 export function resolveSiteUrl(value?: string) {
-  const url = new URL(value?.trim() || siteConfig.origin);
+  const url = new URL(value?.trim() || origins.origin);
   if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash) {
     throw new Error("NEXT_PUBLIC_BASE_URL must be an HTTPS origin without a path, query or credentials.");
   }
@@ -10,7 +10,7 @@ export function resolveSiteUrl(value?: string) {
 }
 
 export const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_BASE_URL);
-export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || siteConfig.appOrigin;
+export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || origins.appOrigin;
 export const ASSISTANT_URL = new URL("/assistant", APP_URL).href;
 export const APP_STORE_URL = "https://apps.apple.com/app/id6844766017";
 export const PLAY_MARKET_URL = "https://play.google.com/store/apps/details?id=com.artomk.planit";

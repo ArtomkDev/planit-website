@@ -7,6 +7,7 @@ import {
   type DemoRenderProps,
   DemoFrame,
   DemoTabs,
+  QuickChoice,
   SettingRow,
   SettingsGroup,
 } from "./DemoPrimitives";
@@ -26,6 +27,7 @@ const fallbackSlots = makeSlots({ start: 540, duration: 90, pause: 10 });
 
 export function ScheduleSettingsDemo({ render }: DemoRenderProps) {
   const t = useTranslations("Features.ui");
+  const week = useTranslations("Hero.preview");
   const [draft, setDraft] = useState(initialSettings);
   const [saved, setSaved] = useState(initialSettings);
   const [didSave, setDidSave] = useState(false);
@@ -50,9 +52,13 @@ export function ScheduleSettingsDemo({ render }: DemoRenderProps) {
   const valid = !startError && !durationError && !pauseError;
   const slots = useMemo(() => valid ? makeSlots({ start, duration, pause }) : null, [valid, start, duration, pause]);
   const preview = (
-    <div data-demo="week" aria-hidden={!valid} inert={!valid}>
-      <FloatingSchedule slots={slots ?? fallbackSlots} />
-    </div>
+    <>
+      <QuickChoice label={t("allBreaks")} title={week("breakLabel")} value={draft.pause} onChange={(pause) => update({ pause })}
+        options={[5, 10, 20].map((count) => ({ id: String(count), label: t("minutes", { count }) }))} />
+      <div data-demo="week" aria-hidden={!valid} inert={!valid}>
+        <FloatingSchedule slots={slots ?? fallbackSlots} />
+      </div>
+    </>
   );
   const editor = (
     <DemoFrame

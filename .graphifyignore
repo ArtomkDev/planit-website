@@ -7,6 +7,8 @@
 .graphify-venv/
 .graphify-local.json
 
+src/content/provider.local.json
+
 # Next.js/Firebase local state and build artifacts
 .next/
 out/

@@ -30,11 +30,30 @@ export function OrbitChat({ replies }: { replies: { free: string; orbit: string 
   const days = useTranslations("Hero.preview.days");
   const subjects = useTranslations("DecorativeCards").raw("subjects");
   const locale = useLocale();
+  const banner = useRef<HTMLElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   // The finished example is the markup, so the block makes sense before and without scripts.
   const [{ active, phase, typed, played }, setChat] = useState({ active: 0, phase: "done" as Phase, typed: 0, played: false });
   const [announce, setAnnounce] = useState(false);
   const request = t(`${requests[active].id}.request`);
+
+  // The sky stays active on return, independently of the one-time chat example.
+  useEffect(() => {
+    const element = banner.current;
+    if (!element) return;
+    let inView = false;
+    const sync = () => element.toggleAttribute("data-sky-active", inView && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(element);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
 
   useEffect(() => {
     if (prefersStill() || !screen.current) return;
@@ -67,7 +86,7 @@ export function OrbitChat({ replies }: { replies: { free: string; orbit: string 
   const reply = phase === "done" ? t(`${requests[active].id}.answer`) : t(phase === "thinking" ? "thinking" : "hello");
 
   return (
-    <section id="orbit-plan" aria-labelledby="orbit-plan-title" className={styles.banner}>
+    <section ref={banner} id="orbit-plan" aria-labelledby="orbit-plan-title" className={styles.banner}>
       <div>
         <div className="mb-4 flex items-center gap-2 font-black">
           <OrbitBrandLogo className="size-9" />{nav("orbit")}

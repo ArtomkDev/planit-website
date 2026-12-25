@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { useTheme } from "@/components/providers/ThemeProvider";
+import { onAmbientFrame } from "@/lib/ambient-clock";
 import { createHeroChoreography } from "@/lib/hero-choreography";
 import { fitFeaturePixelGrid } from "@/lib/feature-pixel-grid";
 
@@ -25,6 +26,9 @@ const ALPHA_BUCKET_COUNT = 64;
 const FEATURE_REVEAL_DELAY = 0.4;
 const FEATURE_REVEAL_DURATION = 0.9;
 const FEATURE_CELL_FADE = 0.16;
+// Squares behind the words of the hero keep this share of their light and regain all of it this many pixels away.
+const QUIET_LIGHT = 0.2;
+const QUIET_REACH = 96;
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 function subscribeToMotionPreference(update: () => void) {
@@ -73,6 +77,7 @@ type MatrixGrid = {
   textureNoise: Float32Array;
   variation: Float32Array;
   visible: Uint8Array;
+  quiet: Float32Array;
   reveal: Float32Array;
   revealArrival: Float32Array | null;
   energy: Float32Array;
@@ -505,6 +510,20 @@ export function PixelDisplay({
   );
   const { theme } = useTheme();
   const themeRef = useRef(theme);
+  const [isNear, setIsNear] = useState(false);
+
+  // Compiling the shader is the heaviest part of the page start, so the field waits until it is about to be seen.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setIsNear(true);
+    }, { rootMargin: "100% 0px" });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     themeRef.current = theme;
@@ -513,7 +532,7 @@ export function PixelDisplay({
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || !isNear) return;
 
     const initialRenderer =
       createWebglPixelRenderer(canvas) ?? createCanvasPixelRenderer(canvas);
@@ -521,14 +540,14 @@ export function PixelDisplay({
 
     let renderer: PixelRenderer = initialRenderer;
 
-    let frameId = 0;
+    let stopClock: (() => void) | null = null;
     let width = 0;
     let height = 0;
     let pixelRatio = 1;
     let panelLeft = 0;
     let panelWidth = 0;
-    let lastFrame = 0;
     let grid: MatrixGrid | null = null;
+    const quietAreas = [...canvas.closest("section")?.querySelectorAll("[data-snow-shelter]") ?? []];
     let canvasBounds = canvas.getBoundingClientRect();
     let figureBodies: FigureBody[] = [];
     let isIntersecting = variant === "hero";
@@ -766,11 +785,42 @@ export function PixelDisplay({
         textureNoise,
         variation,
         visible,
+        quiet: new Float32Array(cellCount).fill(1),
         reveal,
         revealArrival: null,
         energy,
         alphaPixels: new Uint8Array(cellCount),
       };
+    };
+
+    // The field follows the lines of text and the store badges instead of hiding behind a panel, so it stays readable and still moves between them.
+    const quietText = () => {
+      if (!grid || quietAreas.length === 0) return;
+      const { columns, cellSize, horizontalOffset, verticalOffset, textureNoise, quiet } = grid;
+      const lines: DOMRect[] = [];
+      const range = document.createRange();
+      for (const area of quietAreas) {
+        const texts = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) {
+          range.selectNode(texts.currentNode);
+          lines.push(...range.getClientRects());
+        }
+        for (const badge of area.querySelectorAll("[data-store-badge]")) lines.push(badge.getBoundingClientRect());
+      }
+
+      for (let index = 0; index < quiet.length; index += 1) {
+        const x = canvasBounds.left + horizontalOffset + (index % columns + 0.5) * cellSize;
+        const y = canvasBounds.top + verticalOffset + (Math.floor(index / columns) + 0.5) * cellSize;
+        let nearest = Infinity;
+        for (const line of lines) {
+          const aside = Math.max(line.left - x, x - line.right, 0);
+          const above = Math.max(line.top - y, y - line.bottom, 0);
+          nearest = Math.min(nearest, aside * aside + above * above);
+        }
+        // Uneven like the torn edges of the field, not a smooth halo.
+        const uneven = (textureNoise[index] - 0.5) * cellSize * 2;
+        quiet[index] = QUIET_LIGHT + (1 - QUIET_LIGHT) * smoothstep(cellSize, QUIET_REACH, Math.sqrt(nearest) + uneven);
+      }
     };
 
     const draw = (timestamp: number) => {
@@ -794,6 +844,7 @@ export function PixelDisplay({
         textureNoise,
         variation,
         visible,
+        quiet,
         reveal,
         energy: pixelEnergy,
         alphaPixels,
@@ -1556,7 +1607,7 @@ export function PixelDisplay({
               ? (offAlpha +
                 (activeTheme === "dark" ? 0.08 : 0.055) * sideStrength +
                 animatedAlpha * (0.24 + sideStrength * 0.8)) * reveal[cellIndex]
-              : offAlpha + animatedAlpha;
+              : offAlpha + animatedAlpha * quiet[cellIndex];
           const bucket = Math.min(
             ALPHA_BUCKET_COUNT - 1,
             Math.max(0, Math.round(alpha * (ALPHA_BUCKET_COUNT - 1))),
@@ -1651,6 +1702,9 @@ export function PixelDisplay({
         nextPanelLeft === panelLeft &&
         nextPanelWidth === panelWidth
       ) {
+        // The text can wrap differently while the field keeps its size.
+        quietText();
+        if (reduceMotion) draw(performance.now());
         return;
       }
 
@@ -1662,26 +1716,12 @@ export function PixelDisplay({
       canvas.width = Math.round(width * pixelRatio);
       canvas.height = Math.round(height * pixelRatio);
       rebuildGrid();
+      quietText();
 
       if (!isContextLost) {
         renderer.resize(width, height, pixelRatio);
         draw(performance.now());
       }
-    };
-
-    const animate = (timestamp: number) => {
-      frameId = 0;
-      if (isContextLost || !isIntersecting || document.hidden) return;
-
-      const targetFrameRate =
-        pointer.targetActivity > 0 || pointer.activity > 0.02 ? 30 : 24;
-
-      if (timestamp - lastFrame >= 1000 / targetFrameRate) {
-        draw(timestamp);
-        lastFrame = timestamp;
-      }
-
-      frameId = window.requestAnimationFrame(animate);
     };
 
     const syncAnimation = () => {
@@ -1691,13 +1731,12 @@ export function PixelDisplay({
         isIntersecting &&
         !document.hidden;
 
-      if (shouldAnimate && frameId === 0) {
+      if (shouldAnimate && !stopClock) {
         lastDrawAt = performance.now();
-        lastFrame = performance.now();
-        frameId = window.requestAnimationFrame(animate);
-      } else if (!shouldAnimate && frameId !== 0) {
-        window.cancelAnimationFrame(frameId);
-        frameId = 0;
+        stopClock = onAmbientFrame(draw);
+      } else if (!shouldAnimate && stopClock) {
+        stopClock();
+        stopClock = null;
       }
     };
 
@@ -1735,6 +1774,7 @@ export function PixelDisplay({
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(canvas);
     if (anchorRef?.current) resizeObserver.observe(anchorRef.current);
+    quietAreas.forEach(area => resizeObserver.observe(area));
 
     const intersectionObserver = new IntersectionObserver(
       ([entry]) => {
@@ -1772,7 +1812,7 @@ export function PixelDisplay({
     syncAnimation();
 
     return () => {
-      if (frameId !== 0) window.cancelAnimationFrame(frameId);
+      stopClock?.();
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       window.removeEventListener("pointermove", updatePointer);
@@ -1788,7 +1828,7 @@ export function PixelDisplay({
       renderer.dispose();
       redrawRef.current = null;
     };
-  }, [reduceMotion, variant, tornEdge, anchorRef]);
+  }, [isNear, reduceMotion, variant, tornEdge, anchorRef]);
 
   return (
     <div

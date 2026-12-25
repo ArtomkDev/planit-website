@@ -160,6 +160,32 @@ export function DemoTabs<T extends string>({
   );
 }
 
+// The choice people try first, next to the result on a phone, where the form is folded.
+export function QuickChoice({
+  label,
+  title,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  title?: string;
+  options: readonly { id: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className={styles.quick} role="group" aria-label={label}>
+      {title && <span aria-hidden="true">{title}</span>}
+      {options.map((option) => (
+        <button type="button" key={option.id} aria-pressed={value === option.id} onClick={() => onChange(option.id)}>
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function ChoiceList({
   label,
   options,

@@ -1,0 +1,69 @@
+.snowman {
+  position: absolute;
+  right: 28px;
+  bottom: calc(100% + 1px);
+  width: 78px;
+  height: 84px;
+}
+.snowman svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 .8px #7f9fd0);
+}
+.arm { transform-origin: 69px 66px; }
+.eyes { transform-origin: 46px 36px; }
+@media (prefers-reduced-motion: no-preference) {
+  .eyes { animation: blink 5.2s infinite; }
+  .throwing { animation: lean 460ms cubic-bezier(.3, 0, .3, 1); }
+  .throwing .arm { animation: throw 460ms cubic-bezier(.3, 0, .3, 1); }
+}
+@media (hover: hover) {
+  .snowman svg { transition: rotate 240ms cubic-bezier(.22, 1, .36, 1); }
+  button.snowman:hover svg { rotate: -4deg; }
+}
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.1); } }
+@keyframes lean {
+  30% { transform: rotate(7deg); }
+  60% { transform: rotate(-9deg); }
+}
+@keyframes throw {
+  30% { transform: rotate(38deg); }
+  60% { transform: rotate(-52deg); }
+}
+
+.hit {
+  position: fixed;
+  z-index: 90;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  animation: slide 1900ms cubic-bezier(.6, 0, .9, .6) both;
+}
+.ball {
+  position: absolute;
+  width: 92px;
+  height: 92px;
+  margin: -46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 38%, #fbfdff 58%, #b9d0ef 60%);
+  animation: fly 360ms cubic-bezier(.4, 0, .8, .5) 140ms both;
+}
+.splash {
+  position: absolute;
+  width: min(330px, 78vw);
+  translate: -50% -40%;
+  filter: drop-shadow(0 0 1px #7f9fd0) drop-shadow(0 8px 14px #11112630);
+  animation: land 190ms cubic-bezier(.2, .9, .3, 1.25) 490ms backwards;
+}
+@keyframes fly {
+  0% { opacity: 1; transform: translate(var(--from-x), var(--from-y)) scale(.1); }
+  99% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
+}
+@keyframes land { from { opacity: 0; transform: scale(.45); } }
+@keyframes slide {
+  0%, 52% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(120px); }
+}

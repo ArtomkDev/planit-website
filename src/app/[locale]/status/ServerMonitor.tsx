@@ -3,6 +3,7 @@
 import { ArrowClockwise, Browser, CalendarBlank, Cloud, Globe, SignIn } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { StarsLoader } from "@/components/ui/Loaders";
 
 const refreshInterval = 5 * 60_000;
 const icons = { website: Globe, web: Browser, auth: SignIn, schedules: CalendarBlank, storage: Cloud };
@@ -112,7 +113,7 @@ function LocalMonitor() {
         <h2 className="text-2xl font-bold tracking-tight">{t("services")}</h2>
         <button type="button" disabled={loading} onClick={() => { setLoading(true); setAttempt(value => value + 1); }}
           className="section-link disabled:opacity-60">
-          <ArrowClockwise aria-hidden="true" weight="bold" size={18} className={loading ? "motion-safe:animate-spin" : ""} />
+          {loading ? <StarsLoader size={18} /> : <ArrowClockwise aria-hidden="true" weight="bold" size={18} />}
           {t(loading ? "checking" : "refresh")}
         </button>
       </div>

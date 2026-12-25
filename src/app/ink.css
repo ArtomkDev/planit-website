@@ -19,7 +19,12 @@
   .ink-ring { transform-origin: 50% 0; animation: ink-ring 900ms ease-in-out var(--at, 0ms) backwards; }
   .taped.ink-drop::before { animation: ink-stick 300ms var(--ink-glide) calc(var(--at, 0ms) + 420ms) backwards; }
 
-  .release[data-ink]::before { animation: ink-pop 480ms var(--ink-settle) backwards; }
+  /* A loop off the screen still costs a restyle of the page, so it rests until it is seen. */
+  [data-rest], [data-rest] * { animation-play-state: paused !important; }
+
+  /* Squares slide out of the middle one, rest, slide back in and come out in the next shape. */
+  .pixel-mark { animation: pixel-start 300ms ease-out backwards; }
+  .pixel-mark g { animation: pixel-slide 19200ms var(--at) infinite backwards; }
   .release[data-ink]::after { transform-origin: 0 0; animation: ink-grow 900ms var(--ink-hand) 200ms backwards; }
 
   .plane { animation: plane-fly 2800ms linear 150ms backwards; }
@@ -47,6 +52,17 @@
 }
 @keyframes ink-stick { from { opacity: 0; transform: translateY(-9px) scaleX(.55); } }
 @keyframes ink-grow { from { transform: scaleY(0); } }
+@keyframes pixel-start { from { opacity: 0; } }
+/* Four shapes, a quarter of the loop each. Squares take turns, so the first is out again before the last is in:
+   the mark never shrinks to a lone dot with a gap before its label. */
+@keyframes pixel-slide {
+  0%, 25%, 50%, 75% { translate: 0 0; animation-timing-function: var(--ink-settle); }
+  2.5%, 21% { translate: var(--shape-1); animation-timing-function: var(--ink-hand); }
+  27.5%, 46% { translate: var(--shape-2); animation-timing-function: var(--ink-hand); }
+  52.5%, 71% { translate: var(--shape-3); animation-timing-function: var(--ink-hand); }
+  77.5%, 96% { translate: var(--shape-4); animation-timing-function: var(--ink-hand); }
+  23%, 48%, 73%, 98%, 100% { translate: 0 0; }
+}
 @keyframes ink-ring {
   15%, 45% { transform: rotate(16deg); }
   30%, 60% { transform: rotate(-14deg); }

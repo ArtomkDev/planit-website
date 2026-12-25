@@ -43,9 +43,10 @@ const allowedClasses = new Set([
 type Element = DefaultTreeAdapterMap["element"];
 
 function safeLink(href: string, locale: string) {
-  const local = href.match(/^\.\/(privacy|terms|cookies|licenses|delete)(?:\.html)?(#[\w-]+)?$/);
+  const local = href.match(/^\.\/(privacy|terms|cookies|licenses|provider|delete)(?:\.html)?(#[\w-]+)?$/);
   if (local) return `/${locale}/wiki/${local[1]}${local[2] ?? ""}`;
   if (/^#[\w-]+$/.test(href)) return href;
+  if (/^tel:\+380\d{9}$/.test(href)) return href;
   const url = new URL(href);
   if (url.protocol === "https:" || url.protocol === "mailto:") return url.href;
   throw new Error("Unsupported legal link");

@@ -44,11 +44,12 @@ export async function filesUnder(directory) {
 export async function readSiteConfig(root) {
   loadBuildEnvironment(root);
   const config = JSON.parse(await readFile(path.join(root, 'site.config.json'), 'utf8'));
-  const origin = new URL(process.env.NEXT_PUBLIC_BASE_URL || config.origin);
+  const origins = JSON.parse(await readFile(path.join(root, 'src/lib/origins.json'), 'utf8'));
+  const origin = new URL(process.env.NEXT_PUBLIC_BASE_URL || origins.origin);
   if (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.search || origin.hash || origin.username || origin.password) throw new Error('Website origin must be a plain HTTPS origin.');
   if (!Array.isArray(config.locales) || config.locales.join(',') !== 'uk,en') throw new Error('This website requires the uk and en locales.');
   if (!config.hosting?.account || !config.hosting.project || !config.hosting.target) throw new Error('Configure the Firebase project, target and account in site.config.json.');
-  return {...config, origin:origin.origin};
+  return {...config, appOrigin:origins.appOrigin, origin:origin.origin};
 }
 
 export async function verifyVerificationFiles(directory, config) {

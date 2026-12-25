@@ -75,7 +75,7 @@ export function AppShowcase() {
           </Link>
         </BentoCard>
         <BentoCard className="md:max-lg:col-span-2" contentClassName={`${padding} md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:gap-x-8 md:max-lg:[&>div]:row-span-2`}>
-          <h3 className="self-end text-xl font-extrabold tracking-tight lg:self-auto">{t("materials")}</h3>
+          <h3 className="text-xl font-extrabold tracking-tight md:max-lg:self-end">{t("materials")}</h3>
           <Materials />
           <p className="text-pretty text-sm leading-6 text-site-muted">{t("sync")}</p>
         </BentoCard>

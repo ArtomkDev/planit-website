@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ArrowUpRight, ClockCounterClockwise, DeviceMobile, EnvelopeSimple, WifiHigh } from "@phosphor-icons/react/ssr";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ClientMessages } from "@/components/i18n/ClientMessages";
-import { AccentRule } from "@/components/ui/AccentRule";
-import { AndroidRobotLogo, AppleBrandLogo } from "@/components/ui/BrandIcons";
+import { PixelMark } from "@/components/ui/PixelMark";
+import { AndroidRobotLogo } from "@/components/ui/BrandIcons";
 import versions from "@/content/store-versions.json";
 import { createPageMetadata } from "@/lib/seo";
 import { APP_STORE_URL, PLAY_MARKET_URL, SUPPORT_URL } from "@/lib/site";
@@ -24,14 +24,14 @@ export default async function StatusPage({ params }: Props) {
   const t = await getTranslations();
   const dates = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" });
   const stores = [
-    { platform: "android", href: PLAY_MARKET_URL, Logo: AndroidRobotLogo },
-    { platform: "ios", href: APP_STORE_URL, Logo: AppleBrandLogo },
+    { platform: "android", href: PLAY_MARKET_URL, Icon: AndroidRobotLogo },
+    { platform: "ios", href: APP_STORE_URL, Icon: DeviceMobile },
   ] as const;
 
   return (
     <article className="mx-auto w-full max-w-3xl px-6 py-8 md:py-14">
       <span className="mb-4 inline-flex items-center gap-3 text-base font-bold text-brand-strong">
-        <AccentRule />{t("Navigation.supportSection")}
+        <PixelMark />{t("Navigation.supportSection")}
       </span>
       <h1 className="page-title">{t("Navigation.status")}</h1>
       <nav aria-label={t("Navigation.status")} className="mt-5 flex flex-wrap gap-2">
@@ -50,13 +50,13 @@ export default async function StatusPage({ params }: Props) {
       </ClientMessages>
       <h2 id="releases" className="mt-10 text-2xl font-bold tracking-tight">{t("Status.releases")}</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {stores.map(({ platform, href, Logo }) => {
+        {stores.map(({ platform, href, Icon }) => {
           const release = versions.history.find(item => item.platform === platform && item.version === versions[platform]);
           const checked = versions.checkedOn[platform];
           return (
             <a key={platform} href={href} target="_blank" rel="noopener noreferrer"
               className="group flex items-center gap-4 rounded-2xl border border-site-border bg-site-surface p-5 transition-colors hover:border-brand-strong">
-              <Logo className="size-7 shrink-0" />
+              <Icon aria-hidden="true" className="size-7 shrink-0" />
               <span className="flex-1">
                 <span className="block text-lg font-bold">{t(`Platforms.items.${platform}.title`)} {versions[platform]}</span>
                 {release && <time className="block text-sm leading-6 text-site-muted" dateTime={release.date}>{t("Status.released", { date: dates.format(new Date(release.date)) })}</time>}

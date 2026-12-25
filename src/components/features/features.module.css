@@ -26,7 +26,8 @@
 }
 .choicesNav {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* Long labels take a little room from the short ones instead of touching the border. */
+  grid-template-columns: repeat(5, minmax(min-content, 1fr));
   width: min(100%, 540px);
   padding: 5px;
   border: 1px solid var(--site-border);
@@ -41,6 +42,7 @@
   justify-content: center;
   gap: 3px;
   min-height: 60px;
+  padding-inline: 5px;
   border-radius: 15px;
   font-weight: 650;
   font-size: 14px;
@@ -57,7 +59,7 @@
   align-items: center;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(32px, 5vw, 76px);
-  padding: clamp(32px, 4.6vw, 68px) clamp(0px, 3vw, 44px);
+  padding-block: clamp(32px, 4.6vw, 68px);
   border-top: 1px solid var(--site-border-strong);
   scroll-margin-top: calc(var(--header-height) + 1rem);
 }
@@ -72,7 +74,6 @@
   min-width: 0;
   width: 100%;
   max-width: 490px;
-  margin: auto;
 }
 .headline {
   font-size: clamp(34px, 4vw, 54px);
@@ -96,7 +97,7 @@
 .tryHint svg { flex: none; color: var(--brand-strong); }
 .livePreview {
   width: 100%;
-  max-width: 430px;
+  max-width: 460px;
 }
 .livePreview .lessonPreview {
   margin: 0;
@@ -153,15 +154,15 @@
 .demoAction {
   width: 100%;
   max-width: 490px;
-  margin-inline: auto;
   align-self: start;
 }
 @media (min-width: 768px) {
-  .feature[data-feature="tasks"] .copy { margin-block: 0; align-self: end; }
+  .feature[data-feature="tasks"] .copy { align-self: end; }
   .feature[data-feature="tasks"] .stage { grid-area: 1 / 2 / span 2; }
 }
-.feature[data-feature="schedule"] .copy { grid-column: 2; grid-row: 1; }
-.feature[data-feature="schedule"] .stage { grid-column: 1; grid-row: 1; }
+/* The sample changes sides here. Text and editor still end on the edges of the section. */
+.feature[data-feature="schedule"] .copy { grid-column: 2; grid-row: 1; justify-self: end; max-width: 460px; }
+.feature[data-feature="schedule"] .stage { grid-column: 1; grid-row: 1; justify-self: start; }
 .feature[data-feature="schedule"] .headline { font-size: clamp(32px, 3.2vw, 45px); }
 .message {
   width: 100%;
@@ -210,12 +211,11 @@
 .another:disabled { opacity: .5; }
 .requirements { max-width: 430px; margin-bottom: 12px; font-size: 14px; line-height: 1.5; color: var(--site-muted); }
 @media (max-width: 1023px) {
-  .feature { padding-inline: 0; }
   .choicesNav { width: 100%; }
 }
 @media (max-width: 767px) {
   .feature { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .feature[data-feature="schedule"] .copy, .feature[data-feature="schedule"] .stage { grid-column: 1; grid-row: auto; }
+  .feature[data-feature="schedule"] .copy, .feature[data-feature="schedule"] .stage { grid-column: 1; grid-row: auto; justify-self: auto; }
   .intro { gap: 6px; padding-bottom: 12px; }
   .tryHint { font-size: 15px; margin: 12px 0 18px; }
   .livePreview { max-width: none; }
@@ -223,21 +223,24 @@
   .message { padding: 2px 14px 14px; }
   .sender { margin-bottom: 2px; }
   .feature[data-feature="tasks"] .headline { font-size: clamp(28px, 8vw, 34px); }
-  .demoAction { max-width: 460px; }
-  .demoAction a { width: 100%; }
+  .copy, .demoAction { max-width: 460px; }
+  .copy, .stage, .demoAction { margin-inline: auto; }
+  .demoAction a, .openApp { width: 100%; }
 }
 @media (max-width: 372px) {
   .choicesNav a { font-size: 11.5px; }
 }
 .stage {
   --backdrop-block-inset: 32px;
-  --backdrop-inner-offset: -72px;
+  --backdrop-inner-offset: -104px;
   --backdrop-outer-offset: -24px;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-self: end;
   width: 100%;
+  max-width: 460px;
   min-width: 0;
   isolation: isolate;
 }
@@ -256,19 +259,57 @@
   min-width: 0;
   transform-origin: 50% 80%;
 }
+.quick, .openEditor { display: none; }
+@media (max-width: 767px) and (scripting: enabled) {
+  .quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .quick span { margin-right: 4px; font-size: 15px; font-weight: 700; }
+  .quick button {
+    flex: 1 0 auto;
+    min-height: 48px;
+    padding: 6px 10px;
+    border: 1px solid var(--site-border-strong);
+    border-radius: 14px;
+    background: var(--site-surface);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .quick [aria-pressed="true"] { border-color: var(--site-text); background: var(--site-text); color: var(--site-bg); }
+  .lessonPreview + .quick { margin-block: 22px 0; }
+  .openEditor {
+    display: flex;
+    width: 100%;
+    max-width: 460px;
+    min-height: 50px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border: 1px solid var(--site-border-strong);
+    border-radius: 15px;
+    background: var(--site-surface);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .openEditor[aria-expanded="true"] { margin-bottom: 12px; }
+  .openEditor[aria-expanded="true"] svg:last-child { rotate: 180deg; }
+  .openEditor[aria-expanded="false"] + .demoReveal, .stage:has(> .openEditor[aria-expanded="false"]) > .pixelBackdrop { display: none; }
+}
 .openApp {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   width: fit-content;
+  min-height: 52px;
   margin: 16px auto 0;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--site-border-strong);
+  padding: 10px 24px;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 16px;
+  background: var(--site-surface);
   font-weight: 800;
-  transition: color 0.2s;
+  transition: color 0.2s, border-color 0.2s;
 }
 .openApp:hover {
+  border-color: var(--brand-strong);
   color: var(--brand-strong);
 }
 .frame {
@@ -954,7 +995,10 @@ button.settingRow:hover {
   display: grid;
   grid-template-columns: 1fr minmax(92px, auto);
 }
-.feature[data-feature="schedule"] .field .input { width: 104px; }
+/* Room for "09:00 AM" next to the browser's clock button. */
+.feature[data-feature="schedule"] .field .input { width: clamp(112px, 34vw, 132px); padding-inline: 8px; }
+.input::-webkit-calendar-picker-indicator { margin-inline-start: 4px; }
+.input::-webkit-datetime-edit { display: flex; justify-content: center; }
 .feature [data-demo="week"][inert] { opacity: .4; }
 @media (max-width: 426px), (min-width: 768px) and (max-width: 864px) {
   .slotList { grid-template-columns: 1fr; min-height: 136px; }
@@ -986,6 +1030,10 @@ button.settingRow:hover {
 .frame select:focus-visible {
   outline: 2px solid #3b82f6;
   outline-offset: 3px;
+}
+/* Loose pixels stay in the gap between the columns, clear of the sample. */
+@media (max-width: 1279px) {
+  .stage { --backdrop-inner-offset: -44px; }
 }
 @media (max-width: 1023px) {
   .stage { --backdrop-inner-offset: -12px; --backdrop-outer-offset: -12px; }

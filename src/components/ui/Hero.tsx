@@ -1,6 +1,7 @@
 import { FirstVisitConsent } from "./CookieConsent";
 import { HeroExamples } from "./HeroExamples";
 import { PixelDisplay } from "./PixelDisplay";
+import { Snowfall } from "@/components/winter/Snowfall";
 
 export function Hero() {
   return (
@@ -11,6 +12,8 @@ export function Hero() {
         <HeroExamples />
         <FirstVisitConsent />
       </div>
+      <div aria-hidden="true" data-snow="34" className="absolute inset-x-0 bottom-0" />
+      <Snowfall />
     </section>
   );
 }

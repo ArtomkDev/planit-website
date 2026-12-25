@@ -50,3 +50,11 @@ li:nth-child(even) > .number svg { rotate: 140deg; }
 .slots p { display: flex; align-items: center; min-height: 44px; padding: 6px 12px; border-radius: 12px; background: #b3265a; color: #fff; }
 .slots p:nth-of-type(2) { background: #2856c4; }
 .slots p:nth-of-type(3) { justify-content: flex-end; border: 2px dashed var(--site-border-strong); background: none; color: var(--brand-strong); }
+
+.weeks { padding: 10px 18px 6px; rotate: -1.4deg; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.weeks p { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-block: 7px; }
+.weeks p + p { border-top: 1px solid #22223840; }
+.weeks p > span:last-child { text-align: right; }
+.weeks small { font-size: 13px; font-weight: 500; }
+.week { position: relative; white-space: nowrap; }
+.week svg { position: absolute; inset: -9px -18px; width: calc(100% + 36px); height: calc(100% + 18px); stroke: #3a55c9; stroke-width: 2.4; }

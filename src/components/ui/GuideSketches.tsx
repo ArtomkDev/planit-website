@@ -68,3 +68,25 @@ export function SlotsSketch() {
     </div>
   );
 }
+
+export function WeeksSketch() {
+  const t = useTranslations("Why.week");
+  const cards = useTranslations("DecorativeCards");
+  return (
+    <div aria-hidden="true" data-ink="" className={`taped ink-drop ${styles.weeks}`}>
+      {[1, 2].map(number => (
+        <p key={number}>
+          <span className={styles.week}>
+            {t("label", { number })}
+            {number === 2 && (
+              <svg viewBox="0 0 100 36" preserveAspectRatio="none" fill="none">
+                <Ink d="M78 5C46-1 8 4 5 18C3 32 40 35 66 32C92 29 99 12 74 6C62 3 44 3 30 6" at={520} total={620} />
+              </svg>
+            )}
+          </span>
+          <span>{cards.raw("subjects")[3]}<br /><small>{cards.raw("types")[number === 1 ? 0 : 2]}</small></span>
+        </p>
+      ))}
+    </div>
+  );
+}

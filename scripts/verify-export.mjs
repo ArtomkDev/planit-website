@@ -6,7 +6,7 @@ import { loadBuildEnvironment } from './lib/site-seo.mjs';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const locales = ['uk', 'en'];
-const kinds = ['privacy', 'cookies', 'terms', 'licenses', 'delete'];
+const kinds = ['privacy', 'cookies', 'terms', 'licenses', 'provider', 'delete'];
 const hash = value => createHash('sha256').update(value).digest('hex');
 
 async function filesUnder(directory) {
@@ -33,7 +33,7 @@ export async function sourceFingerprint(root = projectRoot) {
     digest.update(path.relative(root, file).replaceAll(path.sep, '/'));
     digest.update(hash(await readFile(file)));
   }
-  for (const name of ['NEXT_PUBLIC_BASE_URL', 'NEXT_PUBLIC_APP_URL', 'GOOGLE_SITE_VERIFICATION']) digest.update(`${name}:${process.env[name] ?? ''}`);
+  for (const name of ['NEXT_PUBLIC_BASE_URL', 'NEXT_PUBLIC_APP_URL', 'NEXT_PUBLIC_WINTER', 'NEXT_PUBLIC_PADDLE_CLIENT_TOKEN', 'NEXT_PUBLIC_ORBIT_PRICE_ID', 'GOOGLE_SITE_VERIFICATION']) digest.update(`${name}:${process.env[name] ?? ''}`);
   return digest.digest('hex');
 }
 

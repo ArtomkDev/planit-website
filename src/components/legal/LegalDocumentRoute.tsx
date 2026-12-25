@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ClientMessages } from "@/components/i18n/ClientMessages";
 import { getTranslations } from "next-intl/server";
-import { breadcrumbJsonLd, createPageMetadata, webPageJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, createPageMetadata, PRIVATE_ROBOTS, webPageJsonLd } from "@/lib/seo";
 import {
   getLegalDocumentData,
   type LegalDocumentKind,
@@ -25,7 +25,9 @@ export async function getLegalDocumentMetadata(
 ): Promise<Metadata> {
   const { locale } = await params;
   const { path, title, description } = await getLegalSeo(locale, kind);
-  return createPageMetadata({ locale, path, title, description });
+  const metadata = createPageMetadata({ locale, path, title, description });
+  if (kind === "provider") metadata.robots = PRIVATE_ROBOTS;
+  return metadata;
 }
 
 export async function LegalDocumentRoute({

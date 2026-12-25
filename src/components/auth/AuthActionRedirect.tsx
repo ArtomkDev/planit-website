@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import { BlymLoader } from "@/components/ui/Loaders";
 import styles from "./AuthAction.module.css";
 
 export function AuthActionRedirect({ waiting }: { waiting: Record<"en" | "uk", string> }) {
@@ -17,9 +18,8 @@ export function AuthActionRedirect({ waiting }: { waiting: Record<"en" | "uk", s
 
   return (
     <main className={styles.redirectPage} aria-live="polite" aria-busy="true">
-      <div className={styles.redirectMark} aria-hidden="true">P</div>
       <div className={styles.redirectContent}>
-        <span className={styles.spinner} aria-hidden="true" />
+        <BlymLoader />
         <p lang={locale}>{waiting[locale]}</p>
       </div>
     </main>

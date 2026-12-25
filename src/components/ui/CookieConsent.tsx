@@ -109,7 +109,7 @@ export function CookieConsent({ children }: { children: ReactNode }) {
   }
   const analyticsBadge = !effective ? t("analyticsOptional") : t(effective === "accepted" ? "analyticsOn" : "analyticsOff");
 
-  const panel = visible && <aside
+  const panel = visible && <aside data-snow="15"
     aria-labelledby="cookie-consent-title" aria-describedby="cookie-consent-description"
     className="rounded-3xl border border-site-border bg-site-surface p-4 text-left sm:p-5"
     onKeyDown={event => {
@@ -139,8 +139,8 @@ export function CookieConsent({ children }: { children: ReactNode }) {
       </li>)}
     </ul>
     <div className="mt-4 flex flex-wrap gap-2">
-      <button type="button" onClick={() => choose("rejected")} className="min-h-11 grow basis-[124px] rounded-[14px] border border-site-border-strong bg-site-surface-muted px-4 text-sm font-bold text-site-text hover:bg-site-bg">{t("reject")}</button>
-      <button type="button" onClick={() => choose("accepted")} className="min-h-11 grow basis-[124px] rounded-[14px] border border-site-border-strong bg-site-surface-muted px-4 text-sm font-bold text-site-text hover:bg-site-bg">{t("accept")}</button>
+      <button type="button" onClick={() => choose("rejected")} className="min-h-11 grow basis-[124px] rounded-[14px] border border-site-border-strong bg-site-surface-muted px-2 text-[13px] font-bold text-site-text hover:bg-site-bg sm:px-4 sm:text-sm">{t("reject")}</button>
+      <button type="button" onClick={() => choose("accepted")} className="min-h-11 grow basis-[124px] rounded-[14px] border border-site-border-strong bg-site-surface-muted px-2 text-[13px] font-bold text-site-text hover:bg-site-bg sm:px-4 sm:text-sm">{t("accept")}</button>
     </div>
     <div className="-mb-2 mt-1 flex flex-wrap items-center justify-between gap-x-3 text-[13px] font-semibold text-site-muted">
       {!preferencesOpen && (

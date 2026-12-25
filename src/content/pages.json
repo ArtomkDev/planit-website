@@ -15,27 +15,31 @@
             "paragraphs": [
               "Відкрийте імпорт розкладу за кодом і введіть код від одногрупника. Якщо вам надіслали посилання, відкрийте його. Збережіть копію. Подальші зміни автора в ній не з’являться."
             ],
-            "action": "code"
+            "action": "code",
+            "sketch": "code"
           },
           {
             "heading": "Створюю розклад самостійно",
             "paragraphs": [
               "Створіть розклад, задайте час першого заняття, тривалість занять і перерв. Додайте предмети. Якщо тижні чергуються, налаштуйте цикл."
             ],
-            "action": "create"
+            "action": "create",
+            "sketch": "slots"
           },
           {
             "heading": "Зберіть потрібне біля заняття",
             "paragraphs": [
               "Додайте викладача, місце або посилання на онлайн-зустріч. Прив’яжіть завдання та навчальні матеріали, щоб не шукати їх у різних чатах."
-            ]
+            ],
+            "sketch": "materials"
           },
           {
             "heading": "Виберіть платформу",
             "paragraphs": [
               "Завантажте PlanIt з App Store для iPhone або з Google Play для Android. Щоб отримувати нагадування про заняття, дозвольте сповіщення. У вебверсії нагадувань немає."
             ],
-            "action": "compare"
+            "action": "compare",
+            "sketch": "reminder"
           }
         ]
       },
@@ -50,27 +54,252 @@
             "paragraphs": [
               "Open schedule import and enter the code your classmate shared. If you received a link, open it instead. Save a copy. Later changes to the original won’t update your copy."
             ],
-            "action": "code"
+            "action": "code",
+            "sketch": "code"
           },
           {
             "heading": "I’m creating my own schedule",
             "paragraphs": [
               "Create a schedule and set the start time, class length and breaks. Add your subjects. If your weeks alternate, set up a repeating cycle."
             ],
-            "action": "create"
+            "action": "create",
+            "sketch": "slots"
           },
           {
             "heading": "Keep what you need beside each class",
             "paragraphs": [
               "Add a teacher, location or online meeting link. Attach tasks and study materials so you can find them without searching through different chats."
-            ]
+            ],
+            "sketch": "materials"
           },
           {
             "heading": "Choose your platform",
             "paragraphs": [
               "Download PlanIt from the App Store for iPhone or Google Play for Android. Allow notifications to get class reminders. Reminders aren’t available in the web app."
             ],
-            "action": "compare"
+            "action": "compare",
+            "sketch": "reminder"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "slug": "alternating-weeks",
+    "published": true,
+    "updatedAt": "2026-12-24",
+    "locales": {
+      "uk": {
+        "title": "Розклад із чисельником і знаменником",
+        "description": "Що таке чисельник і знаменник, як дізнатися, який зараз тиждень, і як один раз налаштувати розклад, у якому заняття чергуються.",
+        "heading": "Розклад із чисельником і знаменником",
+        "intro": "Коли заняття чергуються через тиждень, доводиться пам’ятати, який тиждень зараз. PlanIt рахує тижні сам, від дати початку циклу.",
+        "sections": [
+          {
+            "heading": "Який зараз тиждень?",
+            "paragraphs": [
+              "Зазвичай чисельником називають перший тиждень циклу, а знаменником — другий. Далі вони чергуються: третій тиждень — знову чисельник, четвертий — знаменник.",
+              "Звідки починати відлік, вирішує навчальний заклад. Дату першого тижня шукайте в його розкладі або запитайте в деканаті."
+            ],
+            "sketch": "weeks"
+          },
+          {
+            "heading": "Налаштуйте цикл один раз",
+            "paragraphs": [
+              "Під час створення розкладу вкажіть, скільки різних тижнів чергується, і дату, з якої починається перший. Для чисельника і знаменника це два тижні, але в циклі може бути й до 12.",
+              "Для кожного заняття виберіть «Щотижня» або позначте потрібні тижні. Якщо лабораторна буває лише за знаменником, позначте тільки другий."
+            ],
+            "action": "create",
+            "sketch": "slots"
+          },
+          {
+            "heading": "Якщо після канікул відлік починається спочатку",
+            "paragraphs": [
+              "PlanIt рахує тижні за календарем, разом зі святами й канікулами. Якщо навчальний заклад починає відлік заново, змініть дату початку циклу в налаштуваннях розкладу. Самі заняття переписувати не потрібно."
+            ]
+          }
+        ]
+      },
+      "en": {
+        "title": "How to set up an A/B week class schedule",
+        "description": "How A/B weeks work, how to tell which week it is, and how to set up a class schedule with alternating weeks once instead of checking every Monday.",
+        "heading": "How to set up an A/B week schedule",
+        "intro": "When classes alternate, you have to remember which week you’re in. PlanIt works it out from the date your cycle starts.",
+        "sections": [
+          {
+            "heading": "Which week is it?",
+            "paragraphs": [
+              "Week A is usually the first week of the cycle and week B the second. Then they alternate: week three is A again, week four is B.",
+              "Your school or university decides when the count starts. Look for the date of the first week in its timetable or ask the office."
+            ],
+            "sketch": "weeks"
+          },
+          {
+            "heading": "Set the cycle once",
+            "paragraphs": [
+              "When you create a schedule, enter how many different weeks repeat and the date week 1 starts. A/B weeks need two, but a cycle can have up to 12.",
+              "For each class, choose “Every week” or mark the weeks it’s on. If a lab only happens in week B, mark week 2."
+            ],
+            "action": "create",
+            "sketch": "slots"
+          },
+          {
+            "heading": "If the count starts over after a break",
+            "paragraphs": [
+              "PlanIt counts calendar weeks, including holidays and breaks. If your school starts the count again, change the cycle start date in the schedule settings. You don’t need to re-enter your classes."
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "slug": "schedule-from-photo",
+    "published": true,
+    "updatedAt": "2026-12-24",
+    "locales": {
+      "uk": {
+        "title": "Розклад занять із фото або PDF",
+        "description": "Як перенести розклад із фото або PDF у телефон: підготуйте знімок, додайте його в PlanIt і перевірте заняття. У браузері можна без акаунта.",
+        "heading": "Як зробити розклад із фото або PDF",
+        "intro": "Таблицю не потрібно переписувати вручну. ШІ знаходить у ній заняття, час і аудиторії, а ви перевіряєте результат.",
+        "sections": [
+          {
+            "heading": "Підготуйте фото",
+            "paragraphs": [
+              "Сфотографуйте таблицю рівно й при доброму світлі. Якщо розклад на кількох аркушах, зробіть окремі фото. Якщо навчальний заклад публікує PDF, візьміть його: текст у ньому чіткіший.",
+              "Обріжте або закрийте імена, оцінки та інші особисті дані. Для розпізнавання вони не потрібні."
+            ],
+            "sketch": "scan"
+          },
+          {
+            "heading": "Додайте його в PlanIt",
+            "paragraphs": [
+              "Відкрийте вебверсію, у списку розкладів виберіть «Додати з фото чи файлу» й додайте знімки або PDF. Можна продовжити як гість.",
+              "ШІ доступний з 18 років. Перед кожним розпізнаванням потрібна ваша згода."
+            ],
+            "action": "scan"
+          },
+          {
+            "heading": "Перевірте заняття",
+            "paragraphs": [
+              "Звірте з оригіналом назви, час, аудиторії й чергування тижнів. На розмитому фото або в складній таблиці ШІ може помилитися. Виправте помилки та збережіть розклад."
+            ],
+            "sketch": "slots"
+          },
+          {
+            "heading": "Якщо вам ще немає 18",
+            "paragraphs": [
+              "Попросіть код готового розкладу в когось із класу чи групи або впишіть заняття самостійно. Код не потребує ШІ."
+            ],
+            "action": "code",
+            "sketch": "code"
+          }
+        ]
+      },
+      "en": {
+        "title": "Turn a photo or PDF into a class schedule",
+        "description": "How to get a class schedule from a photo or PDF onto your phone: take a clear picture, add it to PlanIt and check the classes. No account needed on the web.",
+        "heading": "How to turn a photo or PDF into a schedule",
+        "intro": "You don’t have to type out the whole table. AI finds the classes, times and rooms, and you check the result.",
+        "sections": [
+          {
+            "heading": "Take a clear picture",
+            "paragraphs": [
+              "Photograph the table straight on and in good light. If it runs over several pages, take a photo of each. If your school publishes a PDF, use that instead: the text is sharper.",
+              "Crop out or cover names, grades and other personal details. They aren’t needed."
+            ],
+            "sketch": "scan"
+          },
+          {
+            "heading": "Add it to PlanIt",
+            "paragraphs": [
+              "Open the web app, select “Add from photo or file” in the schedule list and add your photos or PDF. You can continue as a guest.",
+              "AI features are for ages 18 and up. You approve each scan before it starts."
+            ],
+            "action": "scan"
+          },
+          {
+            "heading": "Check your classes",
+            "paragraphs": [
+              "Compare the names, times, rooms and alternating weeks with the original. AI can make mistakes with a blurry photo or a complicated table. Correct them and save the schedule."
+            ],
+            "sketch": "slots"
+          },
+          {
+            "heading": "If you’re under 18",
+            "paragraphs": [
+              "Ask someone in your class for the code to a finished schedule, or type in your classes. Importing by code doesn’t use AI."
+            ],
+            "action": "code",
+            "sketch": "code"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "slug": "share-schedule",
+    "published": true,
+    "updatedAt": "2026-12-24",
+    "locales": {
+      "uk": {
+        "title": "Як поділитися розкладом із групою",
+        "description": "Заповніть розклад один раз і надішліть групі код або посилання. Кожен збереже свою копію або автоматично бачитиме ваші зміни в PlanIt.",
+        "heading": "Як поділитися розкладом із групою",
+        "intro": "Досить, щоб розклад заповнила одна людина. Решта введе код або відкриє посилання.",
+        "sections": [
+          {
+            "heading": "Якщо розклад уже у вас",
+            "paragraphs": [
+              "Увійдіть в акаунт, відкрийте розклад і створіть код або посилання. Надішліть його в чат групи.",
+              "Перед створенням виберіть, скільки діятиме посилання і чи передавати викладачів, посилання на зустрічі й нотатки."
+            ],
+            "sketch": "code"
+          },
+          {
+            "heading": "Якщо код надіслали вам",
+            "paragraphs": [
+              "Введіть код під час імпорту розкладу або відкрийте посилання та збережіть копію. Її можна змінювати під себе: у решти групи нічого не зміниться."
+            ],
+            "action": "code"
+          },
+          {
+            "heading": "Якщо розклад часто змінюється",
+            "paragraphs": [
+              "У вебверсії поділіться ним «Наживо». Група бачитиме ваші зміни автоматично. Щоб стежити за розкладом, потрібен підтверджений акаунт. Код можна відкликати будь-коли.",
+              "Збережені копії не оновлюються. Після змін для них потрібен новий код."
+            ]
+          }
+        ]
+      },
+      "en": {
+        "title": "How to share a class schedule",
+        "description": "Fill in the schedule once and send your class a code or link. Everyone saves their own copy or sees your changes in PlanIt automatically.",
+        "heading": "How to share a class schedule",
+        "intro": "Only one person has to fill in the schedule. Everyone else enters a code or opens a link.",
+        "sections": [
+          {
+            "heading": "If you have the schedule",
+            "paragraphs": [
+              "Sign in, open the schedule and create a code or link. Send it to your group chat.",
+              "Before you create it, choose how long the link works and whether to include teachers, meeting links and notes."
+            ],
+            "sketch": "code"
+          },
+          {
+            "heading": "If someone sent you a code",
+            "paragraphs": [
+              "Enter the code in schedule import, or open the link, and save a copy. You can change it however you like without affecting anyone else’s."
+            ],
+            "action": "code"
+          },
+          {
+            "heading": "If the schedule changes often",
+            "paragraphs": [
+              "Share it as Live in the web app. Your group will see your changes automatically. They need a verified account to follow the schedule. You can revoke the code at any time.",
+              "Saved copies don’t update. After a change, they need a new code."
+            ]
           }
         ]
       }

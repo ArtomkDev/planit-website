@@ -29,10 +29,10 @@ import {
   Eye,
   EyeSlash,
   Key,
-  LockKey,
   ShieldCheck,
   WarningCircle,
 } from "@phosphor-icons/react";
+import { BlymLoader, StarsLoader } from "@/components/ui/Loaders";
 import { app } from "@/lib/firebase-app";
 import { APP_URL, SITE_URL } from "@/lib/site";
 import styles from "./AuthAction.module.css";
@@ -90,6 +90,7 @@ type InitialActionResult =
 
 type Phase =
   | { kind: "loading" }
+  | { kind: "invalid" }
   | { kind: "resetForm"; email: string }
   | {
       kind: "success";
@@ -98,6 +99,14 @@ type Phase =
       previousEmail?: string;
     }
   | { kind: "error"; error: ErrorInfo };
+
+const blymStates = {
+  loading: "loading",
+  invalid: "failed",
+  resetForm: "ready",
+  success: "done",
+  error: "failed",
+} as const;
 
 type PasswordCriterion = {
   key: "length" | "uppercase" | "lowercase" | "number";
@@ -310,10 +319,10 @@ export function AuthActionClient() {
   const continueUrl = searchParams.get("continueUrl");
   const lang = searchParams.get("lang");
   const mode = isSupportedMode(modeParam) ? modeParam : null;
-  const hasValidLink = Boolean(mode && oobCode);
   const addPassword = isAddPasswordAction(continueUrl);
   const safeContinueUrl = resolveSafeContinueUrl(continueUrl);
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
+  const [slow, setSlow] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [showPasswords, setShowPasswords] = useState(false);
@@ -324,6 +333,8 @@ export function AuthActionClient() {
     key: string;
     promise: Promise<InitialActionResult>;
   } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const passwordCriteria = useMemo(
     () => getPasswordCriteria(password),
@@ -340,12 +351,29 @@ export function AuthActionClient() {
     "--strength-color": passwordStrength.color,
   } as CSSProperties;
 
+  // The card keeps an explicit height, so that it grows and shrinks smoothly with its text.
+  useEffect(() => {
+    const card = cardRef.current;
+    const content = contentRef.current;
+    if (!card || !content) return;
+
+    const observer = new ResizeObserver(() => {
+      card.style.height = `${content.getBoundingClientRect().height + 2}px`;
+    });
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     if (!mode || !oobCode) {
-      return;
+      // Long enough to see that the link was checked.
+      const timer = window.setTimeout(() => setPhase({ kind: "invalid" }), 400);
+      return () => window.clearTimeout(timer);
     }
 
     let active = true;
+    // A quick answer goes straight to the result, without one more change of text on the way.
+    const timer = window.setTimeout(() => setSlow(true), 600);
     const operationKey = `${mode}:${oobCode}:${apiKey ?? ""}:${lang ?? ""}:${retryNonce}`;
 
     if (initialOperationRef.current?.key !== operationKey) {
@@ -380,6 +408,7 @@ export function AuthActionClient() {
 
     return () => {
       active = false;
+      window.clearTimeout(timer);
     };
   }, [apiKey, lang, mode, oobCode, retryNonce]);
 
@@ -431,21 +460,14 @@ export function AuthActionClient() {
   const animationProps = reduceMotion
     ? { initial: false as const }
     : {
-        initial: { opacity: 0, y: 18, scale: 0.985 },
-        animate: { opacity: 1, y: 0, scale: 1 },
-        exit: { opacity: 0, y: -10, scale: 0.99 },
-        transition: {
-          duration: 0.34,
-          ease: [0.22, 1, 0.36, 1] as const,
-        },
+        initial: { opacity: 0, y: 8 },
+        animate: { opacity: 1, y: 0, transition: { duration: 0.28, ease: "easeOut" as const } },
+        exit: { opacity: 0, y: -4, transition: { duration: 0.1, ease: "easeIn" as const } },
       };
 
   function renderInvalidState() {
     return (
-      <motion.div key="invalid" {...animationProps} className={styles.state}>
-        <div className={styles.iconBadge} data-tone="error">
-          <WarningCircle weight="duotone" />
-        </div>
+      <>
         <p className={styles.eyebrow}>{t("invalid.eyebrow")}</p>
         <h1 className={styles.title}>{t("invalid.title")}</h1>
         <p className={styles.description}>{t("invalid.description")}</p>
@@ -453,46 +475,27 @@ export function AuthActionClient() {
           {t("common.openPlanIt")}
           <ArrowRight weight="bold" />
         </a>
-      </motion.div>
+      </>
     );
   }
 
   function renderLoadingState() {
-    const loadingKey =
-      mode === "resetPassword"
-        ? "loading.resetPassword"
-        : mode === "verifyEmail"
-          ? "loading.verifyEmail"
-          : mode === "verifyAndChangeEmail"
-            ? "loading.verifyAndChangeEmail"
-            : mode === "recoverEmail"
-              ? "loading.recoverEmail"
-              : "loading.generic";
+    const loadingKey = slow && mode ? (`loading.${mode}` as const) : "loading.generic";
 
     return (
-      <motion.div
-        key="loading"
-        {...animationProps}
-        className={styles.state}
-        aria-live="polite"
-        aria-busy="true"
-      >
-        <div className={styles.iconBadge}>
-          <span className={styles.spinner} aria-hidden="true" />
-        </div>
+      <>
         <p className={styles.eyebrow}>{t("eyebrow")}</p>
-        <h1 className={styles.title}>{t(loadingKey)}</h1>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.h1 key={loadingKey} {...animationProps} className={styles.title}>{t(loadingKey)}</motion.h1>
+        </AnimatePresence>
         <p className={styles.description}>{t("loading.description")}</p>
-      </motion.div>
+      </>
     );
   }
 
   function renderResetForm(email: string) {
     return (
-      <motion.div key="reset-form" {...animationProps} className={styles.state}>
-        <div className={styles.iconBadge}>
-          <LockKey weight="duotone" />
-        </div>
+      <>
         <p className={styles.eyebrow}>{t("eyebrow")}</p>
         <h1 className={styles.title}>
           {t(addPassword ? "reset.addTitle" : "reset.resetTitle")}
@@ -635,18 +638,19 @@ export function AuthActionClient() {
             type="submit"
             className={styles.primaryAction}
             disabled={isSubmitting}
+            aria-busy={isSubmitting}
           >
             {isSubmitting
               ? t("reset.submitting")
               : t(addPassword ? "reset.submitAdd" : "reset.submitReset")}
             {isSubmitting ? (
-              <span className={styles.buttonSpinner} aria-hidden="true" />
+              <StarsLoader />
             ) : (
               <ArrowRight weight="bold" aria-hidden="true" />
             )}
           </button>
         </form>
-      </motion.div>
+      </>
     );
   }
 
@@ -676,15 +680,7 @@ export function AuthActionClient() {
           : t(`${action}.successDescription`);
 
     return (
-      <motion.div
-        key="success"
-        {...animationProps}
-        className={styles.state}
-        role="status"
-      >
-        <div className={styles.iconBadge} data-tone="success">
-          <CheckCircle weight="duotone" />
-        </div>
+      <>
         <p className={styles.eyebrow}>{t("success.eyebrow")}</p>
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.description}>{description}</p>
@@ -699,7 +695,7 @@ export function AuthActionClient() {
           {t("common.openPlanIt")}
           <ArrowRight weight="bold" />
         </a>
-      </motion.div>
+      </>
     );
   }
 
@@ -716,10 +712,7 @@ export function AuthActionClient() {
         : t(`errors.${error.key}`);
 
     return (
-      <motion.div key="error" {...animationProps} className={styles.state}>
-        <div className={styles.iconBadge} data-tone="error">
-          <WarningCircle weight="duotone" />
-        </div>
+      <>
         <p className={styles.eyebrow}>{t("error.eyebrow")}</p>
         <h1 className={styles.title}>{t("error.title")}</h1>
         <p className={styles.description}>{errorMessage}</p>
@@ -743,28 +736,34 @@ export function AuthActionClient() {
             {t("common.openPlanIt")}
           </a>
         </div>
-      </motion.div>
+      </>
     );
   }
 
+  function renderView() {
+    switch (phase.kind) {
+      case "loading": return renderLoadingState();
+      case "invalid": return renderInvalidState();
+      case "resetForm": return renderResetForm(phase.email);
+      case "success": return renderSuccessState(phase.action, phase.email, phase.previousEmail);
+      case "error": return renderErrorState(phase.error);
+    }
+  }
+
+  const loading = phase.kind === "loading";
   return (
     <section className={styles.page}>
-      <div className={styles.panel}>
-        <AnimatePresence mode="wait" initial={false}>
-          {!hasValidLink
-            ? renderInvalidState()
-            : phase.kind === "loading"
-              ? renderLoadingState()
-              : phase.kind === "resetForm"
-                ? renderResetForm(phase.email)
-                : phase.kind === "success"
-                  ? renderSuccessState(
-                      phase.action,
-                      phase.email,
-                      phase.previousEmail,
-                    )
-                  : renderErrorState(phase.error)}
-        </AnimatePresence>
+      <div ref={cardRef} className={styles.card}>
+        <div ref={contentRef} className={styles.content}>
+          <BlymLoader state={blymStates[phase.kind]} className={styles.loader} />
+          <div aria-live={phase.kind === "resetForm" ? "off" : "polite"} aria-busy={loading}>
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={phase.kind} {...animationProps} className={styles.view}>
+                {renderView()}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
       </div>
     </section>
   );

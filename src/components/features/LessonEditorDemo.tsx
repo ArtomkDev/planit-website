@@ -19,6 +19,7 @@ import {
   DemoTabs,
   type DemoRenderProps,
   LessonPreview,
+  QuickChoice,
   SettingRow,
   SettingsGroup,
 } from "./DemoPrimitives";
@@ -71,6 +72,9 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
     setDraft((value) => ({ ...value, ...patch }));
     setDidSave(false);
   }
+  function setType(type: string) {
+    update(draft.scope === "global" ? { type } : { localType: type });
+  }
   function toggle(field: ExpandedField) {
     setExpanded((value) => (value === field ? null : field));
   }
@@ -119,6 +123,8 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
         timeEnd: draft.end || "—",
       }}
     />
+    <QuickChoice label={t("classType")} value={currentType} onChange={setType}
+      options={[t("lecture"), t("practice"), t("lab")].map(type => ({ id: type, label: type }))} />
     </>
   );
   const editor = (
@@ -275,7 +281,7 @@ export function LessonEditorDemo({ render }: DemoRenderProps) {
             options={[t("lecture"), t("practice"), t("lab")]}
             value={currentType}
             onChange={(type) => {
-              update(draft.scope === "global" ? { type } : { localType: type });
+              setType(type);
               setExpanded(null);
             }}
           />

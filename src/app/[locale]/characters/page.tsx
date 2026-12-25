@@ -2,7 +2,7 @@ import { ArrowDown, ArrowRight } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
-import { AccentRule } from "@/components/ui/AccentRule";
+import { PixelMark } from "@/components/ui/PixelMark";
 import { AssistantMark } from "@/components/ui/AssistantMark";
 import { CharacterScene } from "@/components/ui/CharacterScene";
 import { createPageMetadata } from "@/lib/seo";
@@ -62,7 +62,7 @@ export default async function CharactersPage({ params }: Props) {
         <OrbiScene scene="flight" alt={t("flightAlt")} className="mx-auto w-full max-w-md md:col-start-2 md:row-start-1 md:max-w-none" />
         <div>
           <p className="flex items-center gap-3 font-bold text-[#8ff4d9] [--brand:#8ff4d9]">
-            <AccentRule />{t("eyebrow")}
+            <PixelMark />{t("eyebrow")}
           </p>
           <h1 className="mt-3 text-balance text-[clamp(2rem,8vw,4.75rem)] leading-[1.08] font-black tracking-tight md:text-[clamp(2.5rem,5.55vw,4.75rem)]">
             {rich("heading")}

@@ -12,8 +12,10 @@ import {
 import { LegalCalendarIcon, LegalDocumentIcon, LegalSupportArrow } from "./LegalIcons";
 import { DocumentSections } from "./DocumentSections";
 import { LegalVersion } from "./LegalVersion";
+import { fillProviderDetails } from "@/content/provider";
 import { renderLegalHtml } from "./render-legal";
 import { Ink } from "@/components/motion/Ink";
+import { LinkLoader } from "@/components/ui/Loaders";
 import styles from "./LegalDocument.module.css";
 import { SUPPORT_URL } from "@/lib/site";
 import { AccountDeletionPanel } from "./AccountDeletionPanel";
@@ -25,12 +27,12 @@ interface LegalDocumentProps {
   kind: LegalDocumentKind;
 }
 
-async function verifiedDocument({ assetPath, sha256 }: LegalDocumentData) {
+async function verifiedDocument({ assetPath, sha256, slug, locale }: LegalDocumentData) {
   const source = await readFile(join(process.cwd(), "public", assetPath), "utf8");
   if (createHash("sha256").update(source).digest("hex") !== sha256) {
     throw new Error(`Legal document changed after verification: ${assetPath}`);
   }
-  return source;
+  return slug === "provider" ? fillProviderDetails(source, locale) : source;
 }
 
 export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
@@ -57,7 +59,7 @@ export async function LegalDocument({ locale, kind }: LegalDocumentProps) {
         <span aria-hidden="true" className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
           isActive ? "bg-site-bg/10" : "bg-site-surface-muted"
         }`}>
-          <LegalDocumentIcon kind={documentKind} className="h-5 w-5" weight="bold" />
+          <LinkLoader size={20}><LegalDocumentIcon kind={documentKind} className="h-5 w-5" weight="bold" /></LinkLoader>
         </span>
         <span className="min-w-0">
           <span className="block text-sm font-bold leading-6">{tDoc(`titles.${documentKind}`)}</span>

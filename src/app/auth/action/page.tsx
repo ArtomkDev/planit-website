@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthActionRedirect } from "@/components/auth/AuthActionRedirect";
+import { BlymLoader } from "@/components/ui/Loaders";
 import styles from "@/components/auth/AuthAction.module.css";
 import uk from "@/i18n/locales/uk.json";
 import en from "@/i18n/locales/en.json";
@@ -18,7 +19,7 @@ function RedirectFallback() {
   return (
     <main data-requires-script className={styles.redirectPage} aria-live="polite" aria-busy="true">
       <div className={styles.redirectContent}>
-        <span className={styles.spinner} aria-hidden="true" />
+        <BlymLoader />
         <p lang="uk">{uk.AuthAction.entry.waiting}</p><p>{en.AuthAction.entry.waiting}</p>
       </div>
     </main>

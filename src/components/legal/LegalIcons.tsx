@@ -6,6 +6,7 @@ import {
   Certificate,
   Cookie,
   FileText,
+  IdentificationCard,
   ShieldCheck,
   Trash,
 } from "@phosphor-icons/react";
@@ -15,6 +16,7 @@ const documentIcons = {
   privacy: ShieldCheck,
   cookies: Cookie,
   terms: FileText,
+  provider: IdentificationCard,
   licenses: Certificate,
   delete: Trash,
 } satisfies Record<LegalDocumentKind, typeof ShieldCheck>;

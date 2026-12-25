@@ -1,6 +1,0 @@
-/* Plain white keeps the printed code easy to scan. */
-.sheet {
-  --tape: 100px;
-  rotate: 1deg;
-  background: #fff;
-}

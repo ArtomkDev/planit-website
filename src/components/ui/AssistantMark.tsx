@@ -19,7 +19,7 @@ export function AssistantMark({ state, className }: { state: "idle" | "listening
   const id = useId();
   const ring = { fill: "none", stroke: "#d9d2ff", strokeOpacity: 0.7, strokeWidth: 2.6 };
   return (
-    <svg viewBox="0 0 48 48" aria-hidden="true" data-state={state} className={`${styles.mark} ${className ?? ""}`}>
+    <svg viewBox="0 0 48 48" aria-hidden="true" data-loop="" data-state={state} className={`${styles.mark} ${className ?? ""}`}>
       <defs>
         <Light id={id + "warm"} colors={["#FFDA84", "#f45b8a", "#C22AF2"]} />
         <Light id={id + "cool"} colors={["#CCFFF6", "#3ef7d2", "#185CFF"]} />

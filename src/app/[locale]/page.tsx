@@ -1,5 +1,6 @@
 import { ClientMessages } from "@/components/i18n/ClientMessages";
 import { Hero } from "@/components/ui/Hero";
+import { WhyPlanIt } from "@/components/ui/WhyPlanIt";
 import { AppShowcase } from "@/components/ui/AppShowcase";
 import { Platforms } from "@/components/ui/Platforms";
 import { CallToAction } from "@/components/ui/CallToAction";
@@ -62,6 +63,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <ClientMessages locale={locale} namespaces={["Hero", "Navigation", "DecorativeCards", "Features", "OrbitChat", "AppShowcase", "Platforms", "CTA"]}>
         <Hero />
         <div className="relative isolate flex w-full flex-col">
+          <WhyPlanIt />
           <FeatureShowcase replies={{ free: orbit("freeAI"), orbit: orbit("orbitAI") }} />
           <AppShowcase />
           <Platforms />

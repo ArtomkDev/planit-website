@@ -1,0 +1,12 @@
+/* Seasonal details. html.winter is set by src/lib/winter.ts from December through February. */
+
+/* The hat is part of the wordmark drawing, see WordmarkHat.tsx. */
+.wordmark-hat { display: none; }
+.winter .wordmark-hat { display: inline; }
+/* Room for the snowman on top of the footer card. */
+.winter [data-site-footer] { padding-top: 7.5rem; }
+/* The seasonal button is the fourth in the row on the narrowest phones. */
+@media (max-width: 350px) {
+  .winter [data-site-header] > div { gap: 4px; padding-inline: 12px; }
+  .winter [data-site-header] > div > div { gap: 4px; }
+}

@@ -1,12 +1,13 @@
 .banner {
+  --sky: url("/images/orbit/sky.svg");
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
   margin: 32px auto;
   padding: clamp(18px, 4vw, 64px);
-  background: linear-gradient(120deg, #20184d 5%, #32256aae 62%, #31255f1a),
-    url("/images/orbit/sky.svg") center / cover, #292250;
+  background: linear-gradient(120deg, var(--dusk, #20184d) 5%, #32256aae 62%, #31255f1a),
+    var(--sky) center / cover, #292250;
   border-radius: 32px;
   color: white;
 }
@@ -21,6 +22,7 @@
 .link:hover { text-decoration: underline; text-underline-offset: 4px; }
 .link:focus-visible { outline-color: white; }
 .screen {
+  container-type: inline-size;
   width: 100%;
   max-width: 430px;
   min-width: 0;
@@ -143,14 +145,14 @@
 .reply strong { display: block; }
 .note { display: block; font-size: 14px; color: #c7d2fe; transition: opacity 0.3s 0.3s; }
 .screen:not([data-phase="done"]) .note { visibility: hidden; opacity: 0; transition: none; }
-.chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-block: 12px 10px; }
+.chips { display: grid; grid-template-columns: repeat(3, minmax(min-content, 1fr)); gap: 6px; margin-block: 12px 10px; }
 .chips button {
   display: grid;
   place-items: center;
   align-content: center;
   gap: 3px;
   min-height: 60px;
-  padding: 6px 2px;
+  padding: 6px;
   border: 1px solid #59527b;
   border-radius: 14px;
   background: #262248;
@@ -190,6 +192,10 @@
 }
 .send[data-full="true"] { background: var(--brand-teal); color: #102825; }
 @media (prefers-reduced-motion: no-preference) {
+  .banner[data-sky-active] {
+    --dusk: #20184d73;
+    --sky: url("/images/orbit/sky.svg?motion=2#play");
+  }
   [data-phase="thinking"] .sent [data-on="true"] { animation: send 0.4s cubic-bezier(.24, 1.25, .4, 1); }
   .reply strong { animation: answer 0.35s ease-out; }
 }
@@ -198,7 +204,7 @@
 @media (prefers-reduced-motion: reduce) {
   .screen * { transition: none !important; }
 }
-@media (max-width: 440px) {
+@container (max-width: 325px) {
   .chips button { font-size: 12px; }
 }
 @media (max-width: 375px) {

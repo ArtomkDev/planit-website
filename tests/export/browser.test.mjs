@@ -12,9 +12,10 @@ const skip = !process.env.PLANIT_CHROMIUM && !existsSync(executablePath)
   ? 'Install Chromium with npx playwright-core install chromium or set PLANIT_CHROMIUM.' : false;
 const site = 'http://127.0.0.1:4176';
 const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const qrReader = createRequire(import.meta.url).resolve('jsqr');
 const storageKey = 'planit-cookie-consent';
 const view = { width: 360, height: 640 };
-const docs = { privacy: 'rights', terms: 'ads', cookies: 'manage', licenses: 'inventory', delete: 'on-website' };
+const docs = { privacy: 'rights', terms: 'ads', cookies: 'manage', licenses: 'inventory', provider: 'registration', delete: 'on-website' };
 
 async function open(page, path) {
   const response = await page.goto(site + path);
@@ -22,11 +23,32 @@ async function open(page, path) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+// Decode the painted pixels, including any overlays.
+async function decodeQr(page, png) {
+  await page.addScriptTag({ path: qrReader });
+  return page.evaluate(async src => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    const { width, height } = image;
+    const ctx = new OffscreenCanvas(width, height).getContext('2d');
+    ctx.drawImage(image, 0, 0);
+    return window.jsQR(ctx.getImageData(0, 0, width, height).data, width, height)?.data;
+  }, 'data:image/png;base64,' + png);
+}
+
 async function checkTarget(page, id) {
   await page.waitForFunction(id => {
     const top = document.getElementById(id)?.getBoundingClientRect().top;
     return top >= 64 && top < 180;
   }, id);
+}
+
+// On a phone the long forms of the demos are folded.
+async function openEditors(page) {
+  const folded = page.locator('[data-open-editor][aria-expanded=false]:visible');
+  await folded.first().waitFor();
+  while (await folded.count()) await folded.first().click();
 }
 
 async function checkAccessibility(page) {
@@ -66,6 +88,64 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
 
   for (const locale of ['uk', 'en']) {
     const messages = JSON.parse(await readFile('src/i18n/locales/' + locale + '.json', 'utf8'));
+    await scenario('Orbit shows the regional total with tax independently of the page language', locale, async (p, base) => {
+      const amount = locale === 'en' ? '89.99 ₴' : '$1.99';
+      await p.route('https://api.paddle.com/pricing-preview', route => {
+        const request = route.request();
+        const body = request.postDataJSON();
+        assert.deepEqual(Object.keys(body), ['items']);
+        assert.equal(body.items.length, 1);
+        const [{ price_id: id, quantity }] = body.items;
+        assert.match(id, /^pri_[a-z0-9]+$/);
+        assert.equal(quantity, 1);
+        assert.ok(request.headers()['paddle-clienttoken'].startsWith('live_'));
+        return route.fulfill({ json: { data: { details: { line_items: [
+          { price: { id }, formatted_totals: { subtotal: '74.99 ₴', total: amount } },
+        ] } } } });
+      });
+      const price = p.locator('[data-orbit-price]');
+      await open(p, base + '/orbit');
+      await price.first().filter({ hasText: amount }).waitFor();
+      assert.ok((await price.first().innerText()).includes(messages.Orbit.period));
+      await price.last().scrollIntoViewIfNeeded();
+      await price.last().filter({ hasText: amount }).waitFor();
+      assert.equal(await price.last().innerText(), amount);
+      await open(p, base + '/getting-started');
+      await price.scrollIntoViewIfNeeded();
+      await price.filter({ hasText: amount }).waitFor();
+      await open(p, base);
+      await p.locator('[data-faq="price"] summary').click();
+      await p.locator('[data-faq="price"][open] a').scrollIntoViewIfNeeded();
+      await price.filter({ hasText: amount }).waitFor();
+    });
+
+    await scenario('eight different QR patterns lead to the same download', locale, async (p, base) => {
+      await open(p, base + '/download');
+      const code = p.getByRole('img', { name: messages.Download.codeAlt });
+      const copy = p.getByRole('button', { name: messages.Download.copy, exact: true });
+      assert.equal(await code.isVisible(), false);
+      assert.equal(await copy.isVisible(), false);
+      await p.setViewportSize({ width: 1024, height: 768 });
+
+      const images = new Set();
+      for (let visit = 0; visit < 8; visit++) {
+        if (visit) await p.reload();
+        await p.locator('[data-mask]').waitFor();
+        await copy.waitFor();
+        if (locale === 'uk') {
+          assert.equal(await code.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+        } else {
+          await p.waitForFunction(el => el.getAnimations({ subtree: true }).every(a => a.playState === 'finished'), await code.elementHandle());
+        }
+        const png = (await code.screenshot()).toString('base64');
+        images.add(png);
+        const url = await decodeQr(p, png);
+        assert.equal(url, 'https://planitflow.com/download');
+        await p.getByText(url, { exact: true }).waitFor();
+      }
+      assert.equal(images.size, 8);
+    }, locale === 'en' ? { reducedMotion: 'no-preference', colorScheme: 'dark' } : {});
+
     await scenario('legacy links keep the selected language, query and fragment', locale, async (p, base) => {
       const other = locale === 'uk' ? 'en' : 'uk';
       await open(p, '/' + other + '?src=help#assistant');
@@ -89,21 +169,39 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       await panel.waitFor();
       await checkTarget(p, 'features');
       await p.evaluate(() => scrollTo(0, 0));
-      const links = p.locator('[data-hero-actions] a');
+      const links = p.locator('[data-hero-actions] a:visible');
       const orbit = p.locator('#top a[href="' + base + '/orbit"]');
       const assistant = p.locator('#top a[href="#assistant"]');
-      assert.equal(await links.count(), 2);
+      const targets = () => links.evaluateAll(list => list.map(link => new URL(link.href).host + new URL(link.href).pathname));
+      assert.deepEqual(await targets(), ['app.planitflow.com/', 'apps.apple.com/app/id6844766017', 'play.google.com/store/apps/details']);
       assert.ok((await orbit.innerText()).includes(messages.Hero.trial));
-      assert.ok((await assistant.innerText()).includes(messages.Hero.examples.assistant));
       for (const viewport of [{ width: 320, height: 640 }, view, { width: 1366, height: 650 }]) {
         await p.setViewportSize(viewport);
-        // Measure all three targets in the same layout frame after rotation.
-        const [action, chat, row] = await p.evaluate(() =>
-          ['[data-hero-actions] a', '#top a[href="#assistant"]', '#top a[href$="/orbit"]']
+        // Apple: one App Store badge per layout, first, at least 40 px high. Google: its badge is no smaller.
+        const [apple, google, ...others] = await p.locator('[data-store-badge]:visible').evaluateAll(list => list.map(link => {
+          const { x, right, height } = link.firstElementChild.getBoundingClientRect();
+          return { platform: link.dataset.storeBadge, x, right, height };
+        }));
+        assert.deepEqual([apple.platform, google.platform, others.length], ['ios', 'android', 0]);
+        assert.ok(apple.height >= 40 && google.height >= apple.height - 0.1, JSON.stringify({ viewport, apple, google }));
+        assert.ok(google.x - apple.right >= apple.height / 4 && google.right <= viewport.width, JSON.stringify({ viewport, apple, google }));
+        // A phone shows the actions and the app. The second sentence and Orbit join them on a wide screen.
+        const [action, sheet, row] = await p.evaluate(() =>
+          ['[data-hero-actions]', '#hero-example', '#top a[href$="/orbit"]']
             .map(selector => document.querySelector(selector).getBoundingClientRect().toJSON()));
-        assert.ok(chat.height >= 44 && chat.y + chat.height <= action.y + 1, JSON.stringify({ viewport, chat, row }));
-        assert.ok(Math.abs(row.x - action.x) < 1 && row.y > action.y + action.height);
-        assert.ok(row.x + row.width <= viewport.width && row.y + row.height <= viewport.height);
+        const wide = viewport.width >= 768;
+        assert.equal(await assistant.isVisible(), wide);
+        assert.ok(row.x + row.width <= viewport.width);
+        if (wide) {
+          assert.ok((await assistant.boundingBox()).height >= 44);
+          assert.ok((await assistant.innerText()).includes(messages.Hero.examples.assistant));
+          assert.ok(Math.abs(row.x - action.x) < 1 && row.y > action.y + action.height && row.y + row.height <= viewport.height);
+          assert.ok(sheet.x > action.x + action.width && sheet.y + sheet.height <= viewport.height);
+          assert.deepEqual(await targets(), ['app.planitflow.com/', '127.0.0.1:4176' + base + '/download']);
+        } else {
+          assert.ok(sheet.y >= action.y + action.height && sheet.y < viewport.height - 80, JSON.stringify({ viewport, action, sheet }));
+          assert.ok(row.y >= sheet.y + sheet.height);
+        }
         assert.ok(await orbit.evaluate(el => [...el.children].every(child => {
           const box = child.getBoundingClientRect();
           return box.height <= 32 && Math.abs(box.top + box.height / 2 - (el.getBoundingClientRect().top + el.clientHeight / 2)) < 1;
@@ -121,8 +219,21 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       }
       await p.setViewportSize(view);
       await links.first().focus();
-      await p.keyboard.press('Tab');
-      assert.ok(await links.last().evaluate(el => el === document.activeElement));
+      for (const link of (await links.all()).slice(1)) {
+        await p.keyboard.press('Tab');
+        assert.ok(await link.evaluate(el => el === document.activeElement));
+      }
+      // The main action and the language stay in the header further down the page.
+      for (const width of [320, 360, 430]) {
+        await p.setViewportSize({ width, height: 640 });
+        await p.locator('#why').scrollIntoViewIfNeeded();
+        await p.locator('header').getByRole('link', { name: messages.Navigation.try, exact: true }).waitFor();
+        assert.ok(await p.locator('header a[hreflang]').isVisible());
+        assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), width);
+      }
+      await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      await p.locator('header').getByRole('button', { name: messages.Navigation.theme }).waitFor();
+      await p.setViewportSize(view);
       const details = p.locator('[aria-controls="cookie-categories"]');
       await details.click();
       await p.keyboard.press('Escape');
@@ -210,17 +321,36 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       const preview = p.locator('#hero-example');
       assert.equal(await p.locator('#features article:visible').count(), 4);
       await p.locator('#cookie-consent-title').waitFor();
-      await preview.getByText(copy.draft).waitFor();
-      assert.equal(await preview.getByRole('link', { name: copy.how }).getAttribute('href'), base + '/getting-started#scan');
-      const photo = preview.getByRole('button', { name: copy.rescan });
-      const originalHeight = (await preview.boundingBox()).height;
-      await photo.press('Enter');
-      await preview.getByText(copy.secondSource).waitFor();
-      assert.equal((await preview.boundingBox()).height, originalHeight);
-      await preview.getByText(messages.DecorativeCards.subjects[4], { exact: true }).last().waitFor();
-      await preview.getByRole('button', { name: copy.showPhoto }).press('Space');
       await preview.getByText(copy.source).waitFor();
-      await p.locator('#top a[href="#assistant"]').press('Enter');
+      // The phone works like the app: days, a class, its task, the task list and the look.
+      const phone = messages.Hero.phone;
+      const press = name => preview.getByRole('button', { name, exact: true });
+      const day = id => preview.getByRole('button', { name: new RegExp('^' + messages.Hero.preview.days[id]) });
+      const subjects = messages.DecorativeCards.subjects;
+      const originalHeight = (await preview.boundingBox()).height;
+      await day('tue').press('Enter');
+      await press(subjects[1]).waitFor();
+      await day('sat').click();
+      await preview.getByText(phone.free).waitFor();
+      await day('mon').click();
+      await press(subjects[0]).press('Enter');
+      const done = preview.getByRole('checkbox').first();
+      await done.press('Space');
+      assert.equal(await done.getAttribute('aria-checked'), 'true');
+      await checkAccessibility(p);
+      await p.keyboard.press('Escape');
+      assert.equal(await preview.getByRole('checkbox').count(), 0);
+      assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), subjects[0]);
+      await press(phone.tasks).click();
+      assert.equal(await preview.getByRole('checkbox').count(), 3);
+      assert.equal(await preview.getByRole('checkbox').first().getAttribute('aria-checked'), 'true');
+      await press(phone.settings).click();
+      await press(phone.dark).click();
+      assert.equal(await press(phone.dark).getAttribute('aria-pressed'), 'true');
+      await checkAccessibility(p);
+      await press(phone.schedule).click();
+      assert.equal((await preview.boundingBox()).height, originalHeight);
+      await p.goto(site + base + '#assistant');
       await checkTarget(p, 'feature-tasks');
       const assistant = p.locator('#feature-tasks');
       await assistant.getByText(copy.homework.first, { exact: true }).waitFor();
@@ -232,7 +362,7 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       assert.equal(await task.getAttribute('aria-checked'), 'false');
       await assistant.getByText(copy.lab.second, { exact: true }).waitFor();
       assert.equal(await assistant.locator('a').getAttribute('href'), 'https://app.planitflow.com/assistant');
-      await p.locator('#top a[href="#week"]').press('Enter');
+      await p.goto(site + base + '#week');
       await checkTarget(p, 'feature-schedule');
       assert.equal(new URL(p.url()).hash, '#week');
       const days = p.locator('[data-demo="week"] button[aria-pressed]');
@@ -247,14 +377,27 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       await days.last().click();
       assert.equal(await days.last().getAttribute('aria-pressed'), 'true');
       await days.nth(await days.first().getAttribute("aria-current") ? 1 : 0).click();
+      // Tapping the result opens its settings, and the photo and the last card lead to the app.
+      await p.locator('#feature-lesson [role=group]').first().click({ position: { x: 20, y: 40 } });
+      assert.equal(await p.locator('#feature-lesson [data-open-editor]').getAttribute('aria-expanded'), 'true');
+      for (const target of [preview.getByText(copy.source), p.locator('#get-started-title')]) {
+        await target.scrollIntoViewIfNeeded();
+        assert.equal(await target.evaluate(element => {
+          const box = element.getBoundingClientRect();
+          return document.elementFromPoint(box.left + 30, box.top + box.height / 2)?.closest('a')?.href;
+        }), 'https://app.planitflow.com/');
+      }
+      await openEditors(p);
       await p.locator('#feature-schedule input[type=number]').first().fill('60');
       await p.locator('[data-demo="week"]').getByText('10:10 - 11:10', { exact: true }).waitFor();
       await p.locator('#feature-schedule').getByRole('button', { name: messages.Features.ui.cancel }).click();
       await p.locator('[data-demo="week"]').getByText('10:40 - 12:10', { exact: true }).waitFor();
-      await preview.getByText(copy.draft).waitFor();
       const plan = p.locator('#orbit-plan');
       await p.locator('#features a[href="#orbit-plan"]').press('Enter');
       await checkTarget(p, 'orbit-plan');
+      const checkSky = moving => p.waitForFunction(expected =>
+        getComputedStyle(document.getElementById('orbit-plan')).backgroundImage.includes('#play') === expected, moving);
+      await checkSky(false);
       const chat = messages.OrbitChat;
       const phase = value => plan.locator('[data-phase="' + value + '"]').waitFor();
       await phase('done');
@@ -268,12 +411,18 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       }
       await checkAccessibility(p);
       await p.emulateMedia({ reducedMotion: 'no-preference' });
+      await checkSky(true);
       await plan.getByRole('button', { name: chat.move.chip, exact: true }).click();
       await phase('typing');
       await phase('thinking');
       await phase('done');
       assert.equal((await plan.boundingBox()).height, chatHeight);
+      await p.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await checkSky(false);
+      await plan.scrollIntoViewIfNeeded();
+      await checkSky(true);
       await p.emulateMedia({ reducedMotion: 'reduce' });
+      await checkSky(false);
       await p.locator('#top a[href="' + base + '/orbit"]').click();
       await p.waitForURL(site + base + '/orbit');
       await plan.getByRole('button').press('Space');
@@ -336,6 +485,13 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       const plane = frame.locator('[data-spectrum]');
       const hex = frame.locator('input[type=text]');
       const press = name => frame.getByRole('button', { name, exact: true }).click();
+      assert.equal(await p.locator('[data-demo-body]:visible').count(), 1);
+      await press(copy.nextPicture);
+      await press(copy.previousPicture);
+      const type = p.locator('#feature-lesson').getByRole('button', { name: copy.practice, exact: true });
+      await type.click();
+      assert.equal(await type.getAttribute('aria-pressed'), 'true');
+      await openEditors(p);
       for (const viewport of [view, { width: 1366, height: 650 }]) {
         await p.setViewportSize(viewport);
         assert.equal(await p.locator('[data-demo-body]:visible').count(), 4);
@@ -396,6 +552,7 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       const demo = id => p.locator('#features a[href="#feature-' + id + '"]');
       assert.equal(await p.locator('#features article:visible').count(), 4);
       await p.locator('#cookie-consent-title').waitFor();
+      await openEditors(p);
       await p.locator('#feature-appearance').getByRole('button', { name: copy.gradient, exact: true }).click();
       const presets = p.locator('[data-presets] button');
       await presets.nth(2).click();
@@ -484,7 +641,7 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
         }
         if (kind === 'cookies') await checkAccessibility(p);
       }
-      assert.deepEqual(requests, Array(5).fill(site + '/content/legal/manifest.json'));
+      assert.deepEqual(requests, Array(Object.keys(docs).length).fill(site + '/content/legal/manifest.json'));
       await open(p, base + '/wiki/cookies');
       await p.locator('article a[href$="/privacy#rights"]').first().click();
       await checkTarget(p, 'rights');
@@ -625,6 +782,54 @@ await scenario('account deletion stays on the website and requires explicit conf
       assert.equal(await p.evaluate(() => sessionStorage.getItem('planit-delete-receipt')), null);
     });
 
+    await scenario('an email link and a sign-in return show progress until they finish', locale, async (p, base) => {
+      const answer = Promise.withResolvers();
+      let reply = { status: 400, json: { error: { code: 400, message: 'EXPIRED_OOB_CODE' } } };
+      await p.route('https://identitytoolkit.googleapis.com/v1/accounts:resetPassword**', async route => {
+        await answer.promise;
+        await route.fulfill(reply);
+      });
+      await open(p, base + '/auth/action?mode=resetPassword&oobCode=demo&apiKey=demo');
+      await p.getByRole('heading', { name: messages.AuthAction.loading.resetPassword, exact: true }).waitFor();
+      assert.equal(await p.locator('[aria-busy=true]:visible').count(), 1);
+      // The same Blym takes the answer in: the card is updated, not replaced by another one.
+      const blym = await p.locator('main [data-state=loading]:visible').elementHandle();
+      const place = await blym.boundingBox();
+      answer.resolve();
+      await p.getByRole('heading', { name: messages.AuthAction.error.title, exact: true }).waitFor();
+      assert.equal(await p.locator('[aria-busy=true]').count(), 0);
+      assert.equal(await blym.getAttribute('data-state'), 'failed');
+      assert.deepEqual(await blym.boundingBox(), place);
+
+      reply = { json: { email: 'student@example.com', requestType: 'PASSWORD_RESET' } };
+      await open(p, base + '/auth/action?mode=resetPassword&oobCode=valid&apiKey=demo');
+      await p.getByRole('heading', { name: messages.AuthAction.reset.resetTitle, exact: true }).waitFor();
+      await p.setViewportSize({ width: 320, height: 640 });
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await p.setViewportSize(view);
+
+      const copy = messages.AccountDeletion;
+      const panel = p.locator('#delete-account');
+      const sdk = Promise.withResolvers();
+      const loaded = new Set();
+      const collect = request => loaded.add(request.url());
+      p.on('request', collect);
+      await open(p, base + '/wiki/delete');
+      await panel.locator('#delete-email:enabled').waitFor();
+      p.off('request', collect);
+      await p.route(/\/_next\/static\/.*\.js/, async route => {
+        if (!loaded.has(route.request().url())) await sdk.promise;
+        await route.continue();
+      });
+      await p.evaluate(() => sessionStorage.setItem('planit-delete-redirect', String(Date.now())));
+      await p.reload();
+      await panel.getByRole('status').getByText(copy.working, { exact: true }).waitFor();
+      assert.equal(await panel.locator('input:visible').count(), 0);
+      sdk.resolve();
+      await panel.getByText(copy.errors.cancelled, { exact: true }).waitFor();
+      await panel.locator('#delete-email:enabled').waitFor();
+    });
+
     await scenario('documents and recovery paths without JavaScript', locale, async (p, base) => {
       await open(p, base);
       assert.equal(await p.locator('[aria-controls="hero-example"]:visible').count(), 0);
@@ -633,10 +838,9 @@ await scenario('account deletion stays on the website and requires explicit conf
       await p.getByText(messages.OrbitChat.style.answer, { exact: true }).waitFor();
       assert.equal(await p.locator('#orbit-plan button:visible').count(), 0);
       await p.locator('#faq input[data-more-faq]').check();
-      assert.equal(await p.locator('#faq details:visible').count(), 14);
-      await p.locator('#hero-example a[href$="/getting-started#scan"]').click();
-      await checkTarget(p, 'scan');
-      for (const id of ['assistant', 'code', 'create']) {
+      assert.equal(await p.locator('#faq details:visible').count(), 16);
+      await p.locator('#why a[href$="/getting-started"]').click();
+      for (const id of ['scan', 'assistant', 'code', 'create']) {
         await p.locator('main nav a[href="#' + id + '"]').click();
         await checkTarget(p, id);
       }
@@ -739,6 +943,7 @@ await scenario('account deletion stays on the website and requires explicit conf
     await open(p, '/en#feature-schedule');
     await p.locator('#cookie-consent-title').waitFor();
     await checkTarget(p, 'feature-schedule');
+    await openEditors(p);
     const schedule = p.locator('#feature-schedule');
     const start = schedule.locator('input[type=time]');
     const duration = schedule.locator('input[type=number]').first();

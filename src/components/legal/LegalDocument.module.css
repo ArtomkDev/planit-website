@@ -81,6 +81,10 @@
   rotate: 7deg;
   color: var(--brand-strong);
 }
+/* On a phone the icon goes above the title, which otherwise breaks in the middle of a long word. */
+@media (max-width: 479px) {
+  .coverIcon { float: none; display: block; width: 2.75rem; margin: 0 0 .75rem; }
+}
 
 .support {
   display: grid;

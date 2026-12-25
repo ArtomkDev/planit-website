@@ -1,34 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" preserveAspectRatio="none">
-<defs>
-<linearGradient id="orbitSky-_R_0_" x1="30%" y1="30%" x2="96%" y2="62%">
-<stop offset="0" stop-color="#292061">
-</stop>
-<stop offset="0.38" stop-color="#483294">
-</stop>
-<stop offset="0.75" stop-color="#8153DD">
-</stop>
-<stop offset="1" stop-color="#C586F4">
-</stop>
-</linearGradient>
-</defs>
-<path fill="#292250" d="M0 303C164 330 314 279 495 300S811 330 1000 282V0H0Z">
-</path>
-<path fill="#46347F" d="M0 288C215 332 353 249 565 292S874 267 1000 258V0H0Z">
-</path>
-<path fill="url(#orbitSky-_R_0_)" d="M0 267C188 325 360 249 495 263S744 320 871 261Q943 229 1000 224V0H0Z">
-</path>
-<path d="M498 263Q665 129 737 0H794Q693 138 498 263Z" fill="#BBA2FF" opacity="0.14">
-</path>
-<path d="M536 258Q734 122 820 0" stroke="#D6C6FF" stroke-width="1.5" opacity="0.22" fill="none">
-</path>
-<path d="M402 39L490 2M457 30L483 19M946 167L1000 144M968 170L996 158" stroke="#DBC6FF" stroke-width="2" stroke-linecap="round" opacity="0.36">
-</path>
-<path fill="#FFF9E9" transform="translate(402 39) scale(0.5)" d="M0-12Q1-2 8 0Q1 2 0 12Q-1 2-8 0Q-1-2 0-12Z">
-</path>
-<path fill="#6AE2C1" transform="translate(506 114) scale(0.4166666666666667)" d="M0-12Q1-2 8 0Q1 2 0 12Q-1 2-8 0Q-1-2 0-12Z">
-</path>
-<path fill="#FFF9E9" transform="translate(946 167) scale(0.5)" d="M0-12Q1-2 8 0Q1 2 0 12Q-1 2-8 0Q-1-2 0-12Z">
-</path>
-<path d="M357 27h1M526 47h1M495 183h1M575 244h1M894 230h1M976 106h1" stroke="#EEE1FF" stroke-width="2.5" stroke-linecap="round" opacity="0.7">
-</path>
+<svg xmlns="http://www.w3.org/2000/svg" id="play" viewBox="0 0 1000 320" preserveAspectRatio="none">
+  <style>
+    /* Only the chat banner requests #play. The Orbit page uses the still sky. */
+    @media (prefers-reduced-motion: no-preference) {
+      svg:target .horizon { animation: drift 10s ease-in-out infinite; }
+      svg:target .light { animation: glow 10s ease-in-out infinite; }
+      svg:target .stars { animation: twinkle 5s ease-in-out infinite; }
+      svg:target .spark { animation: twinkle 5s ease-in-out -2.5s infinite; }
+      svg:target .distant { animation: shimmer 10s ease-in-out -2s infinite; }
+      svg:target .meteor { animation: fall 10s linear infinite; }
+      svg:target .side .meteor { animation-delay: -5s; }
+    }
+    /* Keep both trails clear of the heading when the sky stretches vertically. */
+    @media (prefers-reduced-motion: no-preference) and (max-aspect-ratio: 1/1) {
+      svg:target .top { transform: translate(810px, 12px) scale(2.4, .28); }
+      svg:target .side { transform: translate(982px, 60px) scale(.45, .35); }
+      svg:target .side use { transform: scale(2.5, .5); }
+      svg:target .stars, svg:target .spark { display: none; }
+      svg:target .distant { transform: translate(510px, 0) scale(.84, .34); }
+      svg:target .distant use { transform: translate(206px, 44px) scale(1.1, .32); }
+    }
+    @keyframes drift { 50% { transform: scaleY(.96); } }
+    @keyframes glow { 50% { transform: translate(-95px, 26px); opacity: .36; } }
+    @keyframes twinkle { 50% { opacity: .2; } }
+    @keyframes shimmer { 0%, 100% { opacity: .24; } 50% { opacity: .92; } }
+    @keyframes fall {
+      0% { transform: translate(96px, -40px); opacity: 0; }
+      4%, 10% { opacity: 1; }
+      18%, 100% { transform: translate(-88px, 37px); opacity: 0; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="sky" x1="30%" y1="30%" x2="96%" y2="62%">
+      <stop stop-color="#292061"/>
+      <stop offset=".38" stop-color="#483294"/>
+      <stop offset=".75" stop-color="#8153DD"/>
+      <stop offset="1" stop-color="#C586F4"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="#C586F4"/>
+      <stop offset="1" stop-color="#C586F4" stop-opacity="0"/>
+    </radialGradient>
+    <path id="star" d="M0-12Q1-2 8 0Q1 2 0 12Q-1 2-8 0Q-1-2 0-12Z"/>
+  </defs>
+  <path fill="#292250" d="M0 303C164 330 314 279 495 300S811 330 1000 282V0H0Z"/>
+  <path fill="#46347F" d="M0 288C215 332 353 249 565 292S874 267 1000 258V0H0Z"/>
+  <path class="horizon" fill="url(#sky)" d="M0 267C188 325 360 249 495 263S744 320 871 261Q943 229 1000 224V0H0Z"/>
+  <ellipse class="light" cx="610" cy="50" rx="370" ry="170" fill="url(#halo)" opacity="0"/>
+  <path d="M498 263Q665 129 737 0H794Q693 138 498 263Z" fill="#BBA2FF" opacity=".14"/>
+  <path d="M536 258Q734 122 820 0" stroke="#D6C6FF" stroke-width="1.5" opacity=".22" fill="none"/>
+  <g fill="#FFF9E9" stroke-linecap="round">
+    <g class="top" transform="translate(402 39)">
+      <g class="meteor">
+        <path d="M0 0L88-37M55-9L81-20" stroke="#DBC6FF" stroke-width="2" opacity=".36"/>
+        <use href="#star" transform="scale(.5)"/>
+      </g>
+    </g>
+    <g class="side" transform="translate(946 167)">
+      <g class="meteor">
+        <path d="M0 0L54-23M22 3L50-9" stroke="#DBC6FF" stroke-width="2" opacity=".36"/>
+        <use href="#star" transform="scale(.5)"/>
+      </g>
+    </g>
+    <use class="spark" href="#star" fill="#6AE2C1" transform="translate(506 114) scale(.41667)"/>
+    <path class="stars" d="M357 27h1M526 47h1M495 183h1M575 244h1M894 230h1M976 106h1" stroke="#EEE1FF" stroke-width="2.5" opacity=".7"/>
+    <g class="distant" opacity="0">
+      <use href="#star" transform="translate(206 44) scale(.32)"/>
+      <path d="M42 38h.5M122 16h.5M181 53h.5M277 27h.5M341 62h.5M504 19h.5" stroke="#EEE1FF" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </g>
+  </g>
 </svg>

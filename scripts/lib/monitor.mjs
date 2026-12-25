@@ -1,8 +1,9 @@
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 
-const config = JSON.parse(await readFile(new URL('../../site.config.json', import.meta.url), 'utf8'));
-const project = config.hosting.project;
+const { hosting } = JSON.parse(await readFile(new URL('../../site.config.json', import.meta.url), 'utf8'));
+const config = JSON.parse(await readFile(new URL('../../src/lib/origins.json', import.meta.url), 'utf8'));
+const project = hosting.project;
 const historyDir = new URL('../../.firebase/', import.meta.url);
 const historyFile = new URL('service-checks.json', historyDir);
 const marker = `projects/${project}/databases/(default)/documents/public_shared_schedules/PLANITMONITORREADONLYCHECK000001`;

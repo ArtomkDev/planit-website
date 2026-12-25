@@ -142,7 +142,7 @@ test('card text remains readable across bright, dark, and mixed gradients', () =
 test('legal manifest matches all served documents and placeholders', async () => {
   const manifest=JSON.parse(await readFile('public/content/legal/manifest.json','utf8'));
   for (const [locale,localized] of Object.entries(manifest.locales)) {
-    assert.equal(Object.keys(localized.documents).length,5,locale);
+    assert.deepEqual(Object.keys(localized.documents).sort(), ['cookies','delete','licenses','privacy','provider','terms'], locale);
     for (const [slug,entry] of Object.entries(localized.documents)) {
       for (const [pathKey,hashKey] of [['path','sha256'],['loadingPath','loadingSha256']]) {
         const content=await readFile('public'+entry[pathKey]);

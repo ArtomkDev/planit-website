@@ -1,0 +1,210 @@
+/* Blym's outline, the ball he curls into and his drooping rays after a failure, sampled from the drawing the app's
+   loaders use. Polygons of one part have the same number of points, so one flows into the other. */
+.stars,
+.blym {
+  --body-star: polygon(
+    43% 29%, 45.3% 24.6%, 47.7% 22%, 50% 21.1%, 52.3% 22%, 54.7% 24.6%, 57% 29%, 59.4% 35.2%, 65.6% 36.2%,
+    71.9% 37.2%, 78.1% 38.3%, 80.5% 39.2%, 82.2% 40.2%, 83.3% 41.5%, 83.6% 43%, 83.3% 44.6%, 82.2% 46.5%,
+    80.5% 48.5%, 78.1% 50.8%, 74.5% 53.9%, 70.8% 57%, 67.2% 60.2%, 68.2% 64.8%, 69.3% 69.5%, 70.3% 74.2%,
+    70.1% 76.3%, 69.6% 77.9%, 68.8% 79.1%, 67.6% 79.7%, 66% 79.8%, 64.2% 79.5%, 61.9% 78.7%, 59.4% 77.3%,
+    56.3% 75.3%, 53.1% 73.2%, 50% 71.1%, 45.3% 73.2%, 40.6% 75.3%, 35.9% 77.3%, 33.4% 78.2%, 31.4% 78.4%, 29.9% 78%,
+    28.9% 77%, 28.4% 75.3%, 28.3% 72.9%, 28.8% 70%, 29.7% 66.4%, 30.7% 63.8%, 31.8% 61.2%, 32.8% 58.6%, 28.6% 54.9%,
+    24.5% 51.3%, 20.3% 47.7%, 18.7% 45.1%, 17.8% 42.9%, 17.5% 41%, 18% 39.5%, 19.1% 38.3%, 20.9% 37.4%, 23.4% 36.9%,
+    26.6% 36.7%, 31.3% 36.2%, 35.9% 35.7%, 40.6% 35.2%
+  );
+  --body-ball: polygon(
+    41% 29.1%, 44% 28%, 47% 27.3%, 50% 27.1%, 53% 27.3%, 56% 28%, 59% 29.1%, 62.1% 30.7%, 65.9% 33.6%, 69% 37.1%,
+    71.4% 41.3%, 71.9% 42.4%, 72.3% 43.6%, 72.6% 44.7%, 72.9% 45.9%, 73.2% 47.1%, 73.3% 48.3%, 73.4% 49.5%,
+    73.4% 50.8%, 73.1% 54.7%, 72.2% 58.4%, 70.6% 62%, 69.1% 64.4%, 67.4% 66.5%, 65.3% 68.5%, 64.5% 69.2%,
+    63.6% 69.9%, 62.7% 70.5%, 61.8% 71%, 60.8% 71.6%, 59.8% 72.1%, 58.8% 72.5%, 57.8% 72.9%, 55.3% 73.6%,
+    52.7% 74.1%, 50% 74.2%, 46.2% 73.9%, 42.5% 73%, 39% 71.5%, 37.9% 70.9%, 36.9% 70.2%, 35.9% 69.5%, 34.9% 68.7%,
+    33.9% 67.9%, 33.1% 67%, 32.2% 66.1%, 31.4% 65.1%, 30.4% 63.6%, 29.5% 62.1%, 28.7% 60.5%, 27.3% 56.5%,
+    26.6% 52.5%, 26.7% 48.3%, 26.9% 47%, 27.1% 45.8%, 27.4% 44.6%, 27.8% 43.3%, 28.2% 42.2%, 28.7% 41%, 29.3% 39.8%,
+    29.9% 38.7%, 32.1% 35.6%, 34.8% 32.9%, 37.9% 30.7%
+  );
+  --body-sad: polygon(
+    45.6% 30.9%, 48.6% 26.9%, 51.4% 24.5%, 53.9% 23.8%, 56.1% 24.9%, 58% 27.6%, 59.6% 32.1%, 60.9% 38.3%,
+    66.1% 40.4%, 71.4% 42.4%, 76.6% 44.5%, 79.3% 46.5%, 81.2% 48.4%, 82.2% 50.4%, 82.4% 52.3%, 81.8% 54.3%,
+    80.4% 56.3%, 78.1% 58.2%, 75% 60.2%, 72.4% 60.7%, 69.8% 61.2%, 67.2% 61.7%, 68.2% 65.9%, 69.3% 70.1%,
+    70.3% 74.2%, 70.1% 76.3%, 69.6% 77.9%, 68.8% 79.1%, 67.6% 79.7%, 66% 79.8%, 64.2% 79.5%, 61.9% 78.7%,
+    59.4% 77.3%, 56.3% 75.3%, 53.1% 73.2%, 50% 71.1%, 45.3% 73.2%, 40.6% 75.3%, 35.9% 77.3%, 33.4% 78.2%,
+    31.4% 78.4%, 29.9% 78%, 28.9% 77%, 28.4% 75.3%, 28.3% 72.9%, 28.8% 70%, 29.7% 66.4%, 30.7% 64.8%, 31.8% 63.3%,
+    32.8% 61.7%, 29.7% 60.7%, 26.6% 59.6%, 23.4% 58.6%, 21.1% 56.6%, 19.5% 54.7%, 18.8% 52.7%, 18.8% 50.8%,
+    19.5% 48.8%, 21.1% 46.9%, 23.4% 44.9%, 26.6% 43%, 31.8% 40.9%, 37% 38.8%, 42.2% 36.7%
+  );
+  --edge-star: polygon(
+    29.2% 44.5%, 39.6% 44.5%, 50% 44.5%, 60.4% 44.5%, 70.8% 44.5%, 81.3% 44.5%, 77.6% 50.3%, 74% 56%, 70.3% 61.7%,
+    72.2% 68.8%, 73% 74.6%, 72.9% 79%, 71.9% 82%, 69.8% 83.7%, 66.8% 84%, 62.8% 82.9%, 57.8% 80.5%, 55.2% 78.9%,
+    52.6% 77.3%, 50% 75.8%, 45.3% 77.9%, 40.6% 79.9%, 35.9% 82%, 33.1% 82.4%, 30.9% 82%, 29.2% 80.9%, 28.1% 78.9%,
+    27.6% 76.2%, 27.7% 72.7%, 28.4% 68.4%, 29.7% 63.3%, 26% 57%, 22.4% 50.8%, 18.8% 44.5%
+  );
+  --edge-ball: polygon(
+    31.2% 39.8%, 38.9% 33.5%, 50% 31.4%, 61.1% 33.5%, 68.8% 39.8%, 73% 50.2%, 73.5% 55.7%, 72.7% 60.9%, 70.6% 66%,
+    69.4% 68.1%, 67.9% 70%, 66.3% 71.8%, 64.6% 73.3%, 62.6% 74.7%, 60.6% 75.8%, 58.3% 76.8%, 56% 77.5%, 54% 77.9%,
+    52% 78.2%, 50% 78.3%, 46.7% 78.1%, 43.5% 77.4%, 40.4% 76.2%, 38.8% 75.4%, 37.3% 74.5%, 35.8% 73.6%, 34.5% 72.5%,
+    33.3% 71.3%, 32.1% 70%, 31% 68.6%, 30% 67.1%, 27.6% 61.8%, 26.6% 56.1%, 27% 50.2%
+  );
+
+  position: relative;
+  display: block;
+  flex-shrink: 0;
+  width: 1em;
+  height: 1em;
+  forced-color-adjust: none;
+  pointer-events: none;
+}
+
+/* A wait too short to notice ends before the loader appears. */
+@keyframes show { from { opacity: 0; } }
+
+.stars { animation: show 160ms ease-out 200ms backwards; }
+.stars span {
+  position: absolute;
+  inset: 21.3%;
+  background: currentColor;
+  clip-path: var(--body-ball);
+  opacity: .55;
+  scale: .7;
+  animation: star 1200ms cubic-bezier(.333, 0, .667, 1) infinite;
+}
+.stars span:nth-child(1) { translate: -.4583em; }
+.stars span:nth-child(2) { animation-delay: 170ms; }
+.stars span:nth-child(3) { translate: .4583em; animation-delay: 340ms; }
+@keyframes star {
+  0% { clip-path: var(--body-ball); opacity: .55; scale: .7; rotate: 0deg; }
+  20%, 30% { clip-path: var(--body-star); opacity: 1; scale: 1; }
+  56.7%, 100% { clip-path: var(--body-ball); opacity: .55; scale: .7; rotate: 72deg; }
+}
+
+/* Blym while something is going on. The base styles of every state are the pose he rests in, data-state adds the motion. */
+.blym { animation: show 160ms ease-out backwards; animation-delay: calc(200ms + var(--from, 0ms)); }
+.pose, .shade, .turn, .edge, .body, .face { position: absolute; inset: 0; }
+.shade, .edge { background: #ee9047; }
+.shade, .body { clip-path: var(--body-star); }
+.edge { clip-path: var(--edge-star); }
+.body { background: #ffce50; }
+.face { width: 100%; height: 100%; fill: none; stroke: #332236; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.squint, .blink, .joy, .sad { opacity: 0; }
+.cheeks { stroke: #f58159; }
+
+/* He squeezes his eyes, curls into a ball, spins and pops back open. The light stays put while he turns: his own outline,
+   shifted down on the screen, takes over from the drawn edge. */
+.blym[data-state="loading"] {
+  :is(.pose, .shade, .turn, .edge, .body, .open, .squint, .blink) {
+    animation-duration: 1700ms;
+    animation-delay: var(--from, 0ms);
+    animation-timing-function: cubic-bezier(.333, 0, .667, 1);
+    animation-iteration-count: infinite;
+  }
+  .pose { animation-name: breathe; }
+  .shade { animation-name: curl, turn, shade; }
+  .turn { animation-name: turn; }
+  .edge { animation-name: curl-edge; }
+  .body { animation-name: curl; }
+  .open { animation-name: open; animation-timing-function: steps(1); }
+  .squint { animation-name: squint; animation-timing-function: steps(1); }
+  .blink { animation-name: blink; animation-timing-function: steps(1); }
+}
+
+/* The wait is over and the next step is up to the visitor. */
+.blym[data-state="ready"] {
+  .open { animation: look 5s steps(1) 3s infinite; }
+  .blink { animation: lids 5s steps(1) 3s infinite; }
+}
+
+.blym[data-state="done"] {
+  .pose { animation: hop 760ms cubic-bezier(.333, 0, .667, 1) 320ms; }
+  .open { opacity: 0; }
+  .joy { opacity: 1; }
+}
+
+/* What he waited for failed: he shakes his head, flushes and droops. */
+.blym[data-state="failed"] {
+  :is(.pose, .shade, .turn, .body, .cheeks) {
+    animation-duration: 1300ms;
+    animation-delay: 320ms;
+    animation-timing-function: cubic-bezier(.333, 0, .667, 1);
+    animation-fill-mode: backwards;
+  }
+  .pose { animation-name: shake; }
+  .shade { background: #c9414b; clip-path: var(--body-sad); translate: 1.4% 4.7%; rotate: -5deg; animation-name: droop, tilt, flush-shade; }
+  .turn { rotate: -5deg; animation-name: tilt; }
+  .edge { opacity: 0; scale: .75; }
+  .body { background: #f4695f; clip-path: var(--body-sad); animation-name: droop, flush; }
+  .cheeks { stroke: #d94a50; translate: 0 1px; animation-name: flush-cheeks; }
+  .open { opacity: 0; animation: calm 1300ms steps(1) 320ms backwards; }
+  .squint { animation: wince 1300ms steps(1) 320ms; }
+  .sad { opacity: 1; animation: sorry 1300ms steps(1) 320ms backwards, look 5s steps(1) 3s infinite; }
+  .blink { animation: lids 5s steps(1) 3s infinite; }
+}
+
+@keyframes breathe {
+  0%, 75.9%, 100% { scale: 1; }
+  10.6% { scale: 1.05; }
+  23.5%, 41.2% { scale: .9; }
+  55.9% { scale: 1.15; }
+  65.9% { scale: .97; }
+}
+@keyframes turn {
+  0% { rotate: 0deg; }
+  11.2% { rotate: -14deg; }
+  59.4% { rotate: 372deg; }
+  70%, 100% { rotate: 360deg; }
+}
+@keyframes curl {
+  0%, 10.6%, 54.1%, 100% { clip-path: var(--body-star); }
+  23.5%, 41.2% { clip-path: var(--body-ball); }
+}
+@keyframes curl-edge {
+  0%, 10.6%, 54.1%, 100% { clip-path: var(--edge-star); }
+  23.5%, 41.2% { clip-path: var(--edge-ball); }
+  0%, 19.1%, 51.8%, 100% { scale: 1; }
+  22.9%, 47.9% { scale: .75; }
+}
+@keyframes shade {
+  0%, 3.3%, 15.9%, 17.2%, 53.8%, 55.1%, 66.5%, 100% { translate: 0 0; }
+  11.2% { translate: 1% 3.3%; }
+  19.9%, 50.9% { translate: 1.4% 4.7%; }
+  59.4% { translate: .8% 2.5%; }
+}
+@keyframes open { 0%, 52.9%, 90.6% { opacity: 1; } 10%, 84.7% { opacity: 0; } }
+@keyframes squint { 0%, 52.9% { opacity: 0; } 10% { opacity: 1; } }
+@keyframes blink { 0%, 90.6% { opacity: 0; } 84.7% { opacity: 1; } }
+@keyframes look { 0% { opacity: 1; } 96.6% { opacity: 0; } }
+@keyframes lids { 0% { opacity: 0; } 96.6% { opacity: 1; } }
+@keyframes hop {
+  0%, 100% { translate: 0; scale: 1; }
+  16% { translate: 0 2%; scale: 1.05 .92; }
+  46% { translate: 0 -10%; scale: 1.06 1.1; }
+  76% { translate: 0; scale: 1.05 .95; }
+}
+@keyframes shake {
+  0% { translate: 0; scale: 1; }
+  10%, 58% { scale: 1.06; }
+  12% { translate: 0; }
+  20% { translate: -7%; }
+  29% { translate: 7%; }
+  38% { translate: -5%; }
+  47% { translate: 4%; }
+  55% { translate: -2%; }
+  62%, 100% { translate: 0; }
+  78% { scale: 1.02 .93; }
+  90% { scale: .99 1.02; }
+  100% { scale: 1; }
+}
+@keyframes tilt {
+  0%, 12% { rotate: 0deg; }
+  20% { rotate: -7deg; }
+  29% { rotate: 7deg; }
+  38% { rotate: -5deg; }
+  47% { rotate: 4deg; }
+  58% { rotate: 0deg; }
+  80% { rotate: -7deg; }
+}
+@keyframes droop { 0%, 58% { clip-path: var(--body-star); } 82% { clip-path: var(--body-sad); } }
+@keyframes flush { 0%, 14% { background: #ffce50; } 46% { background: #f4695f; } }
+@keyframes flush-shade { 0%, 14% { background: #ee9047; } 46% { background: #c9414b; } }
+@keyframes flush-cheeks { 0%, 14% { stroke: #f58159; } 46% { stroke: #d94a50; } }
+@keyframes calm { 0% { opacity: 1; } 8% { opacity: 0; } }
+@keyframes wince { 0%, 72% { opacity: 0; } 8% { opacity: 1; } }
+@keyframes sorry { 0% { opacity: 0; } 72% { opacity: 1; } }

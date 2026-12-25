@@ -4,8 +4,10 @@ import Link from "next/link";
 import { ArrowUp } from "@phosphor-icons/react";
 import { useTranslations, useLocale } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
-import { AndroidRobotLogo, AppleBrandLogo } from "@/components/ui/BrandIcons";
+import { LinkLoader } from "@/components/ui/Loaders";
 import { Wordmark } from "@/components/ui/Wordmark";
+import { Snowfall } from "@/components/winter/Snowfall";
+import { Snowman } from "@/components/winter/Snowman";
 import { useState, useRef } from "react";
 
 import { APP_STORE_URL, PLAY_MARKET_URL, SUPPORT_URL } from "@/lib/site";
@@ -16,8 +18,8 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
   const platform = useTranslations("Platforms.items");
   const locale = useLocale();
   const stores = [
-    { label: platform("android.button"), href: PLAY_MARKET_URL, Icon: AndroidRobotLogo },
-    { label: platform("ios.button"), href: APP_STORE_URL, Icon: AppleBrandLogo },
+    { label: platform("ios.button"), href: APP_STORE_URL },
+    { label: platform("android.button"), href: PLAY_MARKET_URL },
   ];
   const groups = [
     {
@@ -30,13 +32,13 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
         { href: `/${locale}/orbit`, title: tNav("orbit") },
         { href: `/${locale}/characters`, title: tNav("characters") },
         { href: `/${locale}/updates`, title: tNav("updates") },
-        ...contentLinks,
       ],
     },
     {
       title: tNav("supportSection"),
       links: [
         { href: `/${locale}#faq`, title: tNav("faq") },
+        ...contentLinks,
         { href: `/${locale}/status`, title: tNav("status") },
         { href: SUPPORT_URL, title: tNav("support") },
         { href: "https://www.paddle.com/legal/refund-policy", title: tNav("refunds") },
@@ -44,7 +46,7 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
     },
     {
       title: tFooter("legal"),
-      links: ["privacy", "terms", "delete", "cookies", "licenses"].map(kind => ({
+      links: ["privacy", "terms", "delete", "cookies", "licenses", "provider"].map(kind => ({
         href: `/${locale}/wiki/${kind}`, title: tNav(kind),
       })),
       preferences: true,
@@ -88,13 +90,14 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
 
   return (
     <footer
+      data-site-footer
       onPointerMove={reduceMotion ? undefined : handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className="relative z-10 mt-auto w-full overflow-hidden border-t border-site-border bg-site-bg pb-8 pt-8 md:pt-14"
     >
       {/* Задній шар з великими буквами */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 flex select-none items-center justify-center">
-        <div className="flex w-full justify-center whitespace-nowrap text-[28vw] font-black leading-none tracking-tight">
+        <div className="flex w-full justify-center whitespace-nowrap text-[min(24vw,21rem)] font-black leading-none tracking-tight">
           {backgroundText.map((letter, index) => (
             <motion.span
               key={index}
@@ -120,8 +123,9 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
       {/* Передній шар з контентом (Матове скло) */}
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 md:gap-8">
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-5 rounded-3xl bg-site-surface/90 p-5 sm:p-8 shadow-[0_24px_70px_-48px_var(--site-surface-shadow)] ring-1 ring-site-border/70 backdrop-blur-md md:grid-cols-3 md:gap-8 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
+        <div data-snow="15" data-loop="" className="relative grid grid-cols-2 gap-x-4 gap-y-5 rounded-3xl bg-site-surface/90 p-5 sm:p-8 shadow-[0_24px_70px_-48px_var(--site-surface-shadow)] ring-1 ring-site-border/70 backdrop-blur-md md:grid-cols-3 md:gap-8 lg:grid-cols-[1.5fr_1fr_1fr_1.1fr]">
 
+          <Snowman />
           <div className="col-span-full flex flex-col gap-4 lg:col-span-1">
             <div className="flex items-center justify-between gap-3">
               <Link href={`/${locale}`} className="inline-flex min-h-11 items-center text-3xl font-black tracking-tight text-site-text hover:opacity-75">
@@ -135,10 +139,9 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
               {tFooter("description")}
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              {stores.map(({ href, label, Icon }) => (
+              {stores.map(({ href, label }) => (
                 <a key={href} href={href} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-site-border bg-site-surface-muted px-3 text-sm font-bold transition-colors hover:border-brand-strong hover:text-brand-strong">
-                  <Icon className="size-5" />
+                  className="inline-flex min-h-11 items-center rounded-full border border-site-border bg-site-surface-muted px-4 text-sm font-bold transition-colors hover:border-brand-strong hover:text-brand-strong">
                   {label}
                 </a>
               ))}
@@ -161,8 +164,9 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
               <h2 className="text-sm font-bold tracking-tight text-site-text md:text-base">{group.title}</h2>
               <nav aria-label={group.title} className="mt-2 flex flex-col text-sm font-medium text-site-muted [overflow-wrap:anywhere]">
                 {group.links.map(link => (
-                  <Link key={link.href} href={link.href} prefetch={false} className="flex min-h-11 min-w-11 w-fit items-center transition-colors hover:text-brand-strong">
+                  <Link key={link.href} href={link.href} prefetch={false} className="relative flex min-h-11 min-w-11 w-fit items-center py-2.5 transition-colors hover:text-brand-strong">
                     {link.title}
+                    <span className="absolute left-full ml-1"><LinkLoader size={16} /></span>
                   </Link>
                 ))}
                 {group.preferences && (
@@ -178,9 +182,10 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
 
         {/* Нижня панель */}
         <div className="text-sm font-medium text-site-soft">
-          <div className="max-w-4xl leading-6">
-            <p>© {currentYear} Artomk · PlanIt</p>
+          <div data-snow-shelter="" className="max-w-4xl leading-6">
+            <p suppressHydrationWarning>© {currentYear} Artomk · PlanIt</p>
             <p className="mt-2 text-sm leading-6 text-site-soft">
+              {tFooter("appleTrademarks")}{" "}
               {tFooter("androidTrademarks")}{" "}
               {tFooter.rich("androidAttribution", {
                 source: (chunks) => (
@@ -198,6 +203,7 @@ export const Footer = ({ contentLinks = [] }: { contentLinks?: { href: string; t
           </div>
         </div>
       </div>
+      <Snowfall />
     </footer>
   );
 };

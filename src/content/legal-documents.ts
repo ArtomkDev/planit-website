@@ -7,6 +7,7 @@ export type LegalDocumentKind =
   | "cookies"
   | "terms"
   | "licenses"
+  | "provider"
   | "delete";
 
 export interface LegalDocumentMetadata {
@@ -48,6 +49,7 @@ export const legalDocumentOrder = [
   "cookies",
   "terms",
   "licenses",
+  "provider",
   "delete",
 ] as const satisfies ReadonlyArray<LegalDocumentKind>;
 

@@ -1,40 +1,41 @@
-/* One module is 6px. The scanner frame sits outside the four-module quiet zone. */
-.code { position: relative; flex-shrink: 0; width: 240px; height: 222px; }
-.code svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.icon { position: absolute; left: 90px; top: 90px; border-radius: 9px; }
-.scanner { position: absolute; inset: 0 18px 0 0; overflow: hidden; border-radius: 12px; }
-.scanner::before {
-  --corner: linear-gradient(#000 0 0);
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 3px solid #08b797;
-  border-radius: 12px;
-  mask: var(--corner) left top, var(--corner) right top, var(--corner) left bottom, var(--corner) right bottom;
-  mask-size: 22px 22px;
-  mask-repeat: no-repeat;
+.paper {
+  flex: none;
+  padding: 8px;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 8px 24px -10px var(--site-surface-shadow), 0 0 0 1px var(--site-border);
 }
+/* Keep the tape above the four-module white margin inside the SVG. */
+.paper::before { top: -13px; }
+.paper svg { display: block; }
+/* A new mask replaces the fallback without interpolating between two matrices. */
+.paper svg * { transition-property: none; }
+.label { font-size: 12px; font-weight: 750; }
+.label, .lines, .grid { opacity: 0; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .code svg > rect[style] {
+/* The finished code is the default, including in print and without scripting. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .paper::before { animation: tape 300ms var(--ink-glide) backwards; }
+  .grid { animation: fade 700ms both; }
+  .label, .lines { animation: fade 610ms var(--delay) both; }
+  .lesson {
+    transform-origin: var(--left) var(--top);
+    animation: fill-slot 230ms var(--ink-glide) calc(60ms + var(--delay) + var(--start)) backwards;
+  }
+  .lesson rect {
+    animation: fold 340ms var(--ink-hand) calc(530ms + var(--delay)) backwards;
+  }
+  .pixels, .eye {
     transform-box: fill-box;
     transform-origin: center;
-    animation: land 620ms cubic-bezier(.2, .8, .3, 1) backwards;
-  }
-  .scanner::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 34px;
-    border-bottom: 2px solid #08b797;
-    background: linear-gradient(transparent, #3ef7d24d);
-    opacity: 0;
-    animation: sweep 900ms ease-in-out 380ms;
+    animation: resolve 260ms var(--ink-glide) calc(710ms + var(--delay)) backwards;
   }
 }
-@keyframes land { from { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)); } }
-@keyframes sweep {
-  0% { opacity: 0; transform: translateY(-34px); }
-  15%, 85% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(222px); }
+
+@keyframes tape { from { opacity: 0; transform: translateY(-8px) scaleX(.65); } }
+@keyframes fade { 0%, 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fill-slot { from { opacity: 0; transform: translateY(-4px) scaleY(.55); } }
+@keyframes fold {
+  from { x: var(--left); y: var(--top); width: 32px; height: var(--height); rx: 6px; }
 }
+@keyframes resolve { from { opacity: 0; transform: scale(.68); } }

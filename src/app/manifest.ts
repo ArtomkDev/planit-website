@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "PlanIt — Class Schedule",
     short_name: "PlanIt",
-    description: "A clear class schedule for Android and the web.",
+    description: "A clear class schedule for iPhone, Android and the web.",
     start_url: "/uk",
     scope: "/",
     display: "standalone",

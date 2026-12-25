@@ -1,9 +1,9 @@
 import { ChoiceStrip } from "@/components/ui/ChoiceStrip";
-import { ArrowUpRight, Pulse } from "@phosphor-icons/react/ssr";
+import { ArrowUpRight, DeviceMobile, Pulse } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { AccentRule } from "@/components/ui/AccentRule";
-import { AndroidRobotLogo, AppleBrandLogo } from "@/components/ui/BrandIcons";
+import { PixelMark } from "@/components/ui/PixelMark";
+import { AndroidRobotLogo } from "@/components/ui/BrandIcons";
 import versions from "@/content/store-versions.json";
 import { createPageMetadata } from "@/lib/seo";
 import { APP_STORE_URL, PLAY_MARKET_URL } from "@/lib/site";
@@ -25,7 +25,7 @@ export default async function UpdatesPage({ params }: Props) {
   return (
     <article className="mx-auto w-full max-w-3xl px-6 py-8 md:py-14">
       <span className="mb-4 inline-flex items-center gap-3 text-base font-bold text-brand-strong">
-        <AccentRule />{t("Navigation.productSection")}
+        <PixelMark />{t("Navigation.productSection")}
       </span>
       <h1 className="page-title">{t("Navigation.updates")}</h1>
       <p className="mt-4 leading-7 text-site-muted">{t("Updates.intro")}</p>
@@ -43,13 +43,14 @@ export default async function UpdatesPage({ params }: Props) {
         {versions.history.map(({ platform, version, date }) => {
           const key = platform + "_" + version.replaceAll(".", "_");
           const note = `Updates.notes.${key}`;
-          const Logo = platform === "ios" ? AppleBrandLogo : AndroidRobotLogo;
+          const Icon = platform === "ios" ? DeviceMobile : AndroidRobotLogo;
           return (
             <li key={key} data-platform={platform} className="release" data-ink="">
+              <PixelMark shape="plus" />
               <div className="rounded-3xl border border-site-border bg-site-surface p-5 pb-3 sm:p-6 sm:pb-4">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                   <h2 className="flex items-center gap-2.5 text-xl font-bold">
-                    <Logo aria-hidden="true" className={`size-6 shrink-0 ${platform === "android" ? "text-brand-teal-strong" : ""}`} />
+                    <Icon aria-hidden="true" className={`size-6 shrink-0 ${platform === "android" ? "text-brand-teal-strong" : ""}`} />
                     {t(`Platforms.items.${platform}.title`)} {version}
                   </h2>
                   <time className="text-sm font-medium text-site-muted" dateTime={date}>{dates.format(new Date(date))}</time>

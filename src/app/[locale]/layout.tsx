@@ -13,6 +13,7 @@ import { Footer } from "@/components/layout/Footer";
 import { CookieConsent } from "@/components/ui/CookieConsent";
 import { FloatingSectionNavigation } from "@/components/ui/FloatingSectionNavigation";
 import { InkObserver } from "@/components/motion/InkObserver";
+import { winterInitializationScript } from "@/lib/winter-script";
 import "../globals.css";
 
 const locales = ["uk", "en"] as const;
@@ -63,7 +64,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitializationScript + winterInitializationScript }} />
       </head>
       <body suppressHydrationWarning className="flex min-h-screen flex-col bg-site-bg font-sans text-site-text antialiased selection:bg-brand/25 selection:text-site-text">
         <ClientMessages locale={locale} namespaces={["Navigation", "Footer", "SectionNavigation", "CookieConsent", "Platforms"]}>

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const legalDirectory = fileURLToPath(new URL("../public/content/legal/", import.meta.url));
-const documents = ["privacy", "cookies", "terms", "licenses", "delete"];
+const documents = ["privacy", "cookies", "terms", "licenses", "provider", "delete"];
 
 function extractMetadata(source, slug) {
   const match = source.match(

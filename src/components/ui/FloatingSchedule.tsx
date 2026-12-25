@@ -261,12 +261,9 @@ export function FloatingSchedule({ slots }: { slots: Slots }) {
   const isAutomaticDate =
     selectedDayIndex === automaticSelection.dayIndex &&
     weekStartKey === automaticSelection.weekStartKey;
-  const rawMonthLabel = new Intl.DateTimeFormat(
-    locale === "uk" ? "uk-UA" : "en-US",
-    { month: "long", year: "numeric" },
-  ).format(selectedDate);
-  const monthLabel =
-    rawMonthLabel.charAt(0).toUpperCase() + rawMonthLabel.slice(1);
+  const month = new Intl.DateTimeFormat(locale === "uk" ? "uk-UA" : "en-US", { month: "long" }).format(selectedDate);
+  // Without the Ukrainian «р.», which pushed the year to a second line.
+  const monthLabel = `${month.charAt(0).toUpperCase()}${month.slice(1)} ${selectedDate.getFullYear()}`;
   let dayBreakIndex = -1;
   let isBreakNow = false;
   let breakDuration = 0;

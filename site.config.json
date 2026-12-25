@@ -1,6 +1,4 @@
 {
-  "origin": "https://planitflow.com",
-  "appOrigin": "https://app.planitflow.com",
   "locales": ["uk", "en"],
   "hosting": {
     "project": "planit-hub",

@@ -1,3 +1,4 @@
+import { OrbitPrice } from "@/components/ui/OrbitPrice";
 import { ChoiceStrip } from "@/components/ui/ChoiceStrip";
 import { ClientMessages } from "@/components/i18n/ClientMessages";
 import { OrbitPlan } from "@/components/ui/OrbitPlan";
@@ -85,8 +86,7 @@ export default async function OrbitPage({ params }: Props) {
         <div className="max-w-xl lg:col-start-1">
           <p className="mt-3 text-pretty text-base leading-snug font-medium sm:text-xl">{t("intro")}</p>
           <p className="mt-4 flex flex-wrap items-baseline sm:mt-6 gap-x-2">
-            <strong className="text-2xl font-black tracking-tight sm:text-3xl">{t("price")}</strong>
-            <span className="text-sm sm:text-base">{t("period")}</span>
+            <strong className="text-2xl font-black tracking-tight sm:text-3xl"><OrbitPrice fallback={t("price")} period={t("period")} /></strong>
           </p>
           <p className="mt-1 text-sm leading-6 text-white/85">{t("renewal")}</p>
           <p className="mt-4 font-bold text-brand-teal sm:mt-5">{t("trial")}</p>
@@ -157,7 +157,7 @@ export default async function OrbitPage({ params }: Props) {
                         </>
                       ) : key === "monthly" && column ? (
                         <span data-ink="" className="relative inline-block">
-                          {t(value)}
+                          <OrbitPrice fallback={t(value)} />
                           <svg aria-hidden="true" viewBox="0 0 120 50" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="absolute -inset-x-4 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+2rem)]">
                             <Ink d="M88 6C50-3 6 6 5 26C4 45 50 49 80 44C114 38 124 18 100 9C82 2 52 3 34 9" at={250} total={760} vectorEffect="non-scaling-stroke" />
                           </svg>
@@ -200,6 +200,7 @@ export default async function OrbitPage({ params }: Props) {
           <div className="mt-4 flex flex-wrap gap-x-6 text-sm">
             <Link className={textLink} href={`/${locale}/wiki/terms`}>{nav("terms")}</Link>
             <Link className={textLink} href={`/${locale}/wiki/privacy`}>{nav("privacy")}</Link>
+            <Link className={textLink} prefetch={false} href={`/${locale}/wiki/provider`}>{nav("provider")}</Link>
             <a className={textLink} href="https://www.paddle.com/legal/refund-policy">{nav("refunds")}</a>
           </div>
           <a href={orbitUrl} className="mt-6 inline-flex min-h-13 items-center gap-2 rounded-2xl bg-site-text px-5 py-3 text-center text-sm font-bold text-site-bg sm:text-base">
