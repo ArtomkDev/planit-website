@@ -1,76 +1,76 @@
 {
-  "version": "818bc2b437393618",
+  "version": "34c61c1aec700002",
   "documents": {
     "privacy": {
       "path": "/content/legal/privacy.mdx",
       "loadingPath": "/content/legal/privacy.loading.mdx",
-      "sha256": "35228e7793c8b49ded25d542e085fb8efe94a808f104d95da835d4e58e23fbcb",
-      "loadingSha256": "23e70392db5ad054ea4d5c8b7894b24f8633a7ba27dd9adb88ac15553cefed68",
+      "sha256": "16bd03e5f66a46464065dc23589780826573200e5c988a4c96215befae976187",
+      "loadingSha256": "0b27a3ed33fecb8225aa3d284a5315a571a9ab90c731bb884dafe0ce08fd5e82",
       "title": "Privacy Policy",
-      "version": "2.17",
+      "version": "2.19",
       "metadata": {
         "slug": "privacy",
         "title": "Privacy Policy",
         "navigationTitle": "Privacy Policy",
         "summary": "Privacy at a glance",
         "effectiveDateLabel": "Effective and last updated:",
-        "effectiveDate": "2026-12-25",
-        "effectiveDateDisplay": "December 25, 2026",
-        "version": "2.17"
+        "effectiveDate": "2026-12-26",
+        "effectiveDateDisplay": "December 26, 2026",
+        "version": "2.19"
       }
     },
     "cookies": {
       "path": "/content/legal/cookies.mdx",
       "loadingPath": "/content/legal/cookies.loading.mdx",
-      "sha256": "48259352c52bee044ea1139f7f93ccc595fae60e028bba22df3ac51a746ee204",
-      "loadingSha256": "31e83cfd485ac9e7848fc3b1ad51f72a58481fc0e5f40c6d139ecffe8dcea6fd",
+      "sha256": "1cc258fe9440fc228292b94d3b178832ba963150ebc7882ad85a7a7b8970436e",
+      "loadingSha256": "bb9157c13cb6a78c572df344b96128252fc090742f7c2a6e184d42b5424e1a12",
       "title": "Cookie & Similar Technologies Policy",
-      "version": "1.8",
+      "version": "1.10",
       "metadata": {
         "slug": "cookies",
         "title": "Cookie & Similar Technologies Policy",
         "navigationTitle": "Cookie Policy",
         "summary": "Your choices at a glance",
         "effectiveDateLabel": "Effective and last updated:",
-        "effectiveDate": "2026-12-25",
-        "effectiveDateDisplay": "December 25, 2026",
-        "version": "1.8"
+        "effectiveDate": "2026-12-26",
+        "effectiveDateDisplay": "December 26, 2026",
+        "version": "1.10"
       }
     },
     "terms": {
       "path": "/content/legal/terms.mdx",
       "loadingPath": "/content/legal/terms.loading.mdx",
-      "sha256": "1f07f54830cbe98738989ca1195741b6cda9f925f8ad783b16197143105853ed",
-      "loadingSha256": "22bdeb6883a11ae300f0f6501e1c92d8cc85ea3f7f84e63feb5c7e876384fef9",
+      "sha256": "2faf9b748f5291247e58f57ad75c761b43819061d132567cd82480ae813ecc74",
+      "loadingSha256": "dbf733dae0c713fa15b12b28123e1af43f1ec12ec81f0e31cae147fa40fa97b4",
       "title": "Terms & Conditions",
-      "version": "2.16",
+      "version": "2.18",
       "metadata": {
         "slug": "terms",
         "title": "Terms & Conditions",
         "navigationTitle": "Terms & Conditions",
         "summary": "Important summary",
         "effectiveDateLabel": "Effective and last updated:",
-        "effectiveDate": "2026-12-25",
-        "effectiveDateDisplay": "December 25, 2026",
-        "version": "2.16"
+        "effectiveDate": "2026-12-26",
+        "effectiveDateDisplay": "December 26, 2026",
+        "version": "2.18"
       }
     },
     "licenses": {
       "path": "/content/legal/licenses.mdx",
       "loadingPath": "/content/legal/licenses.loading.mdx",
-      "sha256": "c3f4a7f8d86374f85e6bc6591cf64cc6ede061f5621133367502a25ed76411cb",
-      "loadingSha256": "e99ba4e8a4151634823d293c879612e320ee35329e7f447087b9ba216188bab1",
+      "sha256": "c986cb7b5885b957daa660fc139488c8f60fdf90f4e8ec9d3907b9159a1a0e85",
+      "loadingSha256": "437cda74f23878a33e2df2054f1fa0a72a332cd3d76a7816494465fba7e9791b",
       "title": "Third-Party Software Notices",
-      "version": "1.6",
+      "version": "1.8",
       "metadata": {
         "slug": "licenses",
         "title": "Third-Party Software Notices",
         "navigationTitle": "Third-Party Notices",
         "summary": "Third-party software notices at a glance",
         "effectiveDateLabel": "Effective and last updated:",
-        "effectiveDate": "2026-12-25",
-        "effectiveDateDisplay": "December 25, 2026",
-        "version": "1.6"
+        "effectiveDate": "2026-12-26",
+        "effectiveDateDisplay": "December 26, 2026",
+        "version": "1.8"
       }
     },
     "provider": {
@@ -94,19 +94,19 @@
     "delete": {
       "path": "/content/legal/delete.mdx",
       "loadingPath": "/content/legal/delete.loading.mdx",
-      "sha256": "97286ba5684eb4c6ec546ab9feb196455865edebff6652cf5382f5cb00f7a01a",
-      "loadingSha256": "8b6375d28c6ad5c523d5f300d3e3bc8ae11e097eef900de303072c7940f3ede9",
+      "sha256": "00e2a423a5a707664400676faa14011554880f2bf446214863a7868b9ec49777",
+      "loadingSha256": "1831b1ab1f6b1f3dd91d98fcb4079e7e329f6817f4ecd78a62aab61bc1da9a0d",
       "title": "Account & Data Deletion",
-      "version": "2.7",
+      "version": "2.9",
       "metadata": {
         "slug": "delete",
         "title": "Account & Data Deletion",
         "navigationTitle": "Account Deletion",
         "summary": "Choose the path that matches your situation",
         "effectiveDateLabel": "Effective and last updated:",
-        "effectiveDate": "2026-12-25",
-        "effectiveDateDisplay": "December 25, 2026",
-        "version": "2.7"
+        "effectiveDate": "2026-12-26",
+        "effectiveDateDisplay": "December 26, 2026",
+        "version": "2.9"
       }
     }
   },
@@ -116,73 +116,73 @@
         "privacy": {
           "path": "/content/legal/privacy.mdx",
           "loadingPath": "/content/legal/privacy.loading.mdx",
-          "sha256": "35228e7793c8b49ded25d542e085fb8efe94a808f104d95da835d4e58e23fbcb",
-          "loadingSha256": "23e70392db5ad054ea4d5c8b7894b24f8633a7ba27dd9adb88ac15553cefed68",
+          "sha256": "16bd03e5f66a46464065dc23589780826573200e5c988a4c96215befae976187",
+          "loadingSha256": "0b27a3ed33fecb8225aa3d284a5315a571a9ab90c731bb884dafe0ce08fd5e82",
           "title": "Privacy Policy",
-          "version": "2.17",
+          "version": "2.19",
           "metadata": {
             "slug": "privacy",
             "title": "Privacy Policy",
             "navigationTitle": "Privacy Policy",
             "summary": "Privacy at a glance",
             "effectiveDateLabel": "Effective and last updated:",
-            "effectiveDate": "2026-12-25",
-            "effectiveDateDisplay": "December 25, 2026",
-            "version": "2.17"
+            "effectiveDate": "2026-12-26",
+            "effectiveDateDisplay": "December 26, 2026",
+            "version": "2.19"
           }
         },
         "cookies": {
           "path": "/content/legal/cookies.mdx",
           "loadingPath": "/content/legal/cookies.loading.mdx",
-          "sha256": "48259352c52bee044ea1139f7f93ccc595fae60e028bba22df3ac51a746ee204",
-          "loadingSha256": "31e83cfd485ac9e7848fc3b1ad51f72a58481fc0e5f40c6d139ecffe8dcea6fd",
+          "sha256": "1cc258fe9440fc228292b94d3b178832ba963150ebc7882ad85a7a7b8970436e",
+          "loadingSha256": "bb9157c13cb6a78c572df344b96128252fc090742f7c2a6e184d42b5424e1a12",
           "title": "Cookie & Similar Technologies Policy",
-          "version": "1.8",
+          "version": "1.10",
           "metadata": {
             "slug": "cookies",
             "title": "Cookie & Similar Technologies Policy",
             "navigationTitle": "Cookie Policy",
             "summary": "Your choices at a glance",
             "effectiveDateLabel": "Effective and last updated:",
-            "effectiveDate": "2026-12-25",
-            "effectiveDateDisplay": "December 25, 2026",
-            "version": "1.8"
+            "effectiveDate": "2026-12-26",
+            "effectiveDateDisplay": "December 26, 2026",
+            "version": "1.10"
           }
         },
         "terms": {
           "path": "/content/legal/terms.mdx",
           "loadingPath": "/content/legal/terms.loading.mdx",
-          "sha256": "1f07f54830cbe98738989ca1195741b6cda9f925f8ad783b16197143105853ed",
-          "loadingSha256": "22bdeb6883a11ae300f0f6501e1c92d8cc85ea3f7f84e63feb5c7e876384fef9",
+          "sha256": "2faf9b748f5291247e58f57ad75c761b43819061d132567cd82480ae813ecc74",
+          "loadingSha256": "dbf733dae0c713fa15b12b28123e1af43f1ec12ec81f0e31cae147fa40fa97b4",
           "title": "Terms & Conditions",
-          "version": "2.16",
+          "version": "2.18",
           "metadata": {
             "slug": "terms",
             "title": "Terms & Conditions",
             "navigationTitle": "Terms & Conditions",
             "summary": "Important summary",
             "effectiveDateLabel": "Effective and last updated:",
-            "effectiveDate": "2026-12-25",
-            "effectiveDateDisplay": "December 25, 2026",
-            "version": "2.16"
+            "effectiveDate": "2026-12-26",
+            "effectiveDateDisplay": "December 26, 2026",
+            "version": "2.18"
           }
         },
         "licenses": {
           "path": "/content/legal/licenses.mdx",
           "loadingPath": "/content/legal/licenses.loading.mdx",
-          "sha256": "c3f4a7f8d86374f85e6bc6591cf64cc6ede061f5621133367502a25ed76411cb",
-          "loadingSha256": "e99ba4e8a4151634823d293c879612e320ee35329e7f447087b9ba216188bab1",
+          "sha256": "c986cb7b5885b957daa660fc139488c8f60fdf90f4e8ec9d3907b9159a1a0e85",
+          "loadingSha256": "437cda74f23878a33e2df2054f1fa0a72a332cd3d76a7816494465fba7e9791b",
           "title": "Third-Party Software Notices",
-          "version": "1.6",
+          "version": "1.8",
           "metadata": {
             "slug": "licenses",
             "title": "Third-Party Software Notices",
             "navigationTitle": "Third-Party Notices",
             "summary": "Third-party software notices at a glance",
             "effectiveDateLabel": "Effective and last updated:",
-            "effectiveDate": "2026-12-25",
-            "effectiveDateDisplay": "December 25, 2026",
-            "version": "1.6"
+            "effectiveDate": "2026-12-26",
+            "effectiveDateDisplay": "December 26, 2026",
+            "version": "1.8"
           }
         },
         "provider": {
@@ -206,19 +206,19 @@
         "delete": {
           "path": "/content/legal/delete.mdx",
           "loadingPath": "/content/legal/delete.loading.mdx",
-          "sha256": "97286ba5684eb4c6ec546ab9feb196455865edebff6652cf5382f5cb00f7a01a",
-          "loadingSha256": "8b6375d28c6ad5c523d5f300d3e3bc8ae11e097eef900de303072c7940f3ede9",
+          "sha256": "00e2a423a5a707664400676faa14011554880f2bf446214863a7868b9ec49777",
+          "loadingSha256": "1831b1ab1f6b1f3dd91d98fcb4079e7e329f6817f4ecd78a62aab61bc1da9a0d",
           "title": "Account & Data Deletion",
-          "version": "2.7",
+          "version": "2.9",
           "metadata": {
             "slug": "delete",
             "title": "Account & Data Deletion",
             "navigationTitle": "Account Deletion",
             "summary": "Choose the path that matches your situation",
             "effectiveDateLabel": "Effective and last updated:",
-            "effectiveDate": "2026-12-25",
-            "effectiveDateDisplay": "December 25, 2026",
-            "version": "2.7"
+            "effectiveDate": "2026-12-26",
+            "effectiveDateDisplay": "December 26, 2026",
+            "version": "2.9"
           }
         }
       }
@@ -228,77 +228,77 @@
         "privacy": {
           "path": "/content/legal/uk/privacy.mdx",
           "loadingPath": "/content/legal/uk/privacy.loading.mdx",
-          "sha256": "41a5b5bf198dc5d98e77f3052921c12b37967373ab22266d42de70c5018cf967",
-          "loadingSha256": "627013afe706b833d88e0ced279995f81318c53f24ef0cd43d26569001f1c4c4",
+          "sha256": "d91acceb58d2d80cfd66e865e7eb3aba447c89a4539a51738418558b3c510fb9",
+          "loadingSha256": "5b5fd0fdbc5c4013f4c8aa644827a75524da2a37250cbe05c1910d800436b48f",
           "title": "Політика конфіденційності",
-          "version": "2.17",
+          "version": "2.19",
           "metadata": {
             "slug": "privacy",
             "title": "Політика конфіденційності",
             "navigationTitle": "Політика конфіденційності",
             "summary": "Конфіденційність коротко",
             "effectiveDateLabel": "Дата набрання чинності та останнього оновлення:",
-            "effectiveDate": "2026-12-25",
-            "effectiveDateDisplay": "25 грудня 2026 року",
-            "version": "2.17",
-            "translationSourceHash": "35228e7793c8b49ded25d542e085fb8efe94a808f104d95da835d4e58e23fbcb"
+            "effectiveDate": "2026-12-26",
+            "effectiveDateDisplay": "26 грудня 2026 року",
+            "version": "2.19",
+            "translationSourceHash": "16bd03e5f66a46464065dc23589780826573200e5c988a4c96215befae976187"
           }
         },
         "cookies": {
           "path": "/content/legal/uk/cookies.mdx",
           "loadingPath": "/content/legal/uk/cookies.loading.mdx",
-          "sha256": "c6c14d6b584bf89baaef3535ad46d049e7b1c1d5952ee57a917055b777b5369c",
-          "loadingSha256": "fe63b2e145975101fdb32da82555025ae84d134e5aa6bff7c5dd9a4066567cbb",
+          "sha256": "e9d6f0e39b8e17033817f7efa8668cfb372f46b761de45a22fcdbfca818103b0",
+          "loadingSha256": "ec22e15333901af215c378743b34dca5735138ef2b5c2b8ad6a46d5f476bd3e0",
           "title": "Політика щодо файлів cookie та подібних технологій",
-          "version": "1.8",
+          "version": "1.10",
           "metadata": {
             "slug": "cookies",
             "title": "Політика щодо файлів cookie та подібних технологій",
-            "navigationTitle": "Політика cookies",
+            "navigationTitle": "Політика cookie",
             "summary": "Ваш вибір коротко",
             "effectiveDateLabel": "Дата набрання чинності та останнього оновлення:",
-            "effectiveDate": "2026-12-25",
-            "effectiveDateDisplay": "25 грудня 2026 року",
-            "version": "1.8",
-            "translationSourceHash": "48259352c52bee044ea1139f7f93ccc595fae60e028bba22df3ac51a746ee204"
+            "effectiveDate": "2026-12-26",
+            "effectiveDateDisplay": "26 грудня 2026 року",
+            "version": "1.10",
+            "translationSourceHash": "1cc258fe9440fc228292b94d3b178832ba963150ebc7882ad85a7a7b8970436e"
           }
         },
         "terms": {
           "path": "/content/legal/uk/terms.mdx",
           "loadingPath": "/content/legal/uk/terms.loading.mdx",
-          "sha256": "286d81178799730d5b6d187bad204a6e071ddd3b8cb273ac840e79a5495c899f",
-          "loadingSha256": "b6109b750ba3eb6969380dd5914d9b219e05f085a188095d246dfbffc7b7bc3e",
+          "sha256": "d75d019c1b6a2300fa588ed1d911ced8eeb2e4f7d65cd628fe2197ade2bfe1bf",
+          "loadingSha256": "d5e8474abfae342b3c5f98b4aa9f7ac59a08d972aadcade6b93fc8a4d397f23b",
           "title": "Умови користування",
-          "version": "2.16",
+          "version": "2.18",
           "metadata": {
             "slug": "terms",
             "title": "Умови користування",
             "navigationTitle": "Умови користування",
             "summary": "Важливе коротко",
             "effectiveDateLabel": "Дата набрання чинності та останнього оновлення:",
-            "effectiveDate": "2026-12-25",
-            "effectiveDateDisplay": "25 грудня 2026 року",
-            "version": "2.16",
-            "translationSourceHash": "1f07f54830cbe98738989ca1195741b6cda9f925f8ad783b16197143105853ed"
+            "effectiveDate": "2026-12-26",
+            "effectiveDateDisplay": "26 грудня 2026 року",
+            "version": "2.18",
+            "translationSourceHash": "2faf9b748f5291247e58f57ad75c761b43819061d132567cd82480ae813ecc74"
           }
         },
         "licenses": {
           "path": "/content/legal/uk/licenses.mdx",
           "loadingPath": "/content/legal/uk/licenses.loading.mdx",
-          "sha256": "69a70ea2a292b682fabd089fe4c0164ed446a4337ca2f5fa79246d8f40d7d412",
-          "loadingSha256": "c02e31175d3a8d6a442dd3f682e17051cec2be5a50fd1fbba9a799bcd9560445",
+          "sha256": "dc747b611139b56d6475931be36112ee6633e182422765d8d7442c525d4f458f",
+          "loadingSha256": "e50db5b9a757adc8fa87f2c84167d15bf5bd0f041e9518c0db4a29f468467d2c",
           "title": "Повідомлення про стороннє програмне забезпечення",
-          "version": "1.6",
+          "version": "1.8",
           "metadata": {
             "slug": "licenses",
             "title": "Повідомлення про стороннє програмне забезпечення",
             "navigationTitle": "Стороннє програмне забезпечення",
-            "summary": "Повідомлення про стороннє програмне забезпечення коротко",
+            "summary": "Коротко про стороннє програмне забезпечення",
             "effectiveDateLabel": "Дата набрання чинності та останнього оновлення:",
-            "effectiveDate": "2026-12-25",
-            "effectiveDateDisplay": "25 грудня 2026 року",
-            "version": "1.6",
-            "translationSourceHash": "c3f4a7f8d86374f85e6bc6591cf64cc6ede061f5621133367502a25ed76411cb"
+            "effectiveDate": "2026-12-26",
+            "effectiveDateDisplay": "26 грудня 2026 року",
+            "version": "1.8",
+            "translationSourceHash": "c986cb7b5885b957daa660fc139488c8f60fdf90f4e8ec9d3907b9159a1a0e85"
           }
         },
         "provider": {
@@ -323,20 +323,20 @@
         "delete": {
           "path": "/content/legal/uk/delete.mdx",
           "loadingPath": "/content/legal/uk/delete.loading.mdx",
-          "sha256": "378c5bed7f4c2596d7b1388f9ffded290ae43e0ec0c22f9b5b634110937e8dff",
-          "loadingSha256": "97e93a448c6a1ff45e5c30308b37b98659bf825c81fc640c27315a20ec4961d0",
+          "sha256": "01fe9e63b2ea21ddea7e45a1bc7135d42153d41330fcd9a122aec637d173fe96",
+          "loadingSha256": "b54c09642690f3b185bf4b6eaa55c996737e5f7aa078852107cf56bec8747fd7",
           "title": "Видалення акаунта й даних",
-          "version": "2.7",
+          "version": "2.9",
           "metadata": {
             "slug": "delete",
             "title": "Видалення акаунта й даних",
             "navigationTitle": "Видалення акаунта",
             "summary": "Виберіть спосіб, що відповідає вашій ситуації",
             "effectiveDateLabel": "Дата набрання чинності та останнього оновлення:",
-            "effectiveDate": "2026-12-25",
-            "effectiveDateDisplay": "25 грудня 2026 року",
-            "version": "2.7",
-            "translationSourceHash": "97286ba5684eb4c6ec546ab9feb196455865edebff6652cf5382f5cb00f7a01a"
+            "effectiveDate": "2026-12-26",
+            "effectiveDateDisplay": "26 грудня 2026 року",
+            "version": "2.9",
+            "translationSourceHash": "00e2a423a5a707664400676faa14011554880f2bf446214863a7868b9ec49777"
           }
         }
       }

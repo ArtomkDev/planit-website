@@ -4,11 +4,11 @@
     "features": "Features",
     "platforms": "Platforms",
     "privacy": "Privacy Policy",
-    "terms": "Terms of Service",
+    "terms": "Terms & Conditions",
     "delete": "Account Deletion",
     "provider": "Service provider details",
     "providerDescription": "Who provides PlanIt and how to get in touch.",
-    "licenses": "Third-Party Licenses",
+    "licenses": "Third-Party Notices",
     "productSection": "Product",
     "gettingStarted": "Getting started",
     "gettingStartedDescription": "Scan a schedule or turn a message into tasks.",
@@ -20,7 +20,7 @@
     "statusDescription": "Check your connection and app versions.",
     "supportSection": "Support",
     "source": "Google Play",
-    "cookies": "Cookie Rules",
+    "cookies": "Cookie Policy",
     "support": "Contact Support",
     "openAppDescription": "Your schedule in the browser.",
     "sourceDescription": "Install the Android app from Google Play.",
@@ -634,15 +634,15 @@
     "officialDocument": "Open the application's full privacy policy"
   },
   "Terms": {
-    "title": "Terms of Service",
-    "lastUpdated": "Terms of Use updated on December 25, 2026",
+    "title": "Terms & Conditions",
+    "lastUpdated": "Terms & Conditions updated on December 25, 2026",
     "section1Title": "Service Usage",
     "section1Content": "Features may change or be discontinued. Your mandatory consumer rights still apply.",
     "section2Title": "Responsibility for data",
     "section2Content": "Users are responsible for the legality of information they add to schedules, including teacher contacts, links, and notes. Important data should also be backed up independently.",
     "section3Title": "Application Availability",
     "section3Content": "PlanIt may be available through web and native platform distribution channels. Availability can vary by platform and region.",
-    "officialDocument": "Open the application's full terms of service"
+    "officialDocument": "Open the full Terms & Conditions"
   },
   "CookieConsent": {
     "collapse": "Minimize cookie panel",
@@ -689,10 +689,10 @@
     "skipContent": "Skip to content",
     "titles": {
       "privacy": "Privacy Policy",
-      "cookies": "Cookie Rules",
-      "terms": "Terms of Service",
+      "cookies": "Cookie Policy",
+      "terms": "Terms & Conditions",
       "provider": "Service provider details",
-      "licenses": "Third-Party Licenses",
+      "licenses": "Third-Party Notices",
       "delete": "Account Deletion"
     },
     "deleteAction": "Open account deletion in the web app",
@@ -873,7 +873,7 @@
       "description": "What PlanIt stores in your browser and how to accept, decline or turn off optional analytics separately on the website and in the web app."
     },
     "terms": {
-      "description": "PlanIt terms of use: ownership of your content, schedule share codes, service availability, backups and the responsibilities of every user."
+      "description": "PlanIt Terms & Conditions: ownership of your content, schedule share codes, service availability, backups and the responsibilities of every user."
     },
     "provider": {
       "description": "Registration and contact details for the PlanIt service provider, how to submit a complaint and where to check Orbit subscription charges."
