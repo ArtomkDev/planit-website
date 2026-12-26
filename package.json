@@ -27,6 +27,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "test:export": "node --test tests/export/*.test.mjs",
+    "test:mobile": "node --test tests/mobile/*.test.mjs",
     "postbuild": "node scripts/prepare-export.mjs && node scripts/verify-export.mjs --record-build",
     "check:export": "node scripts/verify-export.mjs",
     "check:live": "node scripts/verify-live.mjs",

@@ -1,35 +1,40 @@
-// components/ui/BreakCard.tsx
 "use client";
 
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Timer, Coffee } from "@phosphor-icons/react";
+import { minutesOfDay } from "@/lib/demo-schedule";
+import { useLocalClock } from "./useScheduleDay";
 import { cn } from "@/lib/utils/classNames";
+
+// Only an active break needs second precision.
+export function BreakCountdown({ endMinute }: { endMinute: number }) {
+  const now = useLocalClock(1000);
+  if (!now) return null;
+  const seconds = Math.max(0, (endMinute - minutesOfDay(now)) * 60 - now.getSeconds());
+  return <span className="tabular-nums">{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span>;
+}
 
 export interface BreakCardProps {
   isVisible: boolean;
   isBreakNow: boolean;
-  timeLeft?: string | null;
-  durationMinutes: number;
+  endMinute: number;
   subjectColor?: string;
   gradientColors?: string[];
   className?: string;
-  label?: string;
-  leftLabel?: string;
-  minutesLabel?: string;
+  label: string;
+  durationLabel: string;
   showIcon?: boolean;
 }
 
 export function BreakCard({
   isVisible,
   isBreakNow,
-  timeLeft,
-  durationMinutes,
+  endMinute,
   subjectColor,
   gradientColors,
   className,
-  label = "Break",
-  leftLabel = "Left",
-  minutesLabel = "min",
+  label,
+  durationLabel,
   showIcon = true,
 }: BreakCardProps) {
   const reduceMotion = useReducedMotion();
@@ -95,12 +100,12 @@ export function BreakCard({
                   "text-[13px] tracking-wide",
                   isBreakNow
                     ? "text-zinc-900 dark:text-white font-bold"
-                    : "text-zinc-500 dark:text-zinc-400 font-semibold"
+                    : "text-zinc-700 dark:text-zinc-300 font-semibold"
                 )}
               >
                 {isBreakNow
-                  ? `${leftLabel} ${timeLeft}`
-                  : `${label} ${durationMinutes} ${minutesLabel}`}
+                  ? <>{label} <BreakCountdown endMinute={endMinute} /></>
+                  : durationLabel}
               </span>
             </div>
           </div>

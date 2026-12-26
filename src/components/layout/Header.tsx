@@ -18,10 +18,11 @@ interface HeaderProps {
 }
 type HeaderLinkProps = Omit<ComponentPropsWithoutRef<'a'>, 'href'> & {
   documentNavigation?: boolean;
+  prefetch?: boolean;
   href: string;
 };
-function HeaderLink({ documentNavigation, href, ...props }: HeaderLinkProps) {
-  return documentNavigation || href.endsWith("/wiki/provider") ? <a href={href} {...props} /> : <Link href={href} {...props} />;
+function HeaderLink({ documentNavigation, href, prefetch, ...props }: HeaderLinkProps) {
+  return documentNavigation || href.endsWith("/wiki/provider") ? <a href={href} {...props} /> : <Link href={href} prefetch={prefetch} {...props} />;
 }
 
 export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
@@ -130,7 +131,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
       <a href="#main-content" className="skip-link">{t('skipContent')}</a>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex items-center gap-8">
-          <HeaderLink documentNavigation={documentNavigation} href={`/${locale}`} className="inline-flex min-h-11 items-center text-2xl font-black tracking-tight text-site-text transition-opacity hover:opacity-75"><Wordmark /></HeaderLink>
+          <HeaderLink documentNavigation={documentNavigation} href={`/${locale}`} prefetch={pathname === `/${locale}` ? false : undefined} className="inline-flex min-h-11 items-center text-2xl font-black tracking-tight text-site-text transition-opacity hover:opacity-75"><Wordmark /></HeaderLink>
           <nav aria-label={t('globalNavigation')} className="hidden items-center gap-1 text-sm font-bold text-site-muted lg:flex">
             {sections.map(group => {
               const open = !mobileOpen && section === group.id;
@@ -157,7 +158,7 @@ export const Header = ({ onLocaleChange, documentNavigation }: HeaderProps) => {
             {t('try')}<ArrowRight aria-hidden="true" weight="bold" className="h-4 w-4 max-[350px]:hidden" />
           </HeaderLink>}
           {onLocaleChange ? <button type="button" onClick={onLocaleChange} aria-label={t('switchLanguage')} className="inline-flex header-icon">{t('language')}</button>
-            : <HeaderLink documentNavigation={documentNavigation} href={buildLocaleUrl(pathname, '', '', targetLocale)} hrefLang={targetLocale} onClick={changeLocale} aria-label={t('switchLanguage')} className="inline-flex header-icon">{t('language')}</HeaderLink>}
+            : <a href={buildLocaleUrl(pathname, '', '', targetLocale)} hrefLang={targetLocale} onClick={changeLocale} aria-label={t('switchLanguage')} className="inline-flex header-icon">{t('language')}</a>}
           <noscript>
             <a href={`/${locale}/getting-started`} className="inline-flex min-h-11 items-center text-sm font-bold text-brand-strong">{t('gettingStarted')}</a>
           </noscript>

@@ -23,8 +23,8 @@ function PhoneExample() {
       <div className="mx-auto w-full max-w-[320px] rounded-[28px] border-4 border-[#202032] bg-[radial-gradient(ellipse_at_80%_10%,#c84f81,transparent_58%),linear-gradient(135deg,#202449,#5542ac)] p-3 text-white shadow-xl">
         <div className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-black/70" />
         <div role="status" className="flex items-center justify-center gap-2 pb-3 text-3xl font-bold tabular-nums">
-          <BellRinging size={21} weight="fill" aria-hidden="true" />
-          <span className="sr-only">{t("alarm")}</span>08:{60 - minutes}
+          <BellRinging className={styles.bell} key={minutes} size={21} weight="fill" aria-hidden="true" />
+          <span className="sr-only">{t("alarm")}</span><span>08:<span className={styles.digits} key={minutes}>{60 - minutes}</span></span>
         </div>
         <div className="rounded-2xl bg-white/95 p-3 text-sm text-[#171724]">
           <p className="mb-1.5 text-xs font-bold text-slate-600">{t("preview.widgets.today")}</p>

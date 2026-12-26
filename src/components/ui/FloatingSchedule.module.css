@@ -16,3 +16,42 @@
   .days button { grid-column: span 2; }
   .days button:nth-child(5) { grid-column: 2 / span 2; }
 }
+
+.timeline { height: 88px; padding: 16px 16px 0; }
+.times {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--site-muted);
+}
+.times span { display: grid; gap: 2px; }
+.times span:nth-child(2) { text-align: center; }
+.times span:last-child { text-align: right; }
+.times b {
+  font-size: 21px;
+  line-height: 30px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+  color: var(--site-text);
+}
+.times span:last-child b { color: var(--brand-strong); font-size: 26px; }
+.track {
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  height: 8px;
+  margin-top: 9px;
+  background: var(--site-border);
+  border-radius: 5px;
+}
+.track i { flex: 1; transform-origin: left; }
+.track i:last-child { transform-origin: right; }
+@media (prefers-reduced-motion: no-preference) {
+  .track i { transition: transform 320ms var(--ink-glide), background-color 220ms; }
+  .times span:last-child b { animation: changeTime 250ms var(--ink-glide); }
+}
+@keyframes changeTime { from { transform: translateY(4px); opacity: .55; } }

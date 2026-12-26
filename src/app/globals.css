@@ -199,6 +199,8 @@ main { min-width: 0; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* Keep text, the paper and the phone on the same layout frame during rotation in WebKit. */
+  .hero-layout, .hero-layout * { transition-property: none !important; }
 }
 
 @media (min-width: 1920px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
@@ -236,7 +238,10 @@ main { min-width: 0; }
   .first-visit aside > div:nth-of-type(2) { grid-area: 1 / 2; margin-top: 0; }
 }
 
-#faq label:has([data-more-faq]:not(:checked)) ~ details { display: none; }
+.faq-search:has(input:focus-visible) { outline: 2px solid var(--brand-strong); outline-offset: 2px; }
+.faq-search:has(input:focus-visible) input { outline: none; }
+#faq-list[data-filtering] .faq-more,
+#faq-list:not([data-filtering]) label:has([data-more-faq]:not(:checked)) ~ details { display: none; }
 /* Opens the remaining questions, so it carries the same plus as its neighbours instead of a form tick. */
 .faq-more input {
   flex-shrink: 0;
@@ -362,3 +367,44 @@ button:enabled { cursor: pointer; }
     transition-duration: 70ms;
   }
 }
+
+/* Only the first-visit notice on the home page floats. The footer dialog stays independent. */
+.floating-cookie {
+  position: fixed;
+  z-index: 48;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+}
+.floating-cookie > button {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  color: var(--brand-strong);
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: 50%;
+  box-shadow: 0 5px 18px var(--site-surface-shadow);
+}
+.floating-cookie > button[aria-expanded="true"] {
+  position: absolute;
+  right: 5px;
+  top: 3px;
+  color: var(--site-muted);
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+.floating-cookie > button:hover { color: var(--site-text); }
+.floating-cookie .first-visit { width: 464px; margin: 0; }
+.floating-cookie aside {
+  display: block;
+  padding: 12px 18px 4px;
+  border-radius: 22px;
+  box-shadow: 0 10px 38px var(--site-surface-shadow), 0 3px 8px #080d2210;
+}
+.floating-cookie aside > div:first-child { padding-right: 32px; gap: 8px; }
+.floating-cookie aside h2 { font-size: 17px; }
+.floating-cookie aside > p { margin-top: 4px; line-height: 20px; }
+.floating-cookie aside > div:nth-of-type(2) { margin-top: 10px; }
+.floating-cookie aside > div:last-child { margin-block: 0; }

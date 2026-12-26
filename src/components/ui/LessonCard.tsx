@@ -31,7 +31,7 @@ import {
   User,
   type Icon,
 } from "@phosphor-icons/react";
-import { PointerEvent } from "react";
+import { type ReactNode, type PointerEvent } from "react";
 import { SubjectPattern } from "./SubjectPattern";
 import { cn } from "@/lib/utils/classNames";
 import { getReadableCardStyle } from "@/lib/card-contrast";
@@ -46,6 +46,7 @@ export interface LessonData {
   gradientAngle?: number;
   textColor?: string;
   picture?: string;
+  pattern?: { layer: ReactNode; ink: string };
   icon?: Icon;
   timeStart: string;
   timeEnd: string;
@@ -54,14 +55,15 @@ export interface LessonData {
   displayBuilding?: string;
   teacherName?: string;
   isActive?: boolean;
+  isPast?: boolean;
+  progress?: number;
   timeLeft?: string;
-  activeLabel?: string;
   activeTextColor?: string;
 }
 
 export interface LessonCardProps {
   lesson: LessonData;
-  onClick?: () => void;
+  onClick?: (card: HTMLDivElement) => void;
   className?: string;
   showIcons?: boolean;
   enable3D?: boolean;
@@ -133,18 +135,8 @@ function useElasticFollower(
   return { x, y, transform };
 }
 
-export function LessonCard({
-  lesson,
-  onClick,
-  className,
-  showIcons = true,
-  enable3D = false,
-}: LessonCardProps) {
-  const appearance = resolveLessonAppearance(lesson);
-  const Icon = showIcons && !lesson.picture ? lesson.icon ?? appearance.icon : undefined;
-  const reduceMotion = useReducedMotion();
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
+// Only the tilted decorations need springs for the icon and five text layers.
+function useCardDepth() {
   const tiltX = useMotionValue(0);
   const tiltY = useMotionValue(0);
   const smoothTiltX = useSpring(tiltX, { stiffness: 190, damping: 32 });
@@ -171,6 +163,31 @@ export function LessonCard({
   const roomLayer = useElasticFollower(teacherLayer.x, teacherLayer.y, {
     intensity: 0.68, z: 4, stiffness: 130, damping: 22, mass: 0.95,
   });
+  return { tiltX, tiltY, rotateX, rotateY, iconLayerTransform, titleLayer, typeLayer, timeLayer, teacherLayer, roomLayer };
+}
+
+function TiltedLessonCard(props: LessonCardProps) {
+  const depth = useCardDepth();
+  return <CardContent {...props} depth={depth} />;
+}
+
+export function LessonCard(props: LessonCardProps) {
+  return props.enable3D ? <TiltedLessonCard {...props} /> : <CardContent {...props} />;
+}
+
+function CardContent({
+  lesson,
+  onClick,
+  className,
+  showIcons = true,
+  depth,
+}: LessonCardProps & { depth?: ReturnType<typeof useCardDepth> }) {
+  const enable3D = !!depth;
+  const appearance = resolveLessonAppearance(lesson);
+  const Icon = showIcons && !lesson.picture && !lesson.pattern ? lesson.icon ?? appearance.icon : undefined;
+  const reduceMotion = useReducedMotion();
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
   const spotlight = useMotionTemplate`radial-gradient(210px circle at ${mouseX}px ${mouseY}px, rgba(255,255,255,.22), transparent 74%)`;
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -180,25 +197,26 @@ export function LessonCard({
     mouseX.set(localX);
     mouseY.set(localY);
 
-    if (enable3D && !reduceMotion && event.pointerType === "mouse") {
-      tiltX.set(Math.max(-0.5, Math.min(0.5, localX / bounds.width - 0.5)));
-      tiltY.set(Math.max(-0.5, Math.min(0.5, localY / bounds.height - 0.5)));
+    if (depth && !reduceMotion && event.pointerType === "mouse") {
+      depth.tiltX.set(Math.max(-0.5, Math.min(0.5, localX / bounds.width - 0.5)));
+      depth.tiltY.set(Math.max(-0.5, Math.min(0.5, localY / bounds.height - 0.5)));
     }
   };
 
   const handlePointerLeave = () => {
-    tiltX.set(0);
-    tiltY.set(0);
+    depth?.tiltX.set(0);
+    depth?.tiltY.set(0);
   };
 
   const gradientColors = lesson.gradientColors ?? appearance.gradientColors;
-  const readable = getReadableCardStyle(gradientColors.length >= 2 ? gradientColors : [lesson.subjectColor || appearance.gradientColors[0]]);
+  const colors = gradientColors.length >= 2 ? gradientColors : [lesson.subjectColor || appearance.gradientColors[0]];
+  const readable = getReadableCardStyle(lesson.pattern ? [...colors, lesson.pattern.ink] : colors);
   const contentColor = lesson.picture ? "#ffffff" : lesson.textColor ?? readable.textColor;
   const scrimOpacity = lesson.textColor || lesson.picture ? 0 : readable.scrimOpacity;
   const darkContent = contentColor === "#111827";
   const mutedContentColor = darkContent ? "#111827" : "#ffffff";
   // The app's own chip tones keep text readable over a drawing.
-  const chipBackground = lesson.picture ? "rgba(0,0,0,.55)" : darkContent ? "rgba(255,255,255,.3)" : undefined;
+  const chipBackground = lesson.pattern && !darkContent ? "rgba(0,0,0,.32)" : lesson.picture ? "rgba(0,0,0,.55)" : darkContent ? "rgba(255,255,255,.3)" : undefined;
   const subtleChipBackground = lesson.picture ? "rgba(0,0,0,.46)" : chipBackground;
   const backgroundStyle =
     gradientColors.length >= 2
@@ -214,13 +232,14 @@ export function LessonCard({
       initial="rest"
       whileHover={reduceMotion ? undefined : "hover"}
       onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      onPointerCancel={handlePointerLeave}
-      onClick={onClick}
-      onKeyDown={onClick ? event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onClick(); } } : undefined}
+      onPointerLeave={depth && handlePointerLeave}
+      onPointerCancel={depth && handlePointerLeave}
+      onClick={onClick ? event => onClick(event.currentTarget) : undefined}
+      onKeyDown={onClick ? event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onClick(event.currentTarget); } } : undefined}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
       aria-label={onClick ? lesson.subjectName : undefined}
+      data-class-state={lesson.isActive ? "active" : lesson.isPast ? "past" : undefined}
       data-3d={enable3D ? "on" : "off"}
       style={enable3D ? { perspective: "900px" } : undefined}
       className={cn(
@@ -241,8 +260,8 @@ export function LessonCard({
         style={
           enable3D
             ? {
-                rotateX,
-                rotateY,
+                rotateX: depth.rotateX,
+                rotateY: depth.rotateY,
                 transformStyle: "preserve-3d",
                 transformOrigin: "center center",
                 backfaceVisibility: "hidden",
@@ -261,9 +280,11 @@ export function LessonCard({
         className="absolute inset-0 rounded-[18px] overflow-hidden z-0"
         style={{
           ...backgroundStyle,
+          filter: lesson.isPast ? "saturate(0.38)" : undefined,
           transform: enable3D ? "translateZ(0px)" : undefined,
         }}
       >
+        {lesson.pattern?.layer}
         {/* The previous picture stays underneath until the next one covers it. */}
         <AnimatePresence initial={false}>
           {lesson.picture && (
@@ -285,7 +306,7 @@ export function LessonCard({
           className="absolute inset-0 z-10 overflow-hidden rounded-[18px] pointer-events-none"
           style={
             enable3D
-              ? { transform: iconLayerTransform, transformStyle: "preserve-3d" }
+              ? { transform: depth.iconLayerTransform, transformStyle: "preserve-3d" }
               : { transformStyle: "flat" }
           }
         >
@@ -297,7 +318,7 @@ export function LessonCard({
         aria-hidden="true"
         className="absolute inset-0 z-10 rounded-[18px] opacity-0 transition-opacity duration-300 pointer-events-none group-hover:opacity-100"
         style={{
-          background: spotlight,
+          background: lesson.pattern ? undefined : spotlight,
           transform: enable3D ? "translateZ(22px)" : undefined,
         }}
       />
@@ -321,12 +342,12 @@ export function LessonCard({
       />
 
       {lesson.isActive && (
-        <motion.div
-          animate={reduceMotion ? { opacity: 1 } : { opacity: [0.4, 1, 0.4] }}
-          transition={reduceMotion ? { duration: 0 } : { duration: 2, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute inset-0 rounded-[18px] border-[3.5px] border-black/60 shadow-[inset_0_0_24px_rgba(0,0,0,.6)] dark:border-white/95 dark:shadow-[inset_0_0_24px_rgba(255,255,255,.95)] z-30 pointer-events-none"
-          style={{ transform: enable3D ? "translateZ(22px)" : undefined }}
-        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[16] overflow-hidden rounded-[18px]">
+          <div className="absolute inset-0 origin-left bg-black/20" style={{ transform: `scaleX(${lesson.progress ?? 0})` }} />
+          <div className="absolute inset-x-3 bottom-0.5 h-[3px] overflow-hidden rounded-full bg-black/20">
+            <div className="h-full origin-left rounded-full bg-white" style={{ transform: `scaleX(${lesson.progress ?? 0})` }} />
+          </div>
+        </div>
       )}
 
       <motion.div
@@ -337,20 +358,20 @@ export function LessonCard({
             : undefined
         }
       >
-        <div className="flex flex-row justify-between items-center mb-0.5">
+        <div className="@container/chips flex flex-row justify-between items-center gap-1 mb-0.5">
           <motion.div
             className={cn(
               "flex flex-row items-center px-1.5 py-0.5 rounded-md",
-              lesson.isActive ? "bg-zinc-950 dark:bg-white" : "bg-black/35"
+              lesson.isActive ? "bg-white" : "bg-black/35"
             )}
-            style={{ transform: enable3D ? timeLayer.transform : undefined, backgroundColor: lesson.isActive ? undefined : chipBackground }}
+            style={{ transform: depth?.timeLayer.transform, backgroundColor: lesson.isActive ? undefined : chipBackground }}
           >
-            {showIcons && <div className="w-3 h-3 flex items-center justify-center mr-1">
+            {showIcons && <div className={cn("w-3 h-3 flex items-center justify-center mr-1", lesson.isActive && "@max-[235px]/chips:hidden")}>
               {lesson.isActive ? (
                 <Hourglass
                   size={11}
                   weight="fill"
-                  style={{ color: lesson.activeTextColor || "var(--background)" }}
+                  style={{ color: lesson.activeTextColor || "#111827" }}
                 />
               ) : (
                 <Clock size={11} color={contentColor} weight="regular" />
@@ -359,12 +380,12 @@ export function LessonCard({
             <span
               className={cn(
                 "text-[11px] font-bold tabular-nums",
-                lesson.isActive ? "" : "text-white"
+                lesson.isActive ? "whitespace-nowrap @max-[220px]/chips:tracking-tight" : "text-white"
               )}
-              style={{ color: lesson.isActive ? lesson.activeTextColor || "var(--background)" : contentColor }}
+              style={{ color: lesson.isActive ? lesson.activeTextColor || "#111827" : contentColor }}
             >
               {lesson.isActive
-                ? `${lesson.activeLabel || "Left"} ${lesson.timeLeft}`
+                ? lesson.timeLeft
                 : `${lesson.timeStart} - ${lesson.timeEnd}`}
             </span>
           </motion.div>
@@ -372,9 +393,9 @@ export function LessonCard({
           {lesson.displayType && (
             <motion.div
               className="bg-white/15 px-1.5 py-[2px] rounded-md border border-white/30"
-              style={{ transform: enable3D ? typeLayer.transform : undefined, backgroundColor: chipBackground }}
+              style={{ transform: depth?.typeLayer.transform, backgroundColor: chipBackground }}
             >
-              <span className="text-white text-[8px] font-extrabold uppercase tracking-widest" style={{ color: contentColor }}>
+              <span className="text-white text-[8px] font-extrabold uppercase tracking-widest @max-[220px]/chips:tracking-normal" style={{ color: contentColor }}>
                 {lesson.displayType}
               </span>
             </motion.div>
@@ -383,7 +404,7 @@ export function LessonCard({
 
         <motion.div
           className="my-0.5"
-          style={{ transform: enable3D ? titleLayer.transform : undefined }}
+          style={{ transform: depth?.titleLayer.transform }}
         >
           <span className="text-[17px] font-extrabold text-white drop-shadow-sm line-clamp-1" style={{ color: contentColor, filter: darkContent ? "none" : undefined }}>
             {lesson.subjectName}
@@ -393,7 +414,7 @@ export function LessonCard({
         <div className="flex flex-row items-center mt-0.5 gap-2.5">
           <motion.div
             className="flex flex-row items-center bg-black/15 px-[5px] py-0.5 rounded-[5px] max-w-[55%] mr-0"
-            style={{ transform: enable3D ? teacherLayer.transform : undefined, backgroundColor: subtleChipBackground }}
+            style={{ transform: depth?.teacherLayer.transform, backgroundColor: subtleChipBackground }}
           >
               {showIcons && <div className="w-3 h-3 flex items-center justify-center mr-1">
                 <User size={11} color={mutedContentColor} weight="fill" />
@@ -406,7 +427,7 @@ export function LessonCard({
           {(lesson.displayRoom || lesson.displayBuilding) && (
             <motion.div
               className="flex flex-row items-center bg-black/15 px-1.5 py-0.5 rounded-md max-w-[55%]"
-              style={{ transform: enable3D ? roomLayer.transform : undefined, backgroundColor: subtleChipBackground }}
+              style={{ transform: depth?.roomLayer.transform, backgroundColor: subtleChipBackground }}
             >
               {showIcons && <div className="w-3 h-3 flex items-center justify-center mr-1">
                 <MapPin size={11} color={mutedContentColor} weight="fill" />

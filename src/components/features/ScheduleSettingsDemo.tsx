@@ -11,7 +11,10 @@ import {
   SettingRow,
   SettingsGroup,
 } from "./DemoPrimitives";
-import { FloatingSchedule, makeSlots } from "@/components/ui/FloatingSchedule";
+import { makeSlots, slots as fallbackSlots } from "@/lib/demo-schedule";
+import { FloatingSchedule } from "@/components/ui/FloatingSchedule";
+import { useScheduleDay } from "@/components/ui/useScheduleDay";
+import { resolveLessonAppearance } from "@/components/ui/LessonCard";
 import styles from "./features.module.css";
 
 const initialSettings = {
@@ -22,8 +25,6 @@ const initialSettings = {
   reminder: "30",
   autoLink: true,
 };
-
-const fallbackSlots = makeSlots({ start: 540, duration: 90, pause: 10 });
 
 export function ScheduleSettingsDemo({ render }: DemoRenderProps) {
   const t = useTranslations("Features.ui");
@@ -51,12 +52,14 @@ export function ScheduleSettingsDemo({ render }: DemoRenderProps) {
   const startError = !draft.start ? t("startRequired") : crossesMidnight ? t("invalidTiming") : undefined;
   const valid = !startError && !durationError && !pauseError;
   const slots = useMemo(() => valid ? makeSlots({ start, duration, pause }) : null, [valid, start, duration, pause]);
+  const repeat = Number(draft.repeat);
+  const schedule = useScheduleDay(slots ?? fallbackSlots, repeat);
   const preview = (
     <>
       <QuickChoice label={t("allBreaks")} title={week("breakLabel")} value={draft.pause} onChange={(pause) => update({ pause })}
         options={[5, 10, 20].map((count) => ({ id: String(count), label: t("minutes", { count }) }))} />
       <div data-demo="week" aria-hidden={!valid} inert={!valid}>
-        <FloatingSchedule slots={slots ?? fallbackSlots} />
+        <FloatingSchedule schedule={schedule} repeat={repeat} />
       </div>
     </>
   );
@@ -142,12 +145,16 @@ export function ScheduleSettingsDemo({ render }: DemoRenderProps) {
         {pauseError && <p id={`${id}-pause`} role="alert" className={styles.error}>{pauseError}</p>}
       </SettingsGroup>
       <div className={styles.slotList} aria-live="polite">
-        {slots?.map(({ start, end }, index) => (
-          <div key={index} className={styles.slot}>
-            <span>{t("lessonNumber", { number: index + 1 })}</span>
-            <strong>{start} – {end}</strong>
-          </div>
-        ))}
+        {slots?.map(({ start, end }, index) => {
+          const lesson = schedule.lessons.find(item => item.timeStart === start);
+          return (
+            <div key={index} className={styles.slot}
+              style={lesson ? { "--slot-color": resolveLessonAppearance(lesson).gradientColors[0] } as React.CSSProperties : undefined}>
+              <span>{lesson?.subjectName ?? t("freeSlot")}</span>
+              <strong>{start} – {end}</strong>
+            </div>
+          );
+        })}
       </div>
       <details className={styles.moreSettings}>
         <summary>{t("scheduleDetails")}</summary>

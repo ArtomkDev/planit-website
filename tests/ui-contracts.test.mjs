@@ -178,3 +178,61 @@ test('secondary and feedback text tokens meet contrast requirements in both them
     }
   }
 });
+
+const { nextStudyDay, makeSlots, slots, classState, getDateKey, cycleDay, exampleEndTimes } = await loadModule('src/lib/demo-schedule.ts');
+
+test('automatic day follows local class endings, weekends, year and both weeks', () => {
+  for (const [at, expected, week] of [
+    ['2026-12-28T08:59', '2026-12-28', 0],
+    ['2026-12-29T10:30', '2026-12-29', 0],
+    ['2026-12-30T12:09:59', '2026-12-30', 0],
+    ['2026-12-30T12:10', '2026-12-31', 0],
+    ['2027-01-01T13:50', '2027-01-04', 1],
+    ['2027-01-03T14:00', '2027-01-04', 1],
+    ['2027-01-08T12:10', '2027-01-11', 0],
+    ['2026-03-27T23:59', '2026-03-30', 1],
+    ['2026-10-23T23:59', '2026-10-26', 1],
+  ]) {
+    const selected = nextStudyDay(new Date(at), exampleEndTimes);
+    assert.equal(getDateKey(selected), expected, at);
+    assert.equal(cycleDay(selected).week, week, at);
+  }
+  const now = new Date(2026, 11, 28, 17);
+  assert.equal(getDateKey(nextStudyDay(now, () => [])), '2026-12-28');
+  assert.equal(getDateKey(nextStudyDay(now, date => date.getDate() === 11 ? [600] : [])), '2027-01-11');
+});
+
+test('the schedule editor respects custom timing and wraps at the selected cycle length', () => {
+  const early = makeSlots({ start: 480, duration: 60, pause: 5 });
+  const monday = new Date(2026, 8, 7, 10, 5);
+  const custom = date => exampleEndTimes(date, early);
+  assert.deepEqual(custom(monday), [540, 605]);
+  assert.equal(getDateKey(nextStudyDay(monday, custom)), '2026-09-08');
+  assert.equal(getDateKey(nextStudyDay(monday, exampleEndTimes)), '2026-09-07');
+  for (const length of [1, 2, 3, 4]) {
+    for (let week = -1; week <= length; week++) {
+      const date = new Date(2026, 8, 7 + week * 7, 9);
+      assert.equal(cycleDay(date, length).week, (week + length) % length);
+      assert.equal(exampleEndTimes(date, early, length).length, 2);
+    }
+  }
+});
+
+test('elapsed classes, countdown and exact boundaries use the selected calendar date', () => {
+  const date = new Date(2026, 11, 28, 12);
+  const state = (hour, minute, day = 28) => classState(slots[0], date, new Date(2026, 11, day, hour, minute, 59));
+  assert.equal(state(8, 59).isActive, false);
+  assert.equal(state(9, 0).remaining, 90);
+  assert.equal(state(9, 45).progress, .5);
+  assert.equal(state(10, 29).remaining, 1);
+  assert.equal(state(10, 30).isPast, true);
+  assert.equal(state(10, 30).isActive, false);
+  assert.equal(state(9, 5, 27).isPast, false);
+  assert.equal(state(9, 5, 29).isPast, true);
+});
+
+test('ink can require a different foreground than the base gradient alone', () => {
+  const readable = getReadableCardStyle(['#ffffff', '#ffeeff', '#000000']);
+  assert.equal(readable.textColor, '#ffffff');
+  assert.ok(readable.scrimOpacity > 0);
+});

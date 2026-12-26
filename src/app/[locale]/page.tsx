@@ -1,4 +1,5 @@
 import { ClientMessages } from "@/components/i18n/ClientMessages";
+import { ExampleTasksProvider } from "@/components/ui/ExampleTasks";
 import { Hero } from "@/components/ui/Hero";
 import { WhyPlanIt } from "@/components/ui/WhyPlanIt";
 import { AppShowcase } from "@/components/ui/AppShowcase";
@@ -61,15 +62,17 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <WebsiteIdentity />
       <MarketingAnalytics />
       <ClientMessages locale={locale} namespaces={["Hero", "Navigation", "DecorativeCards", "Features", "OrbitChat", "AppShowcase", "Platforms", "CTA"]}>
-        <Hero />
-        <div className="relative isolate flex w-full flex-col">
-          <WhyPlanIt />
-          <FeatureShowcase replies={{ free: orbit("freeAI"), orbit: orbit("orbitAI") }} />
-          <AppShowcase />
-          <Platforms />
-          <FAQ items={faqItems} />
-          <CallToAction />
-        </div>
+        <ExampleTasksProvider>
+          <Hero />
+          <div className="relative isolate flex w-full flex-col">
+            <WhyPlanIt />
+            <FeatureShowcase replies={{ free: orbit("freeAI"), orbit: orbit("orbitAI") }} />
+            <AppShowcase />
+            <Platforms />
+            <FAQ items={faqItems} />
+            <CallToAction />
+          </div>
+        </ExampleTasksProvider>
       </ClientMessages>
     </div>
   );

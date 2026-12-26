@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUp, ArrowsLeftRight, Atom, Calculator, FilePdf, Palette, Paperclip } from "@phosphor-icons/react";
+import { ArrowRight, ArrowsLeftRight, Atom, Calculator, FilePdf, Palette, Paperclip } from "@phosphor-icons/react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -33,9 +33,8 @@ export function OrbitChat({ replies }: { replies: { free: string; orbit: string 
   const banner = useRef<HTMLElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   // The finished example is the markup, so the block makes sense before and without scripts.
-  const [{ active, phase, typed, played }, setChat] = useState({ active: 0, phase: "done" as Phase, typed: 0, played: false });
+  const [{ active, phase, played }, setChat] = useState({ active: 0, phase: "done" as Phase, played: false });
   const [announce, setAnnounce] = useState(false);
-  const request = t(`${requests[active].id}.request`);
 
   // The sky stays active on return, independently of the one-time chat example.
   useEffect(() => {
@@ -56,34 +55,49 @@ export function OrbitChat({ replies }: { replies: { free: string; orbit: string 
   }, []);
 
   useEffect(() => {
-    if (prefersStill() || !screen.current) return;
+    if (!screen.current) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finish = () => {
+      if (motion.matches || document.hidden) {
+        setChat(chat => chat.phase === "done" ? chat : { ...chat, phase: "done", played: true });
+      }
+    };
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= 0.55) {
+      if (motion.matches || document.hidden) {
+        finish();
+      } else if (entry.intersectionRatio >= 0.55) {
         observer.disconnect();
-        setChat(chat => chat.played ? chat : { ...chat, phase: "typing", typed: 0, played: true });
+        setChat(chat => chat.played ? chat : { ...chat, phase: "typing", played: true });
       } else {
         setChat(chat => chat.played ? chat : { ...chat, phase: "ready" });
       }
     }, { threshold: [0, 0.55] });
     observer.observe(screen.current);
-    return () => observer.disconnect();
+    motion.addEventListener("change", finish);
+    document.addEventListener("visibilitychange", finish);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", finish);
+      document.removeEventListener("visibilitychange", finish);
+    };
   }, []);
 
   useEffect(() => {
     if (phase === "ready" || phase === "done") return;
-    const finished = typed === request.length;
-    const delay = phase === "thinking" ? 2100 : finished ? 450 : typed ? 30 + (typed * 37) % 41 : 500;
-    const timer = setTimeout(() => setChat(chat => phase === "thinking" ? { ...chat, phase: "done" }
-      : finished ? { ...chat, phase: "thinking" } : { ...chat, typed: typed + 1 }), delay);
-    return () => clearTimeout(timer);
-  }, [phase, typed, request.length]);
+    // One transition per phase, independent of the length and language of the message.
+    const timer = window.setTimeout(() => {
+      setChat(chat => chat.active === active && chat.phase === phase
+        ? { ...chat, phase: phase === "typing" ? "thinking" : "done" }
+        : chat);
+    }, phase === "typing" ? 380 : 560);
+    return () => window.clearTimeout(timer);
+  }, [active, phase]);
 
   function play(index: number) {
     setAnnounce(true);
-    setChat({ active: index, phase: prefersStill() ? "done" : "typing", typed: 0, played: true });
+    setChat({ active: index, phase: prefersStill() ? "done" : "typing", played: true });
   }
   const layer = (index: number) => ({ "data-on": index === active, "aria-hidden": index !== active });
-  const reply = phase === "done" ? t(`${requests[active].id}.answer`) : t(phase === "thinking" ? "thinking" : "hello");
 
   return (
     <section ref={banner} id="orbit-plan" aria-labelledby="orbit-plan-title" className={styles.banner}>
@@ -95,8 +109,9 @@ export function OrbitChat({ replies }: { replies: { free: string; orbit: string 
           {t("title")}
         </h3>
         <p className="mt-3 max-w-md text-pretty font-medium text-indigo-100 lg:text-lg">
-          {t("body", replies)}
+          {t("body")}
         </p>
+        <p className="mt-4 max-w-sm text-pretty text-sm leading-6 text-indigo-200">{t("limits", replies)}</p>
       </div>
       <div ref={screen} data-demo="orbit" data-phase={phase} className={styles.screen}>
         <div className={styles.heading}><strong>{t("schedule")}</strong><span>{t("example")}</span></div>
@@ -133,8 +148,13 @@ export function OrbitChat({ replies }: { replies: { free: string; orbit: string 
         <div className={styles.reply}>
           <AssistantMark className={styles.planet}
             state={phase === "typing" ? "listening" : phase === "thinking" ? "thinking" : phase === "done" && played ? "answered" : "idle"} />
-          <p role={announce ? "status" : undefined}>
-            <strong key={reply}>{reply}</strong>
+          <p role={announce ? "status" : undefined} aria-atomic="true">
+            <span className={styles.answers}>
+              {requests.map(({ id }, index) => (
+                <strong aria-hidden={phase !== "done" || index !== active || undefined} key={id}>{t(`${id}.answer`)}</strong>
+              ))}
+              {phase !== "done" && <strong key={phase}>{t(phase === "thinking" ? "thinking" : "hello")}</strong>}
+            </span>
             <span className={styles.note}>{t("ready")}</span>
           </p>
         </div>
@@ -145,15 +165,6 @@ export function OrbitChat({ replies }: { replies: { free: string; orbit: string 
                 <Icon size={20} weight="bold" aria-hidden="true" />{t(`${id}.chip`)}
               </button>
             ))}
-          </div>
-          <div aria-hidden="true" className={styles.input}>
-            <div className={styles.layers}>
-              {requests.map(({ id }) => <span key={id} data-on="false">{t(`${id}.request`)}</span>)}
-              {phase === "typing"
-                ? <span data-on="true">{request.slice(0, typed)}<i className={styles.caret} /></span>
-                : <span data-on="true" className={styles.placeholder}>{t("placeholder")}</span>}
-            </div>
-            <span className={styles.send} data-full={phase === "typing" && typed > 0}><ArrowUp size={20} weight="bold" /></span>
           </div>
         </div>
       </div>

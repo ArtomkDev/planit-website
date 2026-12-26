@@ -54,7 +54,7 @@ export function OrbitPrice({ fallback, period }: { fallback?: string; period?: s
   }, []);
 
   return (
-    <span ref={label} className="inline-block" data-orbit-price="" aria-live="polite">
+    <span ref={label} className="inline-block" data-orbit-price="" data-amount={price ? "" : undefined} aria-live="polite">
       {price ? <>{price}{period && <span className="text-sm font-normal tracking-normal sm:text-base"> {period}</span>}</> : fallback}
     </span>
   );

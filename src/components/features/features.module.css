@@ -259,10 +259,14 @@
   min-width: 0;
   transform-origin: 50% 80%;
 }
-.quick, .openEditor { display: none; }
-@media (max-width: 767px) and (scripting: enabled) {
-  .quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
-  .quick span { margin-right: 4px; font-size: 15px; font-weight: 700; }
+.openEditor { display: none; }
+@media (scripting: none), (min-width: 768px) {
+  .quick { display: none; }
+}
+@media (scripting: enabled) {
+  .feature[data-feature="schedule"] .quick { display: flex; }
+  .quick { flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .quick span { margin-right: 2px; font-size: 15px; font-weight: 700; }
   .quick button {
     flex: 1 0 auto;
     min-height: 48px;
@@ -274,6 +278,10 @@
     font-weight: 700;
   }
   .quick [aria-pressed="true"] { border-color: var(--site-text); background: var(--site-text); color: var(--site-bg); }
+  .quick button:hover { border-color: var(--site-text); }
+}
+@media (max-width: 767px) and (scripting: enabled) {
+  .quick { display: flex; }
   .lessonPreview + .quick { margin-block: 22px 0; }
   .openEditor {
     display: flex;
@@ -978,8 +986,8 @@ button.settingRow:hover {
   padding: 12px 3px;
   text-align: center;
 }
-.slot span { color: var(--demo-muted); font-size: 12px; font-weight: 600; }
-.slot strong { display: block; font-size: 14px; line-height: 1.5; }
+.slot span { display: grid; align-content: center; min-height: 30px; color: var(--demo-muted); font-size: 12px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.slot strong { display: block; flex: none; font-size: 14px; line-height: 1.5; }
 .slot::after {
   content: "";
   display: block;
@@ -987,23 +995,24 @@ button.settingRow:hover {
   height: 4px;
   margin: 8px auto 0;
   border-radius: 8px;
-  background: var(--brand);
+  background: var(--slot-color, var(--demo-border));
+  transition: background-color 220ms;
 }
-.slot:nth-child(2)::after { background: #9866ef; }
-.slot:last-child::after { background: #1ac9a0; }
 .feature[data-feature="schedule"] .field {
   display: grid;
   grid-template-columns: 1fr minmax(92px, auto);
 }
-/* Room for "09:00 AM" next to the browser's clock button. */
-.feature[data-feature="schedule"] .field .input { width: clamp(112px, 34vw, 132px); padding-inline: 8px; }
+.feature[data-feature="schedule"] .field .input[type="number"] { width: clamp(112px, 34vw, 132px); padding-inline: 8px; }
+/* Firefox needs space for the entire AM/PM segment and the native clock button. */
+.field .input[type="time"] { width: 128px; padding-inline: 6px; }
 .input::-webkit-calendar-picker-indicator { margin-inline-start: 4px; }
 .input::-webkit-datetime-edit { display: flex; justify-content: center; }
 .feature [data-demo="week"][inert] { opacity: .4; }
 @media (max-width: 426px), (min-width: 768px) and (max-width: 864px) {
   .slotList { grid-template-columns: 1fr; min-height: 136px; }
   .slot { display: flex; gap: 8px; align-items: center; padding: 8px 10px; }
-  .slot::after { order: -1; width: 4px; height: 26px; margin: 0; }
+  .slot span { min-height: 0; text-align: left; }
+  .slot::after { flex: none; order: -1; width: 4px; height: 26px; margin: 0; }
   .slot strong { margin-left: auto; }
 }
 .saved {
@@ -1055,6 +1064,8 @@ button.settingRow:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Switch the section's width together with its grid when a phone rotates. */
+  .section,
   .section *,
   .section *::before,
   .section *::after {
@@ -1114,3 +1125,88 @@ button.settingRow:hover {
   .choicesNav { padding: 4px; }
   .choicesNav a { font-size: clamp(11px, 3.2vw, 13px); }
 }
+
+/* Keep all four fill types legible in the narrow, expandable editor. */
+.gradientControls { container-type: inline-size; }
+.gradientControls .tabs button { padding-inline: 3px; }
+@container (max-width: 358px) {
+  .gradientControls .tabs:has(> :nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gradientControls .tabs button { font-size: 13px; }
+  .gradientControls .tabs:not(:has(> :nth-child(4))) button { flex-basis: auto; }
+}
+.patternPresets, .motifs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.patternPresets { margin-block: 18px 8px; }
+.motifs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.patternPresets button, .motifs button {
+  position: relative;
+  min-height: 48px;
+  overflow: hidden;
+  border-radius: 12px;
+  cursor: pointer;
+  background: var(--site-surface);
+}
+.patternPresets button { height: 58px; }
+.motifs button { border: 1px solid var(--demo-border); }
+.patternPresets [aria-pressed="true"], .motifs [aria-pressed="true"] { outline: 2px solid var(--site-text); outline-offset: 2px; }
+.patternPresets button:focus-visible, .motifs button:focus-visible { outline: 3px solid var(--brand-strong); outline-offset: 2px; }
+.patternPresets button > svg:last-child:not([data-pattern]), .motifs button > svg:last-child:not([data-pattern]) {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  top: 4px;
+  right: 4px;
+  border-radius: 50%;
+  background: #1d4ed8;
+  color: white;
+  border: 1.5px solid white;
+  padding: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .patternPresets button, .motifs button { transition: transform .16s var(--ink-glide); }
+  .patternPresets button:hover, .motifs button:hover { transform: translateY(-2px); }
+  .patternPresets button:active, .motifs button:active { transform: scale(.97); }
+}
+.patternColors { display: flex; gap: 6px; }
+.patternColors button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--demo-surface);
+  border: 1px solid var(--demo-control-border);
+}
+.patternColors button:last-child { flex: 0 0 44px; }
+.patternColors button[aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--demo-accent); border-color: var(--demo-accent); }
+.patternColors i { width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--demo-border); }
+@container (max-width: 312px) {
+  .patternColors button { flex-direction: column; gap: 2px; font-size: 12px; }
+}
+.patternPosition { display: grid; gap: 8px; }
+.patternPosition label { display: grid; grid-template-columns: 1fr auto; font-size: 14px; font-weight: 650; }
+.patternPosition span { font-variant-numeric: tabular-nums; }
+.patternPosition input { width: 100%; grid-column: 1 / -1; accent-color: var(--demo-accent); height: 44px; cursor: ew-resize; }
+.patternResult { display: none; }
+/* On phones the main card is above the editor and can be off screen. */
+@media (max-width: 767px) {
+  .patternResult {
+    display: block;
+    position: sticky;
+    top: 68px;
+    height: 58px;
+    z-index: 4;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 0 4px var(--demo-bg);
+    pointer-events: none;
+  }
+  .patternResult ~ * :is(button, input) { scroll-margin-top: 136px; }
+}
+@media (scripting: none) { .patternPresets { display: none; } }

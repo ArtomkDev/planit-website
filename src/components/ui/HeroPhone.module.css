@@ -5,17 +5,19 @@
   --ink: #18181b;
   --dim: #565d6b;
   --line: #dfe2ea;
-  --accent-text: var(--accent);
+  --accent-text: color-mix(in srgb, var(--accent) 86%, #111827);
   position: relative;
   z-index: 1;
-  width: min(100%, 300px);
+  width: min(100%, 312px);
   margin-inline: auto;
   overflow: hidden;
-  border: 7px solid #202032;
+  border: 7px solid #1b1c28;
+  outline: 1px solid #767889;
+  outline-offset: -1px;
   border-radius: 44px;
   background: var(--screen);
   color: var(--ink);
-  box-shadow: 0 30px 60px -28px #0f172a90, 0 0 0 1px #ffffff40;
+  box-shadow: 0 32px 54px -24px #11132855, 0 7px 12px -7px #14152566, 0 0 0 2px #343442, 0 0 0 3px #ffffff50;
   text-align: left;
 }
 :global(.dark) .phone:not([data-look]), .phone[data-look="dark"] {
@@ -40,25 +42,69 @@
 .status i { height: 19px; border-radius: 99px; background: #0d0d16; }
 .status b { justify-self: end; width: 22px; height: 11px; border: 1.5px solid; border-radius: 4px; background: linear-gradient(90deg, currentColor 65%, transparent 65%) 1.5px 1.5px / calc(100% - 3px) calc(100% - 3px) no-repeat; }
 
-.screen { position: relative; height: 350px; padding: 6px 11px 0; overflow: hidden; }
+.screen { position: relative; height: 358px; padding: 0 11px; overflow: hidden; }
 .title {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 32px;
+  min-height: 44px;
   padding-inline: 3px;
   font-size: 16px;
   font-weight: 850;
   letter-spacing: -.02em;
   line-height: 1.2;
 }
-.title span { color: var(--dim); font-size: 12px; font-weight: 650; letter-spacing: 0; }
+.title > span:first-child::first-letter { text-transform: uppercase; }
+.progress { color: var(--dim); font-size: 12px; font-weight: 650; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.week {
+  min-height: 44px;
+  border-radius: 12px;
+  margin-right: -3px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.week span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 10px;
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: 0;
+}
+@container (max-width: 290px) {
+  .title { font-size: 14px; }
+  .week span { padding-inline: 6px; font-size: 11px; }
+}
+.breakTime {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--dim);
+}
+.breakTime::before, .breakTime::after {
+  content: "";
+  flex: 1;
+  border-top: 1px dashed var(--line);
+  margin-inline: 6px;
+}
+@media (scripting: none) {
+  .screen { height: auto; padding-bottom: 20px; }
+}
 
 .days {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  margin: 4px 0 10px;
+  margin: 0 0 10px;
   padding: 3px;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -74,11 +120,31 @@
   line-height: 1.25;
 }
 .days b { display: block; min-height: 19px; color: var(--ink); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.days [aria-pressed="true"], .days [aria-pressed="true"] b { color: #fff; }
-.days [aria-pressed="true"] { background: var(--accent); }
+.dayMarker, .tabMarker {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+.dayMarker {
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 7);
+  border: 1.5px solid var(--accent-text);
+}
+.days [aria-pressed="true"], .days [aria-pressed="true"] b { color: var(--accent-text); }
+.days [aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 2px;
+  left: calc(50% - 6px);
+  bottom: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
 
 .lessons { display: grid; gap: 8px; }
-.lessons [role="button"] { cursor: pointer; }
+.schedule [role="button"] { cursor: pointer; }
 .empty { display: grid; place-content: center; justify-items: center; gap: 6px; min-height: 200px; color: var(--dim); font-size: 15px; font-weight: 700; }
 
 .task {
@@ -102,6 +168,7 @@
 
 .looks { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 6px; }
 .looks button {
+  position: relative;
   display: grid;
   min-height: 112px;
   place-content: center;
@@ -115,13 +182,25 @@
 .looks [data-look="light"] { background: #fff; color: #18181b; }
 .looks [data-look="dark"] { background: #17171d; color: #fafafa; }
 .looks [aria-pressed="true"] { border-color: var(--accent-text); }
+.looks [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 7px;
+  height: 12px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
 .accents { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 14px; padding: 8px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
 .accents button { display: grid; min-height: 48px; place-items: center; border-radius: 14px; }
 .accents i { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; color: transparent; }
 .accents [aria-pressed="true"] i { color: #fff; }
 
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); padding: 5px 8px 11px; border-top: 1px solid var(--line); background: var(--surface); }
-.tabs button { display: grid; min-height: 48px; justify-items: center; align-content: center; gap: 2px; border-radius: 14px; color: var(--dim); font-size: 11px; font-weight: 700; }
+.tabMarker { inset: 5px auto 11px 8px; width: calc((100% - 16px) / 3); }
+.tabs { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 5px 8px 11px; border-top: 1px solid var(--line); background: var(--surface); }
+.tabs button { position: relative; display: grid; min-height: 48px; justify-items: center; align-content: center; gap: 2px; border-radius: 14px; color: var(--dim); font-size: 11px; font-weight: 700; }
 .tabs [aria-pressed="true"] { color: var(--accent-text); }
 
 .sheet { position: absolute; z-index: 40; inset: 0; display: flex; align-items: flex-end; }
@@ -136,22 +215,57 @@
 
 @media (hover: hover) {
   .days button:not([aria-pressed="true"]):hover, .tabs button:hover, .sheet .title button:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .week:hover span { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
   .task:hover { border-color: var(--accent-text); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .days button, .task i, .task b { transition: background-color 160ms, color 160ms, border-color 160ms; }
-  .lessons > * { animation: arrive 260ms cubic-bezier(.2, .8, .2, 1) backwards; }
+  .week span, .tabs button, .accents i, .looks button { transition: transform 170ms var(--ink-glide), background-color 160ms; }
+  .week:active span, .tabs button:active, .accents button:active i, .looks button:active { transform: scale(.95); }
+  .task i, .task b { transition: background-color 160ms, color 160ms, border-color 160ms; }
+  .days button, .task { transition: transform 140ms var(--ink-glide); }
+  .days button:active, .task:active { transform: scale(.96); }
+  .lessons > * { animation: arrive 260ms var(--ink-glide) backwards; }
   .lessons > :nth-child(2) { animation-delay: 40ms; }
   .lessons > :nth-child(3) { animation-delay: 80ms; }
-  /* On arrival the cards wait for the sheet to be read. */
-  .lessons[data-first] > * { animation: develop 620ms cubic-bezier(.2, .8, .2, 1) 820ms backwards; }
-  .lessons[data-first] > :nth-child(2) { animation-delay: 960ms; }
-  .sheet > div { animation: rise 260ms cubic-bezier(.2, .8, .2, 1); }
-  .backdrop { animation: fade 200ms; }
-  .days [data-hint]::after { content: ""; position: absolute; inset: 2px; border: 2px solid var(--accent); border-radius: 12px; opacity: 0; animation: hint 1100ms ease-out 2400ms 3; }
+  .schedule[data-direction] > * { animation: changeDay 310ms var(--ink-glide) backwards; }
+  .schedule[data-direction] > :nth-child(2) { animation-delay: 32ms; }
+  .looks, .accents { animation: arrive 240ms var(--ink-glide) backwards; }
+  .accents { animation-delay: 40ms; }
+  .task[aria-checked="true"] svg { animation: tick 260ms var(--ink-glide); }
+  .phone { transition: background-color 220ms, color 220ms; }
+  .days [data-hint]::after { content: ""; position: absolute; inset: 2px; border: 2px solid var(--accent); border-radius: 12px; opacity: 0; animation: hint 1100ms ease-out 2000ms 1; }
 }
 @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
-@keyframes develop { from { opacity: .25; transform: translateY(-6px) rotate(-1deg) scale(.96); } }
-@keyframes rise { from { transform: translateY(100%); } }
-@keyframes fade { from { opacity: 0; } }
+@keyframes changeDay { from { opacity: .35; transform: translateX(var(--entry)); } }
+@keyframes tick { from { opacity: 0; transform: scale(.6) rotate(-14deg); } }
 @keyframes hint { 0% { opacity: 0; transform: scale(.8); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.25); } }
+
+.days, .schedule { touch-action: pan-y pinch-zoom; }
+.days [aria-current="date"]:not([aria-pressed="true"]) {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.days [aria-current="date"]:not([aria-pressed="true"]) b,
+.days [aria-current="date"]:not([aria-pressed="true"]),
+.breakTime[data-active], .reset { color: var(--accent-text); }
+.reset { display: flex; gap: 5px; align-items: center; min-height: 44px; border-radius: 10px; }
+.reset span::first-letter { text-transform: uppercase; }
+.days [data-lessons]:not([aria-pressed="true"])::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 2px);
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+/* Keep the frame at its actual size so the snow can follow its top edge. */
+@media (min-width: 80rem) and (min-height: 45rem) {
+  .phone { width: 350px; border-radius: 49px; border-width: 8px; }
+  .phone > * { zoom: 1.12; }
+}
+@media (min-width: 80rem) and (min-height: 53.75rem) {
+  .phone { width: 374px; border-radius: 52px; }
+  .phone > * { zoom: 1.2; }
+}

@@ -1,3 +1,4 @@
+import { FAQSearch } from "./FAQSearch";
 import { OrbitPrice } from "@/components/ui/OrbitPrice";
 import { Fragment } from "react";
 import Link from "next/link";
@@ -43,6 +44,15 @@ export function FAQItem({ group, item, question, answer, children }: {
   );
 }
 
+export async function SearchableQuestions({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations("FAQ");
+  return (
+    <FAQSearch label={t("search")} clear={t("clear")} empty={t("empty")} matches={t("matches", { count: "{count}" })}>
+      {children}
+    </FAQSearch>
+  );
+}
+
 export async function FAQ({ items }: { items: Awaited<ReturnType<typeof getFaqItems>> }) {
   const t = await getTranslations("FAQ");
   const locale = await getLocale();
@@ -60,7 +70,7 @@ export async function FAQ({ items }: { items: Awaited<ReturnType<typeof getFaqIt
         <div className="mt-12 max-lg:hidden"><AskNote /></div>
       </div>
       <div>
-      <div className="mt-6 divide-y divide-site-border border-y border-site-border lg:mt-2">
+      <SearchableQuestions>
         {items.map(({ item, question, answer }, index) => (
           <Fragment key={item}>
             {index === 6 && (
@@ -94,7 +104,7 @@ export async function FAQ({ items }: { items: Awaited<ReturnType<typeof getFaqIt
             </FAQItem>
           </Fragment>
         ))}
-      </div>
+      </SearchableQuestions>
       <div className="mt-6 flex flex-wrap items-center gap-x-6">
         <Link href={`/${locale}/wiki/delete`} className="inline-flex min-h-11 items-center text-sm font-semibold text-site-muted underline decoration-site-border-strong underline-offset-4 hover:text-site-text">{nav("delete")}</Link>
         <Link href={`/${locale}/wiki/privacy`} className="inline-flex min-h-11 items-center text-sm font-semibold text-site-muted underline decoration-site-border-strong underline-offset-4 hover:text-site-text">{t("privacyLink")}</Link>

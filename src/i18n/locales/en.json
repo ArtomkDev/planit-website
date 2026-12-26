@@ -130,7 +130,7 @@
   },
   "Hero": {
     "badge": "For school and university",
-    "ctaPrimary": "Try for free",
+    "ctaPrimary": "Try the web app",
     "ctaSecondary": "Download",
     "preview": {
       "eyebrow": "Today",
@@ -141,8 +141,7 @@
       "metricCaption": "breaks are configured separately",
       "lessonLabel": "class",
       "breakLabel": "Break",
-      "minutesLabel": "min",
-      "activeLabel": "Left",
+      "activeLabel": "{minutes} min left",
       "scheduleName": "My schedule",
       "resetDay": "Return to the automatically selected day",
       "emptyTitle": "There are no classes on this day",
@@ -189,7 +188,7 @@
       "label": "PlanIt examples",
       "scan": "Photo",
       "assistant": "AI assistant",
-      "source": "Photo · Monday",
+      "source": "Photo · {day}",
       "tasks": "Check off a task",
       "open": "Open the AI assistant",
       "another": "Next example",
@@ -212,15 +211,16 @@
     "scan": {
       "line1": "Turn a photo or PDF",
       "line2": "into a schedule",
-      "description": "PlanIt shows your next class and where it is.",
-      "assistant": "The <assistant>AI assistant</assistant> turns a message from your class chat into tasks.",
-      "note": "Free, no account needed. AI reads your photo in the web app, ages 18+, with your consent."
+      "description": "PlanIt shows your next class, time and room.",
+      "assistant": "The <assistant>AI assistant</assistant> turns class chat messages into tasks.",
+      "free": "Free, no account needed.",
+      "note": "AI scanning in the web app requires your consent and is for ages 18+."
     },
     "assistant": {
       "line1": "Turn a message",
       "line2": "into tasks",
       "description": "Paste a classmate’s message. Review the tasks and due dates the assistant picks out.",
-      "note": "Available in the web app for ages 18 and up. Verify your account and approve each AI request."
+      "note": "Available in the web app for ages 18 and up. You need a verified account."
     },
     "week": {
       "line1": "Where’s your",
@@ -230,7 +230,25 @@
     },
     "phone": {
       "label": "App example",
-      "week": "Week 1 of 2",
+      "week": "Week {number} of 2",
+      "switchWeek": "{current}. Show week {next}",
+      "weekdays": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "break": "{minutes} min break",
+      "progress": "{done} of {total} done",
+      "colors": [
+        "Blue",
+        "Pink",
+        "Green",
+        "Purple"
+      ],
       "days": "Day of the week",
       "tabs": "App sections",
       "schedule": "Schedule",
@@ -247,25 +265,43 @@
   "Why": {
     "title": "Stop digging through the chat for your schedule",
     "next": {
-      "question": "Where’s my next class?",
-      "answer": "Open PlanIt or check the widget on your phone."
+      "question": "When and where is class?",
+      "answer": "See the time and room on the {platforms} widget."
     },
     "week": {
       "question": "Is it week A or week B?",
-      "answer": "Set the cycle once and PlanIt keeps count of the weeks.",
+      "answer": "Set the rotation once. PlanIt keeps track of which week you’re on.",
       "label": "Week {number}"
     },
     "task": {
       "question": "What’s due in physics?",
-      "answer": "Each task sits next to the class it’s due for."
+      "answer": "Open a class and check off the work you’ve finished."
     },
     "steps": {
-      "title": "Your schedule in three steps",
-      "open": "Open PlanIt and choose “Continue as guest”.",
-      "add": "Add a photo, a PDF or your group’s code.",
-      "check": "Check it and save.",
-      "action": "Create a schedule",
-      "note": "AI reads photos and PDFs, ages 18+. Widgets and reminders are in the {platforms} apps."
+      "title": "How would you like to add your schedule?",
+      "method": "How to add a schedule",
+      "scan": {
+        "label": "Photo or PDF",
+        "open": "Open the web app as a guest.",
+        "add": "Choose a photo or PDF with no personal details.",
+        "check": "Check the times and rooms, then save.",
+        "note": "You must be 18 or older and approve each AI scan."
+      },
+      "code": {
+        "label": "Class code",
+        "open": "Ask a classmate for a code.",
+        "add": "In your schedule list, choose to import by code.",
+        "check": "Enter the code and save a copy.",
+        "note": "You can edit your copy. Later changes to the original won’t appear in it."
+      },
+      "create": {
+        "label": "By hand",
+        "open": "Create a blank schedule.",
+        "add": "Set the start time and the length of classes and breaks.",
+        "check": "Add subjects and choose the days they meet.",
+        "note": "If your weeks alternate, set up a cycle in your schedule settings."
+      },
+      "action": "Open the web app"
     }
   },
   "Features": {
@@ -279,8 +315,8 @@
     },
     "appearance": {
       "label": "Style",
-      "hint": "Blend two colours or put a picture on the card.",
-      "title": "How would you dress up maths?"
+      "hint": "Pick a background that makes a class easy to find.",
+      "title": "Spot maths at a glance"
     },
     "tasks": {
       "label": "Assistant",
@@ -289,8 +325,11 @@
     },
     "schedule": {
       "label": "Times",
-      "hint": "Change the length of a class or a break and see when the day ends.",
-      "title": "What time you’re done"
+      "hint": "Try a longer break and see when your last class ends.",
+      "title": "When do classes end?",
+      "ends": "Classes end",
+      "starts": "First class",
+      "gap": "Break"
     },
     "ui": {
       "reset": "Reset demo",
@@ -318,6 +357,7 @@
       "start": "Start",
       "end": "End",
       "lessonNumber": "Class {number}",
+      "freeSlot": "Free",
       "invalidTime": "The class must end after it starts.",
       "classType": "Class type",
       "allLessons": "All classes",
@@ -350,6 +390,53 @@
       "gradient": "Gradient",
       "gradientSettings": "Gradient settings",
       "picture": "Picture",
+      "pattern": "Pattern",
+      "patterns": {
+        "shapes": "Shapes",
+        "colors": "Colors",
+        "position": "Position",
+        "zoom": "Zoom",
+        "rotation": "Rotation",
+        "x": "Horizontal offset",
+        "y": "Vertical offset",
+        "swap": "Swap the first background colour with the motif colour",
+        "base": "Base 1",
+        "end": "Base 2",
+        "ink": "Motif",
+        "presets": "Pattern presets",
+        "center": "Reset position",
+        "edit": "Pattern settings",
+        "presetsByKind": {
+          "waves": "Ocean waves",
+          "petals": "Cherry blossoms",
+          "stars": "Starry night",
+          "arches": "Apricot arches",
+          "sprigs": "Mint leaves",
+          "diamonds": "Cherry mosaic"
+        },
+        "kinds": {
+          "waves": "Waves",
+          "dots": "Dots",
+          "arches": "Arches",
+          "squiggles": "Squiggles",
+          "checks": "Checkerboard",
+          "rings": "Rings",
+          "petals": "Petals",
+          "zigzag": "Zigzags",
+          "stars": "Stars",
+          "stripes": "Stripes",
+          "crosses": "Plus signs",
+          "diamonds": "Diamonds",
+          "scales": "Scales",
+          "confetti": "Confetti",
+          "weave": "Basket weave",
+          "honeycomb": "Honeycomb",
+          "tiles": "Mosaic",
+          "bubbles": "Bubbles",
+          "steps": "Steps",
+          "sprigs": "Leaves"
+        }
+      },
       "previousPicture": "Previous picture",
       "nextPicture": "Next picture",
       "orbitOnly": "Orbit only",
@@ -449,7 +536,7 @@
     "orbit": "Orbit"
   },
   "AppShowcase": {
-    "title": "Reminds you about class, keeps your notes",
+    "title": "Before class and between classes",
     "preview": {
       "sharing": {
         "label": "Sample schedule code",
@@ -509,12 +596,13 @@
       },
       "web": {
         "title": "Web App",
-        "description": "Turn a photo or PDF into a schedule and messages into tasks. You must be 18 or older and approve each AI request.",
+        "description": "Turn a photo or PDF into a schedule and messages into tasks. AI is for ages 18 and up.",
         "button": "Open Web App",
         "status": "No install"
       }
     },
-    "mobile": "iPhone and Android"
+    "mobile": "iPhone and Android",
+    "sync": "Sign in to the same account on both devices to keep your schedule in sync."
   },
   "CTA": {
     "title": "Start with your class schedule",
@@ -557,6 +645,7 @@
     "officialDocument": "Open the application's full terms of service"
   },
   "CookieConsent": {
+    "collapse": "Minimize cookie panel",
     "title": "Cookies and analytics",
     "description": "Your browser stores essential site settings. We only use Firebase Analytics with your consent.",
     "details": "Cookie details",
@@ -859,13 +948,12 @@
     }
   },
   "OrbitChat": {
-    "title": "Tell your schedule what to change",
-    "body": "The AI assistant drafts the changes, then you check and save them. Replies every 24 hours: {free} for free, {orbit} with Orbit. For ages 18 and over.",
+    "title": "What would you like to change?",
+    "body": "Pick a request to see how the assistant would update your schedule.",
     "link": "Try Orbit without a card",
     "examples": "Example requests",
     "example": "Example",
     "schedule": "My schedule",
-    "placeholder": "Write a message…",
     "hello": "What should I change?",
     "thinking": "Preparing changes…",
     "ready": "Review the changes before saving.",
@@ -884,7 +972,8 @@
       "chip": "Add a file",
       "request": "Attach the lab manual to physics",
       "answer": "I’ll add the file to physics."
-    }
+    },
+    "limits": "For ages 18+ in the web app. Up to {free} replies a day for free or {orbit} with Orbit."
   },
   "Orbit": {
     "title": "PlanIt Orbit — subscription features and pricing",
@@ -968,7 +1057,7 @@
       },
       "ai": {
         "question": "When do AI limits reset?",
-        "answer": "The assistant requires a verified account. Its 24-hour window starts with the first completed reply. Scan limits apply to both account and device from the first upload. Guests get 3 attempts per device every 24 hours. Service errors don’t use a scan attempt."
+        "answer": "The assistant requires a verified account. Its 24-hour window starts with the first completed reply. Scan limits apply to both account and device from the first upload. Guests get up to 3 attempts per device every 24 hours. Service errors don’t use a scan attempt."
       },
       "style": {
         "question": "Will I keep my theme when Orbit ends?",
@@ -978,12 +1067,12 @@
     "support": "Contact Paddle support",
     "fileSize": "20 MB",
     "weekly": "Weekly summary and focus history",
-    "assistant": "AI assistant responses per 24 hours · 18+",
+    "assistant": "AI assistant response limit per 24 hours · 18+",
     "freeAI": "3",
     "orbitAI": "25",
     "changes": "Changes per AI request",
     "five": "5",
-    "scans": "Cloud schedule scans per 24 hours · 18+",
+    "scans": "Cloud schedule scan limit per 24 hours · 18+",
     "freeScans": "10",
     "orbitScans": "20",
     "offsets": "Reminders per task on iOS and Android",
@@ -1001,7 +1090,7 @@
     "orbitPictures": "13",
     "ads": "No banner ads on iOS and Android",
     "onlyDifferences": "Differences",
-    "compareIntro": "The free plan includes AI too. You must be 18 or older and approve each request in the web app. The assistant requires a verified account.",
+    "compareIntro": "The free plan includes AI too. You must be 18 or older to use it in the web app. The assistant requires a verified account.",
     "demo": {
       "title": "English got moved",
       "body": "Orbit finds another time for your essay. Before you import a new schedule, it shows what changed.",
@@ -1091,11 +1180,11 @@
       },
       "scan": {
         "question": "Can I scan a photo or PDF without an account?",
-        "answer": "Yes. In the web app, guests aged 18 and up get 3 attempts per device every 24 hours. Give consent for each scan and check the classes and times before saving."
+        "answer": "Yes. In the web app, guests aged 18 and up get up to 3 attempts per device every 24 hours. Give consent for each scan and check the classes and times before saving."
       },
       "assistant": {
         "question": "Can I use the AI assistant without Orbit?",
-        "answer": "Yes. You get {free} replies per 24 hours for free or {paid} with Orbit. Sign in to a verified account in the web app. You must be 18 or older and give consent for each request."
+        "answer": "Yes. You get up to {free} replies per 24 hours for free or up to {paid} with Orbit. Sign in to a verified account in the web app. You must be 18 or older. Before your first request from each schedule, you’ll see what data OpenAI receives."
       },
       "compare": {
         "question": "Why use PlanIt instead of a photo or a calendar?",
@@ -1106,7 +1195,11 @@
         "answer": "Yes, for free. Set a cycle of up to 12 weeks and its start date, then choose the weeks for each class. PlanIt works out the current week from the date."
       }
     },
-    "more": "More questions about the app and privacy"
+    "more": "More questions about the app and privacy",
+    "search": "Search the FAQ",
+    "clear": "Clear search",
+    "matches": "Matching questions: {count}",
+    "empty": "No matches. Try a shorter search."
   },
   "Guide": {
     "price": "The basic plan is free. You can try Orbit for 7 days without a card on Android, iOS or the web, once per account. A monthly subscription is a separate purchase.",

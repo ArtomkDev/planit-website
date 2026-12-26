@@ -20,3 +20,15 @@
   border-color: transparent;
   background: var(--brand-soft);
 }
+
+.digits { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .digits { animation: minute 280ms var(--ink-glide); }
+  .bell { transform-origin: 50% 15%; animation: chime 480ms ease-in-out; }
+}
+@keyframes minute { from { transform: translateY(4px); opacity: .45; } }
+@keyframes chime {
+  20% { transform: rotate(13deg); }
+  46% { transform: rotate(-9deg); }
+  70% { transform: rotate(4deg); }
+}

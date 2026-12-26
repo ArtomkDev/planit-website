@@ -109,7 +109,7 @@ function LocalMonitor() {
   const offline = summary?.checks.every(check => check.state === "unknown");
   return (
     <div className="[@media(scripting:none)]:hidden">
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-x-3">
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
         <h2 className="text-2xl font-bold tracking-tight">{t("services")}</h2>
         <button type="button" disabled={loading} onClick={() => { setLoading(true); setAttempt(value => value + 1); }}
           className="section-link disabled:opacity-60">
@@ -128,17 +128,17 @@ function LocalMonitor() {
               const Icon = icons[id];
               const status = summary.stale ? "unknown" : state;
               return (
-                <div key={id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
+                <div key={id} className="flex flex-col gap-x-3 gap-y-1 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                   <dt className="flex items-center gap-2 text-[15px] font-bold sm:gap-3 sm:text-base">
                     <Icon size={24} weight="duotone" aria-hidden="true" className="shrink-0 text-brand-strong" />
                     {t(`names.${id}`)}
                   </dt>
-                  <dd className={`flex flex-wrap items-center gap-2 text-sm font-bold tabular-nums ${colors[status]}`}>
+                  <dd className={`flex flex-wrap items-center gap-2 pl-8 text-sm font-bold tabular-nums sm:pl-0 ${colors[status]}`}>
                     <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-current" />
                     {id === "storage" && status === "up" ? t("reachable") : t(`states.${status}`)}
                     {status === "up" && ms !== null && <span className="font-normal text-site-muted sm:order-first">{t("latency", { ms })}</span>}
                   </dd>
-                  {total > 0 && <dd className="w-full text-sm text-site-muted sm:pl-9">{t("samples", { passed, total })}</dd>}
+                  {total > 0 && <dd className="w-full pl-8 text-sm text-site-muted sm:pl-9">{t("samples", { passed, total })}</dd>}
                 </div>
               );
             })}

@@ -122,3 +122,13 @@
   .link { align-self: start; }
   .planner { grid-column: 2; grid-row: 1 / span 2; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .scenarios > * { transition: opacity 220ms ease-out, transform 320ms var(--ink-glide); }
+  .planner:has(input[value="timeline"]:checked) .changes,
+  .planner:has(input[value="changes"]:checked) .plan {
+    transform: translateY(6px);
+    opacity: 0;
+    transition: none;
+  }
+}

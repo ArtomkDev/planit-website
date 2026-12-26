@@ -38,7 +38,7 @@
 
 /* Every example keeps its place, so the screen never changes height. */
 .layers { display: grid; min-width: 0; }
-.layers > * { grid-area: 1 / 1; min-width: 0; transition: opacity 0.3s, visibility 0.3s; }
+.layers > * { grid-area: 1 / 1; min-width: 0; transition: opacity 190ms ease-out; }
 .layers > [data-on="false"] { visibility: hidden; opacity: 0; }
 
 .classes { display: grid; gap: 8px; }
@@ -56,10 +56,10 @@
 }
 .classes span, .classes strong, .lesson span, .lesson strong { position: relative; }
 .classes span, .lesson span { font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.classes img { clip-path: inset(0 100% 0 0); transition: clip-path 0.25s; }
-[data-phase="done"] .classes img { clip-path: inset(0); transition: clip-path 0.7s cubic-bezier(.2, .8, .2, 1) 0.15s; }
-[data-phase="done"] .classes div:nth-child(2) img { transition-delay: 0.4s; }
-[data-phase="done"] .classes div:nth-child(3) img { transition-delay: 0.65s; }
+.classes img { opacity: 0; transform: translateX(8%); transition: opacity 150ms, transform 180ms; }
+[data-phase="done"] .classes img { opacity: 1; transform: none; transition: transform 450ms var(--ink-glide), opacity 330ms; }
+[data-phase="done"] .classes div:nth-child(2) img { transition-delay: 70ms; }
+[data-phase="done"] .classes div:nth-child(3) img { transition-delay: 140ms; }
 
 .week {
   --gap: 6px;
@@ -96,7 +96,7 @@
 }
 [data-phase="done"] .moving {
   translate: calc(200% + 2 * var(--gap));
-  transition: translate 0.9s cubic-bezier(.3, 1.25, .45, 1) 0.2s;
+  transition: translate 540ms cubic-bezier(.24,.84,.29,1) 50ms;
 }
 
 .files { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; }
@@ -114,8 +114,8 @@
   color: #222238;
   font-weight: 800;
   opacity: 0;
-  translate: 40px 60px;
-  rotate: 9deg;
+  translate: 0 12px;
+  rotate: 2deg;
   transition: opacity 0.2s, translate 0.2s, rotate 0.2s;
 }
 .slot svg { color: #d23b4e; }
@@ -123,7 +123,7 @@
   opacity: 1;
   translate: 0;
   rotate: 0deg;
-  transition: opacity 0.25s 0.2s, translate 0.7s cubic-bezier(.24, 1.25, .4, 1) 0.2s, rotate 0.7s cubic-bezier(.24, 1.25, .4, 1) 0.2s;
+  transition: opacity 200ms, translate 440ms var(--ink-glide), rotate 440ms var(--ink-glide);
 }
 
 .sent { margin: 16px 0 10px; justify-items: end; align-items: end; }
@@ -138,14 +138,16 @@
   overflow-wrap: anywhere;
 }
 .sent span { display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 13px; }
-:is([data-phase="ready"], [data-phase="typing"]) .sent p { visibility: hidden; opacity: 0; transition: none; }
+
 .reply { display: flex; align-items: center; gap: 14px; min-height: 84px; }
 .planet { flex: none; width: 76px; height: 76px; }
 .reply p { min-width: 0; line-height: 1.35; }
-.reply strong { display: block; }
-.note { display: block; font-size: 14px; color: #c7d2fe; transition: opacity 0.3s 0.3s; }
+.answers { display: grid; align-items: end; }
+.answers strong { grid-area: 1 / 1; }
+.answers strong[aria-hidden] { visibility: hidden; }
+.note { display: block; font-size: 14px; color: #c7d2fe; transition: opacity 250ms 100ms; }
 .screen:not([data-phase="done"]) .note { visibility: hidden; opacity: 0; transition: none; }
-.chips { display: grid; grid-template-columns: repeat(3, minmax(min-content, 1fr)); gap: 6px; margin-block: 12px 10px; }
+.chips { display: grid; grid-template-columns: repeat(3, minmax(min-content, 1fr)); gap: 6px; margin-top: 15px; }
 .chips button {
   display: grid;
   place-items: center;
@@ -164,48 +166,31 @@
 .chips button:hover, .chips [aria-pressed="true"] { background: #423773; border-color: #b8a3ff; color: white; }
 .chips button:active { scale: 0.96; }
 .chips button:focus-visible { outline-color: var(--brand-teal); }
-.input {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 6px 6px 16px;
-  border: 1px solid #59527b;
-  border-radius: 24px;
-  background: #0e0c26;
-  font-size: 15px;
-  line-height: 1.35;
-}
-.input .layers { flex: 1; align-items: center; }
-.input .layers > * { transition: none; }
-.placeholder { color: #aaa3d0; }
-.caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: -0.2em; background: var(--brand-teal); }
-.send {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #37325e;
-  color: #c7d2fe;
-  transition: background 0.2s, color 0.2s;
-}
-.send[data-full="true"] { background: var(--brand-teal); color: #102825; }
 @media (prefers-reduced-motion: no-preference) {
   .banner[data-sky-active] {
     --dusk: #20184d73;
     --sky: url("/images/orbit/sky.svg?motion=2#play");
   }
-  [data-phase="thinking"] .sent [data-on="true"] { animation: send 0.4s cubic-bezier(.24, 1.25, .4, 1); }
-  .reply strong { animation: answer 0.35s ease-out; }
+  [data-phase="typing"] .sent [data-on="true"] { animation: send 380ms var(--ink-glide); transform-origin: 95% 100%; }
+  .answers strong:not([aria-hidden]) { animation: answer 270ms var(--ink-glide); }
 }
-@keyframes send { from { opacity: 0; transform: translateY(46px) scale(.94); } }
+@keyframes send { from { opacity: 0; transform: translateY(10px) scale(.96); } }
 @keyframes answer { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) {
   .screen * { transition: none !important; }
 }
 @container (max-width: 325px) {
   .chips button { font-size: 12px; }
+}
+@container (max-width: 255px) {
+  .chips { grid-template-columns: 1fr; }
+  .chips button {
+    display: flex;
+    gap: 12px;
+    min-height: 44px;
+    padding-inline: 14px;
+    font-size: 14px;
+  }
 }
 @media (max-width: 375px) {
   .banner { margin-inline: -8px; padding: 16px; gap: 16px; }

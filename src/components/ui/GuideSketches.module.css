@@ -58,3 +58,6 @@ li:nth-child(even) > .number svg { rotate: 140deg; }
 .weeks small { font-size: 13px; font-weight: 500; }
 .week { position: relative; white-space: nowrap; }
 .week svg { position: absolute; inset: -9px -18px; width: calc(100% + 36px); height: calc(100% + 18px); stroke: #3a55c9; stroke-width: 2.4; }
+
+[data-current-week]:not([data-current-week="1"]) .weeks p:first-child svg,
+[data-current-week]:not([data-current-week="2"]) .weeks p:last-child svg { display: none; }

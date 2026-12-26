@@ -187,7 +187,7 @@ test('both locales expose native FAQ answers and truthful application metadata i
     assert.equal([...faq.matchAll(/<details\b/g)].length,16);
     assert.ok(faq.includes(`href="/${locale}/getting-started#scan"`));
     assert.ok(faq.includes('href="https://app.planitflow.com/assistant"'));
-    assert.match(faq, locale === 'uk' ? /3 відповіді безкоштовно або 25/ : /3 replies per 24 hours for free or 25/);
+    assert.match(faq, locale === 'uk' ? /За 24 години можна отримати до 3 відповідей безкоштовно або до 25 з Orbit/ : /up to 3 replies per 24 hours for free or up to 25 with Orbit/);
     for (const match of faq.matchAll(/<details\b[\s\S]*?<\/details>/g)) {
       assert.match(match[0],/<summary\b[\s\S]*?<\/summary>/);
       assert.match(match[0],/<p\b[^>]*>[^<]+<\/p>/);

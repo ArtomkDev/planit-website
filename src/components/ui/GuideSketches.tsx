@@ -69,7 +69,7 @@ export function SlotsSketch() {
   );
 }
 
-export function WeeksSketch() {
+export function WeeksSketch({ current = false }: { current?: boolean }) {
   const t = useTranslations("Why.week");
   const cards = useTranslations("DecorativeCards");
   return (
@@ -78,7 +78,7 @@ export function WeeksSketch() {
         <p key={number}>
           <span className={styles.week}>
             {t("label", { number })}
-            {number === 2 && (
+            {(current || number === 2) && (
               <svg viewBox="0 0 100 36" preserveAspectRatio="none" fill="none">
                 <Ink d="M78 5C46-1 8 4 5 18C3 32 40 35 66 32C92 29 99 12 74 6C62 3 44 3 30 6" at={520} total={620} />
               </svg>

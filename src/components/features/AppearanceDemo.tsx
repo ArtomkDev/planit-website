@@ -24,6 +24,7 @@ import {
 import packs from "@/content/class-pictures.json";
 import { fromHex, toHex } from "@/lib/demo-color";
 import { AngleControl, ColorSpectrumPicker } from "./ColorSpectrumPicker";
+import { Pattern, PatternEditor, PatternPresets, patterns, type Design } from "./PatternEditor";
 import styles from "./features.module.css";
 
 const subjectIcons = [
@@ -51,7 +52,8 @@ function Picture({ src }: { src: string }) {
 }
 
 const initialAppearance = {
-  mode: "picture" as "color" | "gradient" | "picture",
+  mode: "pattern" as "color" | "gradient" | "picture" | "pattern",
+  pattern: patterns[0],
   color: fromHex("#3B82F6"),
   first: fromHex(presets[0].first),
   second: fromHex(presets[0].second),
@@ -73,6 +75,8 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
     setDidSave(false);
     setHovered(undefined);
   }
+  const changePattern = (pattern: Design) => update({ pattern });
+  const design = draft.mode === "pattern" ? draft.pattern : null;
   const active = draft.mode === "gradient" ? stop : "color";
   const selected = pictures.findIndex(({ id }) => id === draft.picture);
   const picture = hovered ?? pictures[selected];
@@ -89,12 +93,13 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
         lesson={{
           icon: Icon,
           picture: draft.mode === "picture" ? picture.src : undefined,
-          gradientColors: draft.mode === "gradient" ? [start, end] : [],
+          pattern: design ? { layer: <Pattern design={design} />, ink: toHex(design.ink) } : undefined,
+          gradientColors: design ? [toHex(design.base), toHex(design.end)] : draft.mode === "gradient" ? [start, end] : [],
           subjectColor: color,
           gradientAngle: draft.angle + 90,
         }}
       />
-      {draft.mode === "picture" ? (
+      {design ? <PatternPresets value={design} onChange={changePattern} /> : draft.mode === "picture" ? (
         <div className={styles.pictureStep}>
           <button type="button" aria-label={t("previousPicture")} onClick={() => update({ picture: near(-1).id })}>
             <Picture src={near(-1).src} /><CaretLeft size={20} weight="bold" aria-hidden="true" />
@@ -129,7 +134,7 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
           ))}
         </div>
       )}
-      {draft.mode !== "picture" && <div className={styles.artIcons}>
+      {!design && draft.mode !== "picture" && <div className={styles.artIcons}>
         <p>{t("subjectIcon")}</p>
         <div
           className={styles.iconGrid}
@@ -156,6 +161,7 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
       title={t("cardColor")}
       onReset={() => {
         setStop("first");
+        setHovered(undefined);
         setDraft(initialAppearance);
         setSaved(initialAppearance);
         setDidSave(false);
@@ -167,6 +173,7 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
             type="button"
             className={styles.secondaryButton}
             onClick={() => {
+              setHovered(undefined);
               setDraft(saved);
               setDidSave(false);
             }}
@@ -194,6 +201,7 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
             { id: "color", label: t("color") },
             { id: "gradient", label: t("gradient") },
             { id: "picture", label: t("picture") },
+            { id: "pattern", label: t("pattern") },
           ]}
           value={draft.mode}
           onChange={(mode) => update({ mode })}
@@ -208,7 +216,7 @@ export function AppearanceDemo({ render }: DemoRenderProps) {
             ))}
           </div>
         )}
-        {draft.mode === "picture" ? packs.map(pack => (
+        {design ? <PatternEditor value={design} onChange={changePattern} /> : draft.mode === "picture" ? packs.map(pack => (
           <div key={pack.id} role="group" aria-label={t(`picturePacks.${pack.id}`)} className={styles.picturePack}>
             <p aria-hidden="true">{t(`picturePacks.${pack.id}`)}{pack.premium && <span>{t("orbitOnly")}</span>}</p>
             <div data-count={pack.pictures.length} onPointerLeave={() => setHovered(undefined)}>

@@ -3,15 +3,15 @@
 /* On a phone the sheet peeks out from behind the device. With room to spare it lies beside it. */
 .paper {
   position: relative;
-  width: 88%;
-  margin: 4px auto -48px;
+  width: min(94%, 340px);
+  margin: 12px auto -12px;
   background: repeating-linear-gradient(90deg, transparent 0 23px, #20244808 23px 24px), #fffdf7;
   border: 1px solid #dedbd2;
   color: #222238;
   font-size: 13px;
-  padding: 8px 14px 16px;
+  padding: 8px 16px 24px;
   border-radius: 8px;
-  rotate: -2.5deg;
+  rotate: -2deg;
   box-shadow: 0 12px 36px -10px #1111264d, 6px 6px 0 #dedbd5;
 }
 
@@ -41,12 +41,32 @@
   height: 100%;
   pointer-events: none;
 }
-.room { position: relative; font-weight: 650; }
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding-block: 3px;
+  border-top: 1px solid #cbd5e1;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+.teacher { display: none; }
+.free {
+  display: grid;
+  align-items: center;
+  min-height: 46px;
+  border-top: 1px solid #cbd5e1;
+  color: #334eb8;
+  font-weight: 700;
+}
+.room { position: relative; font-weight: 700; font-variant-numeric: tabular-nums; }
 .room svg { display: none; }
 .paper > div:nth-of-type(3) .room svg {
   display: block;
   position: absolute;
-  width: 48px;
+  width: 41px;
   max-width: none;
   left: 50%;
   top: 50%;
@@ -54,22 +74,17 @@
 }
 .room path { stroke: #3a55c9; stroke-width: 2.4; stroke-linecap: round; }
 
-.pixels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.pixels i {
+.transfer {
   position: absolute;
-  width: var(--size);
-  height: var(--size);
-  background: var(--brand);
+  pointer-events: none;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 10px;
+  transform-origin: left center;
+  border-radius: 6px;
   opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pixels i { animation: carry 760ms cubic-bezier(.5, 0, .3, 1) backwards; }
-}
-@keyframes carry {
-  0% { opacity: 0; transform: scale(.2); }
-  25% { opacity: .95; transform: none; }
-  75% { opacity: .8; }
-  100% { opacity: 0; transform: translate(var(--drift), 130px) scale(.7); }
 }
 
 /* The same paper as the sheet, held by a strip of tape. */
@@ -108,30 +123,21 @@
   mask-repeat: no-repeat;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .paper::after {
-    content: "";
-    position: absolute;
-    inset: 0 -8px auto;
-    height: 18%;
-    background: linear-gradient(transparent, #3ef7d25e);
-    border-bottom: 2px solid #0acda6;
-    box-shadow: 0 7px 12px -5px var(--brand-teal);
-    animation: scan 680ms cubic-bezier(.45, .05, .55, .95) 640ms both;
-  }
-}
-
-@keyframes scan {
-  0%, 100% { opacity: 0; }
-  12%, 80% { opacity: 1; }
-  100% { transform: translateY(440%); }
+.beam {
+  position: absolute;
+  inset: 0 -8px auto;
+  pointer-events: none;
+  height: 18%;
+  opacity: 0;
+  background: linear-gradient(transparent, #3ef7d25e);
+  border-bottom: 2px solid #0acda6;
+  box-shadow: 0 7px 12px -5px var(--brand-teal);
 }
 
 .marker {
-  background: linear-gradient(transparent 46%, #f9b1c0 46% 95%, transparent 95%) no-repeat;
+  background: linear-gradient(transparent 46%, color-mix(in srgb, var(--subject) 36%, transparent) 46% 95%, transparent 95%) no-repeat;
   box-decoration-break: clone;
 }
-.paper > div:nth-of-type(3) .marker { background-image: linear-gradient(transparent 46%, #dec6ff 46% 95%, transparent 95%); }
 .sketch {
   display: none;
   position: absolute;
@@ -141,21 +147,25 @@
   color: var(--brand-strong);
   rotate: 5deg;
 }
-@container (min-width: 430px) {
-  .stage > :last-child { margin-right: 0; }
-  .paper {
-    position: absolute;
-    top: 44px;
-    left: -46px;
-    width: 254px;
-    margin: 0;
-    padding: 14px 46px 12px 16px;
-    font-size: 15px;
-    rotate: -6deg;
+@media (min-width: 640px) {
+  @container (min-width: 490px) {
+    .stage > :last-child { margin-right: 0; }
+    .paper {
+      position: absolute;
+      top: 54px;
+      left: -44px;
+      width: 268px;
+      margin: 0;
+      padding: 15px 58px 15px 16px;
+      font-size: 15px;
+      rotate: -6deg;
+    }
+    .row { padding-block: 6px; gap: 6px; }
+    .teacher { display: block; }
+    .free { min-height: 90px; }
+    .clip { right: 70px; }
+    .sketch { display: block; }
   }
-  .clip { right: 70px; }
-  .pixels { translate: 60px 0; }
-  .sketch { display: block; }
 }
 
 .assistant {
@@ -197,4 +207,12 @@
 }
 @media (max-width: 355px) {
   .orbit { font-size: 13px; gap: 6px; }
+}
+
+@media (min-width: 80rem) and (min-height: 45rem) {
+  .paper { left: -73px; top: 68px; }
+  .sketch { left: 31%; bottom: -129px; }
+}
+@media (min-width: 80rem) and (min-height: 53.75rem) {
+  .paper { left: -94px; top: 81px; }
 }

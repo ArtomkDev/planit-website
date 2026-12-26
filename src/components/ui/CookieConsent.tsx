@@ -1,12 +1,14 @@
 "use client";
 
 import { ArrowRight, CaretDown, Cookie, X } from "@phosphor-icons/react";
-import Link from "next/link";
+import { IntentLink } from "./IntentLink";
+import { LinkLoader } from "./Loaders";
 import { useLocale, useTranslations } from "next-intl";
 import { createContext, useContext, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CookieChoice as CookieConsentChoice } from "@/lib/cookie-preferences";
 import { parseCookiePreference } from "@/lib/cookie-preferences";
 import { isAnalyticsPage } from "@/lib/analytics-consent";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 
 const storageKey = "planit-cookie-consent";
@@ -18,11 +20,52 @@ function readConsent(): CookieConsentChoice | null {
   return null;
 }
 const subscribe = () => () => {};
-const FirstVisit = createContext<ReactNode>(null);
+type Notice = { panel: ReactNode; expandLabel: string; collapseLabel: string };
+const FirstVisit = createContext<Notice | null>(null);
+
+const floatingQuery = "(min-width: 80rem) and (min-height: 56.25rem)";
+function subscribeToSize(notify: () => void) {
+  const query = window.matchMedia(floatingQuery);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+}
+
+// Keep the form out of the way once the visitor scrolls past the introduction.
+function FloatingNotice({ panel, expandLabel, collapseLabel }: Notice) {
+  const [collapsed, setCollapsed] = useState(false);
+  const holder = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const hero = document.getElementById("top");
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.85 && !holder.current?.contains(document.activeElement)) {
+        setCollapsed(true);
+      }
+    }, { threshold: 0.85 });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+  return createPortal(
+    <div className="floating-cookie" ref={holder} onKeyDown={event => {
+      if (event.key === "Escape" && !collapsed && !event.defaultPrevented) {
+        setCollapsed(true);
+        toggle.current?.focus();
+      }
+    }}>
+      <button ref={toggle} type="button" aria-label={collapsed ? expandLabel : collapseLabel}
+        aria-expanded={!collapsed} aria-controls="floating-cookie-body" onClick={() => setCollapsed(!collapsed)}>
+        {collapsed ? <Cookie size={25} weight="duotone" aria-hidden="true" /> : <X size={17} weight="bold" aria-hidden="true" />}
+      </button>
+      <div id="floating-cookie-body" hidden={collapsed}>{panel}</div>
+    </div>, document.body,
+  );
+}
 
 export function FirstVisitConsent() {
-  const panel = useContext(FirstVisit);
-  const visible = Boolean(panel);
+  const notice = useContext(FirstVisit);
+  const visible = Boolean(notice);
+  const floating = useSyncExternalStore(subscribeToSize, () => window.matchMedia(floatingQuery).matches, () => false);
   const aligned = useRef(false);
   useEffect(() => {
     if (!visible || aligned.current) return;
@@ -34,7 +77,7 @@ export function FirstVisitConsent() {
       if (top >= 0 && top < window.innerHeight + 200) target.scrollIntoView({ behavior: "instant" });
     }
   }, [visible]);
-  return panel;
+  return floating && notice ? <FloatingNotice {...notice} /> : notice?.panel;
 }
 
 export function CookieConsent({ children }: { children: ReactNode }) {
@@ -89,9 +132,10 @@ export function CookieConsent({ children }: { children: ReactNode }) {
     } catch { /* Keep the choice for this session. */ }
     if (!preferencesOpen) {
       const primary = document.querySelector<HTMLElement>("[data-hero-actions] a");
+      const floating = document.querySelector(".floating-cookie");
       // On a phone the introduction may be a full screen above the cookie notice.
       const target = primary && primary.getBoundingClientRect().top >= 64
-        ? primary : document.getElementById("features-title");
+        ? primary : floating ? null : document.getElementById("why-title");
       requestAnimationFrame(() => {
         target?.focus({ preventScroll: true });
         target?.scrollIntoView({ block: "nearest", behavior: "instant" });
@@ -114,6 +158,7 @@ export function CookieConsent({ children }: { children: ReactNode }) {
     className="rounded-3xl border border-site-border bg-site-surface p-4 text-left sm:p-5"
     onKeyDown={event => {
       if (event.key === "Escape" && !preferencesOpen && showDetails) {
+        event.preventDefault();
         setShowDetails(false);
         details.current?.focus();
       }
@@ -151,15 +196,19 @@ export function CookieConsent({ children }: { children: ReactNode }) {
           <CaretDown aria-hidden="true" size={14} weight="bold" className={showDetails ? "rotate-180" : ""} />
         </button>
       )}
-      <Link onClick={close} href={`/${locale}/wiki/cookies`} className="inline-flex min-h-11 items-center gap-1.5 hover:text-brand-strong">
+      <IntentLink onClick={close} href={`/${locale}/wiki/cookies`} className="inline-flex min-h-11 items-center gap-1.5 hover:text-brand-strong">
         {t("policy")}
-        <ArrowRight aria-hidden="true" size={14} weight="bold" />
-      </Link>
+        <LinkLoader size={14}><ArrowRight aria-hidden="true" size={14} weight="bold" /></LinkLoader>
+      </IntentLink>
     </div>
   </aside>;
 
   return (
-    <FirstVisit.Provider value={!preferencesOpen && panel ? <div className="first-visit mx-auto mt-8 max-w-5xl lg:mt-2">{panel}</div> : null}>
+    <FirstVisit.Provider value={!preferencesOpen && panel ? {
+      panel: <div className="first-visit mx-auto mt-8 max-w-5xl lg:mt-2">{panel}</div>,
+      expandLabel: t("title"),
+      collapseLabel: t("collapse"),
+    } : null}>
       {children}
       {preferencesOpen && (
         <dialog ref={dialog} aria-labelledby="cookie-consent-title" onCancel={close}

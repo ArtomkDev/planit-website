@@ -240,6 +240,7 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       assert.equal(await details.getAttribute('aria-expanded'), 'false');
       await p.getByRole('button', { name: messages.CookieConsent.reject, exact: true }).click();
       await panel.waitFor({ state: 'hidden' });
+      await p.locator('#why-title:focus').waitFor();
       const settings = p.locator('footer button');
       await settings.click();
       await p.locator('dialog[open] button:focus').waitFor();
@@ -315,23 +316,106 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       await p.getByRole('heading', { name: messages.Characters.orbi.name, exact: true }).waitFor();
     });
 
+    await scenario('floating notice keeps the phone visible and closing it saves no choice', locale, async (p, base) => {
+      await open(p, base);
+      const notice = p.locator('.floating-cookie');
+      const panel = notice.locator('aside');
+      const hero = p.locator('#hero-example');
+      await panel.waitFor();
+      const initial = await hero.boundingBox();
+      assert.ok((await panel.boundingBox()).y > initial.y + initial.height);
+      const details = panel.locator('[aria-controls=cookie-categories]');
+      await details.click();
+      await p.keyboard.press('Escape');
+      assert.equal(await details.getAttribute('aria-expanded'), 'false');
+      await p.keyboard.press('Escape');
+      assert.equal(await panel.isVisible(), false);
+      assert.equal(await p.evaluate(key => localStorage.getItem(key), storageKey), null);
+      await notice.getByRole('button', { name: messages.CookieConsent.title }).click();
+      await panel.getByRole('button', { name: messages.CookieConsent.reject, exact: true }).click();
+      assert.deepEqual(await hero.boundingBox(), initial);
+      assert.equal(await p.evaluate(key => JSON.parse(localStorage.getItem(key)).choice, storageKey), 'rejected');
+    }, { viewport: { width: 1440, height: 900 } });
+
+    await scenario('live local time, manual browsing and next study day', locale, async (p, base) => {
+      // 10:29 in Kyiv. The class ends one minute later and a ten-minute break starts.
+      await p.clock.install({ time: new Date('2026-12-29T08:28:00Z') });
+      await p.clock.pauseAt(new Date('2026-12-29T08:29:00Z'));
+      await open(p, base);
+      const phone = p.locator('#hero-example');
+      const days = phone.getByRole('group', { name: messages.Hero.phone.days });
+      const selected = days.locator('[aria-pressed=true]');
+      const day = () => selected.locator('b').innerText();
+      await days.locator('[aria-current=date]').waitFor();
+      assert.equal(await day(), '29');
+      assert.equal(await selected.getAttribute('aria-current'), 'date');
+      const remaining = messages.Hero.preview.activeLabel.replace('{minutes}', '1');
+      await phone.locator('[data-class-state=active]').getByText(remaining, { exact: true }).waitFor();
+      const widget = p.locator('#why li').first();
+      const week = p.locator('[data-demo=week]');
+      const subjects = messages.DecorativeCards.subjects;
+      await widget.getByText(subjects[1], { exact: true }).waitFor();
+      await week.locator('[data-class-state=active]').getByText(subjects[1], { exact: true }).waitFor();
+      await p.clock.fastForward(61000);
+      await phone.getByText('9:59', { exact: true }).waitFor();
+      await widget.getByText(subjects[6], { exact: true }).waitFor();
+      await week.getByText('9:59', { exact: true }).waitFor();
+      assert.equal(await phone.locator('[data-class-state=past]').count(), 1);
+      await p.clock.fastForward(599000);
+      await phone.locator('[data-class-state=active]').waitFor();
+      await days.getByRole('button').last().press('Enter');
+      assert.equal(await day(), '3');
+      await p.clock.fastForward(90 * 60000);
+      assert.equal(await day(), '3');
+      await phone.getByRole('button', { name: messages.Hero.preview.resetDay }).press('Enter');
+      assert.equal(await day(), '30');
+      assert.equal(await selected.getAttribute('aria-current'), null);
+      await p.clock.fastForward(4 * 86400000);
+      assert.equal(await day(), '4');
+      assert.equal(await days.locator('[aria-current=date]').count(), 0);
+    }, { timezoneId: 'Europe/Kyiv' });
+
     await scenario('schedule scan, assistant drafts, week and plan differences', locale, async (p, base) => {
+      // The examples below exercise week one before Monday's first class.
+      await p.clock.setFixedTime(new Date('2026-12-28T08:15:00Z'));
       const copy = messages.Hero.examples;
       await open(p, base);
       const preview = p.locator('#hero-example');
       assert.equal(await p.locator('#features article:visible').count(), 4);
       await p.locator('#cookie-consent-title').waitFor();
-      await preview.getByText(copy.source).waitFor();
+      const source = index => copy.source.replace('{day}', messages.Hero.phone.weekdays[index]);
+      await preview.getByText(source(0)).waitFor();
       // The phone works like the app: days, a class, its task, the task list and the look.
       const phone = messages.Hero.phone;
       const press = name => preview.getByRole('button', { name, exact: true });
       const day = id => preview.getByRole('button', { name: new RegExp('^' + messages.Hero.preview.days[id]) });
       const subjects = messages.DecorativeCards.subjects;
       const originalHeight = (await preview.boundingBox()).height;
+      const week = number => press(phone.switchWeek.replace('{current}', phone.week.replace('{number}', String(number)))
+        .replace('{next}', String(3 - number)));
+      const monday = await day('mon').locator('b').innerText();
+      await week(1).press('Space');
+      await press(subjects[6]).waitFor();
+      assert.notEqual(await day('mon').locator('b').innerText(), monday);
+      assert.equal(await day('mon').getAttribute('aria-pressed'), 'true');
+      for (const name of [subjects[6], subjects[0]]) {
+        // Each class must appear on both the paper and the phone.
+        assert.equal(await preview.getByText(name, { exact: true }).count(), 2);
+      }
+      await day('wed').click();
+      await preview.getByText(source(2)).waitFor();
+      const physics = press(subjects[3]);
+      assert.ok((await physics.innerText()).toLowerCase().includes(messages.DecorativeCards.types[2].toLowerCase()));
+      await week(2).press('Enter');
+      assert.equal(await day('wed').getAttribute('aria-pressed'), 'true');
+      assert.ok((await physics.innerText()).toLowerCase().includes(messages.DecorativeCards.types[0].toLowerCase()));
+      assert.equal(await day('mon').locator('b').innerText(), monday);
       await day('tue').press('Enter');
       await press(subjects[1]).waitFor();
       await day('sat').click();
-      await preview.getByText(phone.free).waitFor();
+      await preview.getByText(phone.free, { exact: true }).waitFor();
+      await preview.getByText(source(5)).waitFor();
+      assert.equal((await preview.boundingBox()).height, originalHeight);
       await day('mon').click();
       await press(subjects[0]).press('Enter');
       const done = preview.getByRole('checkbox').first();
@@ -340,13 +424,25 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       await checkAccessibility(p);
       await p.keyboard.press('Escape');
       assert.equal(await preview.getByRole('checkbox').count(), 0);
-      assert.equal(await p.evaluate(() => document.activeElement.getAttribute('aria-label')), subjects[0]);
+      // Focus returns on the next frame, once the class list is no longer inert.
+      await p.waitForFunction(name => document.activeElement?.getAttribute('aria-label') === name, subjects[0]);
       await press(phone.tasks).click();
       assert.equal(await preview.getByRole('checkbox').count(), 3);
+      await preview.getByText(phone.progress.replace('{done}', '1').replace('{total}', '3')).waitFor();
       assert.equal(await preview.getByRole('checkbox').first().getAttribute('aria-checked'), 'true');
+      const lab = p.locator('#why').getByRole('checkbox');
+      await lab.press('Space');
+      const phoneLab = preview.getByRole('checkbox').last();
+      assert.equal(await phoneLab.getAttribute('aria-checked'), 'true');
+      await phoneLab.click();
+      assert.equal(await lab.isChecked(), false);
       await press(phone.settings).click();
       await press(phone.dark).click();
       assert.equal(await press(phone.dark).getAttribute('aria-pressed'), 'true');
+      for (const color of phone.colors) {
+        await press(color).press('Space');
+        assert.equal(await press(color).getAttribute('aria-pressed'), 'true');
+      }
       await checkAccessibility(p);
       await press(phone.schedule).click();
       assert.equal((await preview.boundingBox()).height, originalHeight);
@@ -380,7 +476,7 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       // Tapping the result opens its settings, and the photo and the last card lead to the app.
       await p.locator('#feature-lesson [role=group]').first().click({ position: { x: 20, y: 40 } });
       assert.equal(await p.locator('#feature-lesson [data-open-editor]').getAttribute('aria-expanded'), 'true');
-      for (const target of [preview.getByText(copy.source), p.locator('#get-started-title')]) {
+      for (const target of [preview.getByText(source(0)), p.locator('#get-started-title')]) {
         await target.scrollIntoViewIfNeeded();
         assert.equal(await target.evaluate(element => {
           const box = element.getBoundingClientRect();
@@ -455,7 +551,7 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       await p.getByText(messages.Orbit.assistant, { exact: true }).waitFor();
       await showAll.press('Space');
       assert.equal(await rows.count(), all);
-    });
+    }, { timezoneId: 'UTC' });
 
     await scenario('phone preview, extra questions and explicit sharing', locale, async (p, base) => {
       await p.addInitScript(() => {
@@ -486,8 +582,12 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       const hex = frame.locator('input[type=text]');
       const press = name => frame.getByRole('button', { name, exact: true }).click();
       assert.equal(await p.locator('[data-demo-body]:visible').count(), 1);
-      await press(copy.nextPicture);
-      await press(copy.previousPicture);
+      const ui = copy.patterns;
+      const card = frame.getByRole('group', { name: copy.cardPreview, exact: true });
+      const visiblePattern = card.locator('[data-pattern]').first();
+      assert.equal(await visiblePattern.getAttribute('data-pattern'), 'waves');
+      await press(ui.presetsByKind.petals);
+      assert.equal(await visiblePattern.getAttribute('data-pattern'), 'petals');
       const type = p.locator('#feature-lesson').getByRole('button', { name: copy.practice, exact: true });
       await type.click();
       assert.equal(await type.getAttribute('aria-pressed'), 'true');
@@ -499,6 +599,27 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
           elements.filter(el => el.clientHeight && el.scrollHeight > el.clientHeight + 1 &&
             ['scroll','auto'].includes(getComputedStyle(el).overflowY)).map(el => el.className)), []);
       }
+      const shapes = frame.getByRole('group', { name: ui.shapes, exact: true });
+      assert.equal(await shapes.getByRole('button').count(), 20);
+      await press(ui.kinds.diamonds);
+      assert.equal(await visiblePattern.getAttribute('data-pattern'), 'diamonds');
+      await press(ui.position);
+      await press(ui.center);
+      assert.equal(await frame.getByRole('slider', { name: ui.zoom }).inputValue(), '100');
+      await frame.getByRole('slider', { name: ui.zoom }).press('End');
+      await frame.getByRole('slider', { name: ui.rotation }).press('ArrowRight');
+      assert.match(await visiblePattern.locator('pattern').getAttribute('patternTransform'), /rotate\(1\) scale\(2.5\)/);
+      await press(ui.colors);
+      await hex.fill('#484D68');
+      await hex.press('Enter');
+      await press(copy.save);
+      await press(ui.presetsByKind.stars);
+      await press(copy.cancel);
+      assert.equal(await visiblePattern.getAttribute('data-pattern'), 'diamonds');
+      assert.equal(await hex.inputValue(), '#484D68');
+      await press(copy.picture);
+      await press(copy.nextPicture);
+      await press(copy.previousPicture);
       assert.equal(await frame.getByRole('button', { name: copy.pictures.sakura, exact: true }).getAttribute('aria-pressed'), 'true');
       await press(copy.gradient);
       assert.equal(await hex.inputValue(), '#990000');
@@ -540,6 +661,8 @@ test('browser regressions in the static export', { skip, timeout: 240000 }, asyn
       assert.equal(await frame.getByRole('button', { name: copy.pictures.frog, exact: true }).getAttribute('aria-pressed'), 'true');
       await checkAccessibility(p);
       await press(copy.reset);
+      assert.equal(await visiblePattern.getAttribute('data-pattern'), 'waves');
+      await press(copy.picture);
       assert.equal(await frame.getByRole('button', { name: copy.pictures.sakura, exact: true }).getAttribute('aria-pressed'), 'true');
       await press(copy.gradient);
       assert.equal(await hex.inputValue(), '#990000');
@@ -832,7 +955,8 @@ await scenario('account deletion stays on the website and requires explicit conf
 
     await scenario('documents and recovery paths without JavaScript', locale, async (p, base) => {
       await open(p, base);
-      assert.equal(await p.locator('[aria-controls="hero-example"]:visible').count(), 0);
+      assert.equal(await p.locator('#hero-example :is(button,[role=button]):visible').count(), 0);
+      await p.locator('#hero-example').getByText(messages.Hero.phone.break.replace('{minutes}', '10'), { exact: true }).waitFor();
       assert.equal(await p.locator('#features article:visible').count(), 4);
       assert.equal(await p.locator('#features article :is(button,input,select,textarea):visible').count(), 0);
       await p.getByText(messages.OrbitChat.style.answer, { exact: true }).waitFor();

@@ -28,9 +28,14 @@ export function contrastRatio(foreground: string, background: string) {
 // A single foreground cannot cover an arbitrary light-to-dark gradient.
 // Preserve its colors with the minimum black scrim needed for white text.
 export function getReadableCardStyle(colors: string[]) {
-  const first = channels(colors[0]);
-  const last = channels(colors[colors.length - 1]);
-  const samples = Array.from({ length: 33 }, (_, index) => first.map((value, component) => value + (last[component] - value) * index / 32));
+  // Check the whole gradient and the ink on a patterned card.
+  const samples = colors.map(channels);
+  if (samples.length > 1) {
+    const [first, last] = samples;
+    for (let index = 1; index < 32; index++) {
+      samples.push(first.map((value, component) => value + (last[component] - value) * index / 32));
+    }
+  }
   const darkLuminance = luminance(channels("#111827"));
   if (samples.every(sample => (luminance(sample) + 0.05) / (darkLuminance + 0.05) >= 4.6)) {
     return { textColor: "#111827", scrimOpacity: 0 };

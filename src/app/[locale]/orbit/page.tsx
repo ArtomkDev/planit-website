@@ -8,7 +8,7 @@ import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CharacterScene } from "@/components/ui/CharacterScene";
 import { AskNote } from "@/components/ui/AskNote";
-import { FAQItem } from "@/components/ui/FAQ";
+import { FAQItem, SearchableQuestions } from "@/components/ui/FAQ";
 import { Ink } from "@/components/motion/Ink";
 import { createPageMetadata } from "@/lib/seo";
 import { APP_URL } from "@/lib/site";
@@ -156,9 +156,9 @@ export default async function OrbitPage({ params }: Props) {
                             : <Minus aria-hidden="true" className="mx-auto" size={20} />}
                         </>
                       ) : key === "monthly" && column ? (
-                        <span data-ink="" className="relative inline-block">
+                        <span data-ink="" className="relative inline-block max-w-full lg:has-[[data-amount]]:px-3">
                           <OrbitPrice fallback={t(value)} />
-                          <svg aria-hidden="true" viewBox="0 0 120 50" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="absolute -inset-x-4 -inset-y-2 h-[calc(100%+1rem)] w-[calc(100%+2rem)]">
+                          <svg aria-hidden="true" viewBox="0 0 120 50" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className="pointer-events-none absolute inset-x-0 -inset-y-2 hidden h-[calc(100%+1rem)] w-full lg:[[data-amount]+&]:block">
                             <Ink d="M88 6C50-3 6 6 5 26C4 45 50 49 80 44C114 38 124 18 100 9C82 2 52 3 34 9" at={250} total={760} vectorEffect="non-scaling-stroke" />
                           </svg>
                         </span>
@@ -190,13 +190,13 @@ export default async function OrbitPage({ params }: Props) {
             <div className="mt-12 max-lg:hidden"><AskNote /></div>
           </div>
           <div>
-          <div className="mt-8 lg:mt-2 divide-y divide-site-border border-y border-site-border">
+          <SearchableQuestions>
             {questions.map((id) => (
               <FAQItem key={id} group="orbit-faq" item={id} question={t(`questions.${id}.question`)} answer={t(`questions.${id}.answer`)}>
                 {id === "refund" && <a className={textLink} href="https://paddle.net/">{t("support")}</a>}
               </FAQItem>
             ))}
-          </div>
+          </SearchableQuestions>
           <div className="mt-4 flex flex-wrap gap-x-6 text-sm">
             <Link className={textLink} href={`/${locale}/wiki/terms`}>{nav("terms")}</Link>
             <Link className={textLink} href={`/${locale}/wiki/privacy`}>{nav("privacy")}</Link>
